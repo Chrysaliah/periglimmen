@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>笺 · 改前与改后</title>
+<style>
+  :root{--paper:#F6F0E4;--ink:58,52,42}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:rgba(var(--ink),.9);
+    font-family:"Noto Serif SC","Songti SC","Source Han Serif SC","Songti TC",serif;
+    -webkit-font-smoothing:antialiased;line-height:1.9}
+  .wrap{max-width:760px;margin:0 auto;padding:40px 28px 80px}
+  .eyebrow{font-size:11px;letter-spacing:.34em;color:rgba(var(--ink),.42)}
+  h1{font-size:22px;font-weight:400;letter-spacing:.1em;margin:12px 0 10px}
+  .lede{font-size:13.5px;color:rgba(var(--ink),.62);max-width:34em;margin:0}
+  .rule{height:1px;background:rgba(var(--ink),.14);border:0;margin:32px 0 0}
+  .item{display:flex;gap:34px;align-items:flex-start;padding:34px 0}
+  .item + .item{border-top:1px solid rgba(var(--ink),.1)}
+  .phone{flex:none;width:222px;aspect-ratio:390/844;border:1px solid rgba(var(--ink),.22);
+    background:#F3EFE6;overflow:hidden}
+  .phone img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}
+  .txt{flex:1 1 auto;min-width:0}
+  .num{font-size:11px;letter-spacing:.28em;color:rgba(var(--ink),.38)}
+  h2{font-size:15.5px;font-weight:400;letter-spacing:.02em;line-height:1.7;margin:6px 0 14px}
+  .switch{display:flex;gap:22px;margin:0 0 8px}
+  .switch b{font-weight:400;font-size:13px;letter-spacing:.14em;color:rgba(var(--ink),.34);
+    padding-bottom:4px;border-bottom:1px solid transparent;cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  .switch b.on{color:rgba(var(--ink),.92);border-bottom-color:rgba(var(--ink),.5)}
+  .cap{font-size:12.5px;line-height:1.85;color:rgba(var(--ink),.6);margin:0;min-height:4.6em}
+  .why{font-size:13px;line-height:2;color:rgba(var(--ink),.74);margin:14px 0 0;
+    padding-top:12px;border-top:1px solid rgba(var(--ink),.1)}
+  footer{margin-top:12px;padding-top:22px;border-top:1px solid rgba(var(--ink),.14);
+    font-size:12.5px;line-height:2;color:rgba(var(--ink),.52)}
+  @media (max-width:700px){
+    .wrap{padding:42px 20px 68px}
+    h1{font-size:19.5px}
+    .item{display:block;padding:32px 0}
+    .phone{width:236px;margin:18px auto 0}
+    .cap{min-height:0}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="eyebrow">笺 · 两处小修 · 改前与改后</div>
+    <h1>底部那条的颜色，和开机的第一眼</h1>
+    <p class="lede">画面都是同样的手机大小、同一个夜里拍的。每处点一下「改前 / 改后」就能来回看。</p>
+  </header>
+
+  <hr class="rule">
+
+  <section class="item">
+    <div class="phone">
+      <img id="img1" src="shots/before-bei-61s.png" alt="改前：停在贝页一分钟后，底部导航变成深色">
+    </div>
+    <div class="txt">
+      <div class="num">01</div>
+      <h2>停在别的页超过一分钟，底部不再突然变黑</h2>
+      <div class="switch">
+        <b data-item="1" data-k="before" class="on">改前</b>
+        <b data-item="1" data-k="after">改后</b>
+      </div>
+      <p class="cap" id="cap1">改前 · 停在「贝」一分钟后，底部整条被染成深色，像有人顺手关了灯。</p>
+      <p class="why">以前只要离开笺满一分钟，笺会在看不见的地方把墙的颜色报出来，底部就跟着变深；现在离开后它不再作声，停多久都保持当前这一页的纸色。</p>
+    </div>
+  </section>
+
+  <section class="item">
+    <div class="phone">
+      <img id="img2" src="shots/beforeflash-t0350.png" alt="改前：开机瞬间先闪出另一页">
+    </div>
+    <div class="txt">
+      <div class="num">02</div>
+      <h2>打开时不再先闪出别的纸</h2>
+      <div class="switch">
+        <b data-item="2" data-k="before" class="on">改前</b>
+        <b data-item="2" data-k="after">改后</b>
+      </div>
+      <p class="cap" id="cap2">改前 · 慢一点的手机，第一眼先闪出另一页——满墙的月份格子，然后才落到笺。</p>
+      <p class="why">以前还没开始用的时候，几张纸是叠着摊开的，最后那张压在最先看到的位置；现在一开机就只有笺这一张，慢机器也不会先看到别的页。</p>
+    </div>
+  </section>
+
+  <footer>
+    第二组把开机速度故意放慢了一秒多，用来模拟旧一点、慢一点的手机；画面都在手机尺寸下截取，未做修饰。<br>
+    这些改动还留在工作区里，没有提交、没有推送。你说行，我再提交。
+  </footer>
+</div>
+
+<script>
+  var SRC = {
+    1:{ before:'shots/before-bei-61s.png', after:'shots/after-bei-61s.png' },
+    2:{ before:'shots/beforeflash-t0350.png', after:'shots/afterflash2-t0350.png' }
+  };
+  var CAP = {
+    1:{ before:'改前 · 停在「贝」一分钟后，底部整条被染成深色，像有人顺手关了灯。',
+        after:'改后 · 停到一分多钟，底部还是这一页的纸色，图标也一直是深墨。' },
+    2:{ before:'改前 · 慢一点的手机，第一眼先闪出另一页——满墙的月份格子，然后才落到笺。',
+        after:'改后 · 第一眼就是笺，慢机器也不会先看到别的页。' }
+  };
+  var ALT = {
+    1:{ before:'改前：停在贝页一分钟后，底部导航变成深色', after:'改后：停在贝页一分钟后，底部导航仍是纸色' },
+    2:{ before:'改前：开机瞬间先闪出别的页', after:'改后：开机第一眼就是笺' }
+  };
+  Array.prototype.forEach.call(document.querySelectorAll('.switch b'), function(b){
+    b.addEventListener('click', function(){
+      var n = b.dataset.item, k = b.dataset.k;
+      var img = document.getElementById('img' + n), cap = document.getElementById('cap' + n);
+      img.src = SRC[n][k]; img.alt = ALT[n][k]; cap.textContent = CAP[n][k];
+      Array.prototype.forEach.call(document.querySelectorAll('.switch b[data-item="' + n + '"]'), function(x){
+        x.className = (x === b) ? 'on' : '';
+      });
+    });
+  });
+</script>
+</body>
+</html>
