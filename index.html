@@ -24,7 +24,7 @@
   #fj{height:100%}
 
   #fj{height:100%}
-  #fd,#fy,#fi,#fk,#fb{display:none}
+  #stage #fd,#stage #fy,#stage #fi,#stage #fk,#stage #fb,#stage #fm{display:none}
   /* 底部三入口 */
   #nav{position:relative;flex:none;z-index:900;background:var(--tone);
     display:flex;align-items:center;justify-content:center;gap:44px;
@@ -449,7 +449,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   window.addEventListener(&#x27;resize&#x27;,function(){ paintWall(); });
   window.addEventListener(&#x27;message&#x27;,function(e){ if(e.data&amp;&amp;e.data.t===&#x27;askTone&#x27;) paintWall(); });
   paintWall();
-  setInterval(paintWall,60000);
+  setInterval(function(){ if(window.frameElement&&window.frameElement.offsetParent===null) return; paintWall(); },60000);
 
   /* 一整天摊开看一眼（只在 ?strip=1 时出现，平时没有） */
   (function(){
@@ -6629,6 +6629,7 @@ render();
       return;
     }
     if(m.t==='jianTone'){
+      if(cur!=='jian') return;
       var c=m.c||[243,239,230];
       document.documentElement.style.setProperty('--tone','rgb('+c.join(',')+')');
       if(cur==='jian') document.body.dataset.dark = m.v?'1':'0';
@@ -6640,7 +6641,7 @@ render();
       if(m.ym){ try{ fm.contentWindow.postMessage({t:'setMonth',ym:m.ym},'*'); }catch(err){} } }
     else if(m.t==='openYear'){ hideAll(); fy.style.display='block'; document.body.dataset.p='mai'; cur='mai'; paint();
       try{ fy.contentWindow.postMessage({t:'setYear',y:m.y},'*'); }catch(err){} }
-    else if(m.t==='jianDark'){ document.body.dataset.dark = m.v?'1':'0'; }
+    else if(m.t==='jianDark'){ if(cur==='jian') document.body.dataset.dark = m.v?'1':'0'; }
   });
   /* ============ 整本：把四样收进一个文件，也能从文件还回来 ============ */
   (function(){
