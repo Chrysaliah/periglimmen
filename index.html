@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
 <title>Periglimmen · 叶隙</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
@@ -691,13 +691,18 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
     var prow=el.querySelector(&#x27;.prow&#x27;);
     var snap=n.v||&#x27;&#x27;, closing=false;
     var chip=el.querySelector(&#x27;.pch&#x27;), pop=el.querySelector(&#x27;.ppop&#x27;), setPaper=null;
+    var holdUntil=0;
+    function hold(ms){ holdUntil=Date.now()+(ms||1600); }
+    function fit(){ setTimeout(function(){ try{ fitOpen(); }catch(e){} },60); }
     PAPERS.forEach(function(k){
       var u=document.createElement(&#x27;u&#x27;); u.dataset.p=k;
-      u.addEventListener(&#x27;pointerdown&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); });
+      u.addEventListener(&#x27;pointerdown&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); hold(2200); });
       u.addEventListener(&#x27;click&#x27;,function(e){
         e.stopPropagation();
+        hold(2200);
         if(setPaper) setPaper(k);
         closePop();
+        fit();
       });
       pop.appendChild(u);
     });
@@ -714,12 +719,15 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
       if(chip.contains(e.target)||pop.contains(e.target)) return;
       closePop();
     },true);
-    chip.addEventListener(&#x27;pointerdown&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); });
+    chip.addEventListener(&#x27;pointerdown&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); hold(2200); });
+    chip.addEventListener(&#x27;touchstart&#x27;,function(e){ e.stopPropagation(); hold(2200); },{passive:true});
     chip.addEventListener(&#x27;click&#x27;,function(e){
       e.stopPropagation();
+      hold(2200);
       var on=pop.classList.toggle(&#x27;on&#x27;);
       chip.dataset.on=on?&#x27;1&#x27;:&#x27;0&#x27;;
       paintChip();
+      fit();
     });
 
     function fold(){
@@ -760,7 +768,19 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
       setTimeout(function(){ star.classList.remove(&#x27;tw&#x27;); },1200);
       save();
     }
-    txt.addEventListener(&#x27;blur&#x27;,function(){ setTimeout(commitClose,10); });
+    txt.addEventListener(&#x27;blur&#x27;,function(){
+      var t0=Date.now(), loops=0;
+      (function watch(){
+        if(++loops&gt;60) return;
+        setTimeout(function(){
+          if(pop.classList.contains(&#x27;on&#x27;)){ watch(); return; }
+          if(Date.now()&lt;holdUntil){ watch(); return; }
+          if(document.activeElement===txt) return;
+          if(el.dataset.open!==&#x27;1&#x27;) return;
+          commitClose();
+        },200);
+      })();
+    });
     /* 取消 / 记下：点的时候别让输入框先失焦 */
     Array.prototype.forEach.call(prow.children,function(b){
       b.addEventListener(&#x27;pointerdown&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); });
@@ -783,6 +803,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
       unfold();
       if(focus) setTimeout(function(){ txt.focus(); placeCaretEnd(txt); },300);
     }
+    setTimeout(function(){ fit(); },380);
     setPaper=attachPaper(el,n,txt,face,paintChip);
     paintChip();
     return el;
@@ -990,6 +1011,35 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
     var tvs=1;
     glide(innerWidth/2-cx*tvs, innerHeight/2-cy*tvs, tvs);
   }
+  /* 键盘起来了，就把正在写的那张纸挪到键盘上头去 */
+  var kbH=0;
+  function paneBy(dy){
+    if(!dy||Math.abs(dy)&lt;1) return;
+    plane.style.transition=&#x27;transform .3s cubic-bezier(.3,.72,.24,1)&#x27;;
+    vy-=dy; apply();
+    setTimeout(function(){ plane.style.transition=&#x27;&#x27;; },340);
+  }
+  function viewLimit(){
+    var vv=window.visualViewport;
+    var h=vv? (vv.height+vv.offsetTop) : innerHeight;
+    if(kbH&gt;0) h=Math.min(h, innerHeight-kbH);
+    return h-14;
+  }
+  function fitOpen(){
+    var els=document.querySelectorAll(&#x27;.card[data-open=&quot;1&quot;]&#x27;);
+    if(!els.length) return;
+    var f=els[els.length-1].querySelector(&#x27;.face&#x27;);
+    if(!f) return;
+    var r=f.getBoundingClientRect();
+    var lim=viewLimit();
+    if(r.bottom&gt;lim) paneBy(r.bottom-lim);
+    else if(r.top&lt;12) paneBy(r.top-12);
+  }
+  window.addEventListener(&#x27;message&#x27;,function(e){
+    var d=e.data||{};
+    if(d.t===&#x27;kb&#x27;){ kbH=Math.max(0,+d.h||0); if(kbH&gt;0) setTimeout(fitOpen,50); }
+  });
+
   function glide(tx,ty,tvs){
     plane.style.transition=&#x27;transform .58s cubic-bezier(.3,.72,.24,1)&#x27;;
     vx=tx; vy=ty; if(tvs!==undefined) vs=tvs; apply();
@@ -1001,7 +1051,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
     vx-=(e.deltaX||0); vy-=(e.deltaY||0); apply();
   },{passive:false});
 
-  window.addEventListener(&#x27;resize&#x27;,function(){ apply(); });
+  window.addEventListener(&#x27;resize&#x27;,function(){ apply(); setTimeout(fitOpen,90); });
 
   /* ---------- 起 ---------- */
   load();
@@ -6134,6 +6184,19 @@ render();
       try{ fy.contentWindow.postMessage({t:'setYear',y:m.y},'*'); }catch(err){} }
     else if(m.t==='jianDark'){ document.body.dataset.dark = m.v?'1':'0'; }
   });
+  /* 键盘高度：告诉笺页，好把正在写的那张纸抬上去 */
+  function kbReport(){
+    var vv=window.visualViewport;
+    var h=vv? Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)) : 0;
+    try{ pages.jian.contentWindow.postMessage({t:'kb',h:h},'*'); }catch(e){}
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',kbReport);
+    window.visualViewport.addEventListener('scroll',kbReport);
+  }
+  window.addEventListener('resize',kbReport);
+  window.addEventListener('orientationchange',function(){ setTimeout(kbReport,260); });
+  setTimeout(kbReport,600);
   go('jian');
 </script>
 </body>
