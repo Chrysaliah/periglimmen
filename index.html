@@ -4105,10 +4105,12 @@ body{
 .unit{margin-top:7px;font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:8.4px;
   letter-spacing:.24em;text-indent:.24em;color:rgba(58,52,42,.60)}
 
-/* 快捷：一刻两刻三刻六刻 */
-.opts{position:absolute;left:0;right:0;top:60.6%;z-index:6;display:flex;justify-content:center;gap:25px}
-.opts b{font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:400;font-size:13px;
-  letter-spacing:.03em;color:rgba(58,52,42,.60);position:relative;padding-bottom:4px}
+/* 快捷：一刻 半时 三刻 一时，名字后跟小号分钟 */
+.opts{position:absolute;left:0;right:0;top:60.6%;z-index:6;display:flex;justify-content:center;gap:22px}
+.opts b{font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:10.4px;
+  letter-spacing:.10em;text-indent:.10em;color:rgba(58,52,42,.60);position:relative;padding-bottom:4px}
+.opts b i{font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-style:normal;font-weight:400;
+  font-size:8.4px;letter-spacing:.02em;text-indent:0;margin-left:3px}
 .opts b.on{color:rgba(58,52,42,.84)}
 .opts b.on::after{content:&quot;&quot;;position:absolute;left:50%;bottom:0;width:10px;height:.8px;
   transform:translateX(-50%);background:rgba(58,52,42,.44)}
@@ -4168,12 +4170,12 @@ body{
       &lt;/svg&gt;
       &lt;div class=&quot;mid&quot; id=&quot;mid&quot;&gt;
         &lt;div class=&quot;num&quot; id=&quot;num&quot; role=&quot;timer&quot; aria-live=&quot;off&quot;&gt;&lt;/div&gt;
-        &lt;div class=&quot;unit&quot; id=&quot;unit&quot;&gt;一刻 · 25 分&lt;/div&gt;
+        &lt;div class=&quot;unit&quot; id=&quot;unit&quot;&gt;半时 · 30 分&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
 
     &lt;div class=&quot;opts&quot; id=&quot;opts&quot;&gt;
-      &lt;b data-m=&quot;15&quot;&gt;15&lt;/b&gt;&lt;b data-m=&quot;25&quot; class=&quot;on&quot;&gt;25&lt;/b&gt;&lt;b data-m=&quot;45&quot;&gt;45&lt;/b&gt;&lt;b data-m=&quot;90&quot;&gt;90&lt;/b&gt;
+      &lt;b data-m=&quot;15&quot;&gt;一刻&lt;i&gt;15&lt;/i&gt;&lt;/b&gt;&lt;b data-m=&quot;30&quot; class=&quot;on&quot;&gt;半时&lt;i&gt;30&lt;/i&gt;&lt;/b&gt;&lt;b data-m=&quot;45&quot;&gt;三刻&lt;i&gt;45&lt;/i&gt;&lt;/b&gt;&lt;b data-m=&quot;60&quot;&gt;一时&lt;i&gt;60&lt;/i&gt;&lt;/b&gt;
     &lt;/div&gt;
 
     &lt;div class=&quot;mode&quot; id=&quot;mode&quot;&gt;
@@ -4237,7 +4239,7 @@ body{
   }
 
   /* ---------- 计时：时:分:秒，一位数字一列 ---------- */
-  var MIN=25, total=MIN*60, elapsed=0, upMode=false;
+  var MIN=30, total=MIN*60, elapsed=0, upMode=false;
   var run=false, paused=false, startAt=0, raf=0;
   var reduce=!!(window.matchMedia&amp;&amp;window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 
@@ -4306,12 +4308,15 @@ body{
     setTime(Math.floor(secs/3600),Math.floor(secs%3600/60),secs%60);
     ring(elapsed/total);
   }
+  /* 档位的名字：一刻 15、半时 30、三刻 45、一时 60；手滑出来的零碎分钟只写数字 */
+  var NAMES={15:'一刻',30:'半时',45:'三刻',60:'一时'};
+  function idleText(){ return NAMES[MIN] ? NAMES[MIN]+' · '+MIN+' 分' : MIN+' 分'; }
   function setMin(m,quiet){
     if(run||paused) return;
     MIN=Math.max(1,Math.min(180,Math.round(m)));
     total=MIN*60; elapsed=0;
     Array.prototype.forEach.call(opts.children,function(b){ b.classList.toggle('on',+b.dataset.m===MIN); });
-    unit.textContent='一刻 · '+MIN+' 分';
+    unit.textContent=idleText();
     num.classList.remove('done');
     ring(0); show();
     if(!quiet){ try{ navigator.vibrate &amp;&amp; navigator.vibrate(3); }catch(e){} }
@@ -4346,14 +4351,14 @@ body{
   }
   function finish(done){
     cancelAnimationFrame(raf);
-    var used=done ? MIN : Math.round(elapsed/60);
+    var used=Math.round((done ? total : elapsed)/60);   /* 按真走完的秒数折算，不认档位标签 */
     var endM=nowMin();
     run=false; paused=false;
     if(used&gt;=1){
       recs.push({d:dayKey(), s:endM-used, e:endM, m:used});
       save(); paintLog();
     }
-    unit.textContent=(used&gt;=1? '刻下 '+used+' 分' : '一刻 · '+MIN+' 分');
+    unit.textContent=(used&gt;=1? '刻下 '+used+' 分' : idleText());
     icons();
     if(done){
       /* 到点：停在整圆上，两秒半后归位 */
@@ -4361,7 +4366,7 @@ body{
       setTimeout(function(){
         if(!run&amp;&amp;!paused){
           elapsed=0; ring(0); show(); num.classList.remove('done');
-          unit.textContent='一刻 · '+MIN+' 分';
+          unit.textContent=idleText();
         }
       },2600);
     }else{
@@ -4381,7 +4386,7 @@ body{
     upMode = b.dataset.k===&#x27;up&#x27;;
     Array.prototype.forEach.call(this.children,function(x){ x.classList.toggle(&#x27;on&#x27;,x===b); });
     elapsed=0; ring(0); num.classList.remove(&#x27;done&#x27;); show();
-    unit.textContent=&#x27;一刻 · &#x27;+MIN+&#x27; 分&#x27;;
+    unit.textContent=idleText();
     try{ navigator.vibrate &amp;&amp; navigator.vibrate(3); }catch(err){}
   });
   goBtn.addEventListener(&#x27;click&#x27;,function(){
@@ -4411,7 +4416,7 @@ body{
     mid.addEventListener(&#x27;pointercancel&#x27;,up);
   })();
 
-  setMin(25,true); paintLog(); icons();
+  setMin(30,true); paintLog(); icons();
 
   (function(){
     var sh=document.querySelector(&#x27;.sheet&#x27;), ho=document.querySelector(&#x27;.holder&#x27;);
