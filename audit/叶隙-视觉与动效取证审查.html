@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>叶隙 · 视觉与动效取证审查</title>
+<style>
+  :root{
+    --paper:#F6F0E4; --paper-2:#FBF7EE; --ink:58,52,42; --line:rgba(58,52,42,.16);
+    --red:#8B3A2A; --amber:#7A5A22;
+  }
+  *{box-sizing:border-box}
+  html{background:#E9E2D3}
+  body{
+    margin:0; background:var(--paper); color:rgba(var(--ink),.88);
+    font-family:"Noto Serif SC",Georgia,"Songti SC",serif;
+    font-size:15px; line-height:1.9; letter-spacing:.01em;
+  }
+  .wrap{max-width:1180px;margin:0 auto;padding:56px 34px 96px}
+  header.top{border-bottom:1px solid var(--line);padding-bottom:26px;margin-bottom:34px}
+  .kicker{font-family:"Cormorant Garamond",Georgia,serif;font-size:12px;letter-spacing:.24em;color:rgba(var(--ink),.5);text-transform:uppercase}
+  h1{font-weight:300;font-size:38px;line-height:1.25;letter-spacing:.04em;margin:12px 0 10px}
+  h1 small{display:block;font-size:14px;letter-spacing:.2em;color:rgba(var(--ink),.5);margin-top:10px}
+  h2{font-weight:400;font-size:23px;letter-spacing:.04em;margin:62px 0 14px;padding-top:16px;border-top:1px solid var(--line)}
+  h3{font-weight:400;font-size:17px;letter-spacing:.03em;margin:32px 0 10px}
+  h4{font-weight:400;font-size:14px;letter-spacing:.06em;margin:22px 0 8px;color:rgba(var(--ink),.72)}
+  p{margin:9px 0}
+  a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(var(--ink),.28)}
+  a:hover{border-bottom-color:rgba(var(--ink),.7)}
+  code{font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:12px;
+    background:rgba(var(--ink),.055);padding:1px 4px;border-bottom:0}
+  pre{background:rgba(var(--ink),.045);border-left:2px solid rgba(var(--ink),.25);
+    padding:13px 15px;overflow:auto;font-size:12px;line-height:1.7;margin:12px 0}
+  pre code{background:none;padding:0}
+  .meta{display:flex;flex-wrap:wrap;gap:8px 26px;font-size:12px;color:rgba(var(--ink),.56);margin-top:16px}
+  .meta b{font-weight:400;color:rgba(var(--ink),.8)}
+  .toc{display:grid;grid-template-columns:repeat(2,1fr);gap:4px 30px;font-size:13px;
+    margin:22px 0 0;padding:18px 20px;background:rgba(var(--ink),.035);border-left:2px solid rgba(var(--ink),.22)}
+  .toc a{border-bottom:0;color:rgba(var(--ink),.7)}
+  .toc span{font-family:"Cormorant Garamond",Georgia,serif;color:rgba(var(--ink),.42);margin-right:8px}
+  .tag{display:inline-block;font-size:10px;letter-spacing:.08em;padding:0 5px;border:1px solid rgba(var(--ink),.24);
+    color:rgba(var(--ink),.55);margin-left:6px;vertical-align:1px;white-space:nowrap}
+  .p0,.p1,.p2{display:inline-block;font-size:10px;letter-spacing:.08em;padding:0 6px;line-height:18px;color:#FBF7EE}
+  .p0{background:#7C2F22}.p1{background:#7A5A22}.p2{background:#4E5A3E}
+  table{width:100%;border-collapse:collapse;margin:14px 0 20px;font-size:12.5px;line-height:1.65}
+  th{text-align:left;font-weight:400;letter-spacing:.08em;color:rgba(var(--ink),.55);
+    border-bottom:1px solid rgba(var(--ink),.28);padding:7px 9px;vertical-align:bottom}
+  td{border-bottom:1px solid rgba(var(--ink),.09);padding:8px 9px;vertical-align:top}
+  td.num{font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;white-space:nowrap}
+  tr:hover td{background:rgba(var(--ink),.022)}
+  .note{font-size:12.5px;color:rgba(var(--ink),.58)}
+  .callout{border-left:3px solid rgba(124,47,34,.55);background:rgba(124,47,34,.045);
+    padding:12px 16px;margin:18px 0;font-size:13.5px}
+  .callout.amber{border-left-color:rgba(122,90,34,.55);background:rgba(122,90,34,.045)}
+  .callout.green{border-left-color:rgba(78,90,62,.55);background:rgba(78,90,62,.045)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:26px}
+  .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:20px 0 6px}
+  .fact{border-top:1px solid rgba(var(--ink),.28);padding-top:9px}
+  .fact b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:31px;line-height:1.1}
+  .fact span{font-size:11px;letter-spacing:.08em;color:rgba(var(--ink),.55)}
+  .chip{display:inline-block;width:11px;height:11px;border:1px solid rgba(var(--ink),.18);vertical-align:-1px;margin-right:4px}
+  figure{margin:18px 0 24px}
+  figure img{width:100%;display:block;border:1px solid rgba(var(--ink),.14);background:#ddd}
+  figcaption{font-size:11.5px;color:rgba(var(--ink),.55);margin-top:7px;line-height:1.6}
+  .shots{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+  .shots figure{margin:0}
+  .shots figcaption{min-height:44px}
+  ul,ol{margin:8px 0 8px 1.2em;padding:0}
+  li{margin:5px 0}
+  .small{font-size:12px;color:rgba(var(--ink),.56)}
+  .rule{height:1px;background:var(--line);margin:34px 0}
+  .verdict{font-size:16px;line-height:1.8;border-left:3px solid rgba(var(--ink),.5);padding:2px 0 2px 16px;margin:18px 0}
+  .tick{color:#4E5A3E}.cross{color:#7C2F22}
+  @media(max-width:820px){
+    .wrap{padding:34px 18px 70px}
+    h1{font-size:29px}
+    .toc,.grid2{grid-template-columns:1fr}
+    .facts{grid-template-columns:repeat(2,1fr)}
+    .shots{grid-template-columns:repeat(2,1fr)}
+    table{font-size:11.5px}
+    td,th{padding:6px}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div class="kicker">Periglimmen · Forensic Visual Audit</div>
+  <h1>《叶隙》视觉与动效取证审查
+    <small>对象：index.html（6203 行 / 327 KB / 7 个 iframe srcdoc）· 只读审查，未改仓库代码</small>
+  </h1>
+  <div class="meta">
+    <span><b>审查方式</b> 静态代码逐行取证 + 390×844 / DPR2 无头 Chrome 实渲染</span>
+    <span><b>代码基线</b> 分支 trae/agent-32a76c98ceba8b6d</span>
+    <span><b>截图</b> 8 张，见附录 A</span>
+    <span><b>证据标记</b> <span class="tag">代码</span><span class="tag">渲染</span><span class="tag">推断</span></span>
+  </div>
+  <nav class="toc">
+    <a href="#s0"><span>00</span>审查结论摘要</a>
+    <a href="#s1"><span>01</span>设计令牌：纸、墨、字、间距、时长</a>
+    <a href="#s2"><span>02</span>排版与纸感：字体、噪点、纹理、做旧</a>
+    <a href="#s3"><span>03</span>动效：色调同步、翻页、折纸、星落墙</a>
+    <a href="#s4"><span>04</span>低端机性能风险逐条定位</a>
+    <a href="#s5"><span>05</span>视觉宪法五条符合度</a>
+    <a href="#s6"><span>06</span>缺陷清单与收敛顺序</a>
+    <a href="#s7"><span>07</span>真机验证方法</a>
+    <a href="#app"><span>A</span>附录：截图与统计口径</a>
+  </nav>
+</header>
+
+<div class="callout">
+  <b>先给结论。</b> 这套界面的“纸墨气质”在单页内是成立的，尤其笺的折纸成星、日的抽纸与做旧、月的今天光斑。
+  但取证结果显示：它并不是“一套令牌 + 五个入口”，而是<b>七份独立文档各自维护一套纸色、墨阶与节奏</b>。
+  肉眼的一致靠的是同一批作者的手感，不是可执行的约束；换人或新增一页，偏移会立刻发生。
+  性能上存在 <b>3200×3200 合成层、每帧自定义属性触发布局、刻页逐帧改写文本与 SVG</b> 三类硬风险，低端机需要优先处理。
+</div>
+
+<h2 id="s0">00 · 审查结论摘要</h2>
+
+<div class="facts">
+  <div class="fact"><b>74</b><span>不同墨色 RGB 组</span></div>
+  <div class="fact"><b>67</b><span>不同墨色透明度</span></div>
+  <div class="fact"><b>54</b><span>不同 font-size 值</span></div>
+  <div class="fact"><b>33</b><span>不同动效时长</span></div>
+</div>
+
+<table>
+  <thead><tr><th style="width:19%">维度</th><th>结论</th><th style="width:13%">等级</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>设计令牌</td>
+      <td>纸色 #F6F0E4 只出现 2 次；真正铺底的是 rgba(246,240,228)、#F6F3EC、#FBF9F4、#E9E2D3 等至少 10 种纸/底面色。墨色 349 处 rgba 中 74 组 RGB、67 级 alpha；字号 54 种、行高 19 种、字距 24 种、时长 33 种。没有字号阶、间距阶、时长阶、缓动阶。</td>
+      <td><span class="p0">P0</span> 不可维护</td>
+    </tr>
+    <tr>
+      <td>排版与纸感</td>
+      <td>字体角色分工清楚（正文 Noto Serif SC、西文 Cormorant Garamond、UI Noto Sans SC），但五个入口的背景分裂：笺是随时间变化的暖光墙 + 噪点；其余五页是固定的冷绿/淡紫渐变 + 同一张纸纹。纸纹只在脉的月/日/年按日期随机，刻/贝/我固定不变。大量 4.9–8px、alpha .26–.44 的次级文字，对比度估算仅 1.6–2.4:1。</td>
+      <td><span class="p1">P1</span> 体系分裂</td>
+    </tr>
+    <tr>
+      <td>动效</td>
+      <td>单点动效精致（折纸 .72s、飞星 1.18–1.74s、展开 .88s），但同一“横向换一页”在月/日/年/贝分别是 .26/.30/.27/.26s，位移 14/14/16/16px；同是翻页进入，笺用 104–112% 位移 + 1.4° 旋转，其余只滑 14–16px。存在 2 处死代码、1 组重复双指监听、1 个只有 class 没有规则的“rise”。</td>
+      <td><span class="p1">P1</span> 节奏不统一</td>
+    </tr>
+    <tr>
+      <td>低端机性能</td>
+      <td>3200×3200 的 will-change 合成层、缩放时每帧写根节点 --iz/--sz（后者参与星点宽高与负 margin，触发布局）、刻页 rAF 逐帧改写文本与 stroke-dashoffset、整张纸外包 drop-shadow、动画化 filter/clip-path、月页拖拽用 left/top + elementFromPoint。共 16 项，按 P0–P2 列于第 04 节。</td>
+      <td><span class="p0">P0</span> 掉帧风险</td>
+    </tr>
+    <tr>
+      <td>视觉宪法</td>
+      <td>emoji 图标 0 处；渐变按钮 0 处；大圆角卡片 0 处（纸 1.5px、弹层 2px），但有 1 个 999px 胶囊提示条；朱红描边 1 处（删除图标），朱红文字/点 5 处；纸影与“今日光斑/星晕”大量存在，需产品裁决“纸影是否算阴影光效”。</td>
+      <td><span class="p2">P2</span> 需裁决</td>
+    </tr>
+  </tbody>
+</table>
+
+<div class="verdict">
+  一句话：<b>视觉方向没有跑偏，跑偏的是工程约束。</b>
+  当前更像“七个做得很好的单页”，还不是“一个可扩展的纸墨系统”。
+  在新增第六种纸样或做真正的 APP 之前，应先把纸色、墨阶、字号、时长收敛成可引用的令牌，并把三处 P0 性能写法改掉。
+</div>
+
+<h2 id="s1">01 · 设计令牌：纸、墨、字、间距、时长</h2>
+
+<h3>1.1 纸色：核心色 #F6F0E4 并没有成为“唯一纸色”</h3>
+
+<table>
+  <thead><tr><th style="width:22%">色值</th><th style="width:30%">实际用途</th><th>出现位置</th></tr></thead>
+  <tbody>
+    <tr><td><span class="chip" style="background:#F6F0E4"></span>#F6F0E4</td><td>便签纸面 / 记账便签</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L85">index.html:85</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4905">4905</a>（仅 2 处）</td></tr>
+    <tr><td><span class="chip" style="background:#F6F0E4"></span>rgba(246,240,228,1)</td><td>月/日/年/刻/贝/我的纸面</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1108">1108</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2133">2133</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3900">3900</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4445">4445</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4752">4752</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5888">5888</a>（6 处）</td></tr>
+    <tr><td><span class="chip" style="background:#F6F3EC"></span>#F6F3EC</td><td>六个纸页 body 底色</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1102">1102</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2122">2122</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3892">3892</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4437">4437</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4744">4744</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5880">5880</a></td></tr>
+    <tr><td><span class="chip" style="background:#FBF9F4"></span>#FBF9F4</td><td>笺 iframe 的 html/body 底</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L57">index.html:57</a></td></tr>
+    <tr><td><span class="chip" style="background:#E9E2D3"></span>#E9E2D3</td><td>笺的“墙”底色（上面叠两团光）</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L59-L64">59–64</a></td></tr>
+    <tr><td><span class="chip" style="background:#F3EFE6"></span>#F3EFE6</td><td>外壳 html、manifest 主题色、--tone 初值</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L12">12</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L18-L20">18–20</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L6164">6164</a></td></tr>
+    <tr><td><span class="chip" style="background:#F2F0E8"></span>#F2F0E8</td><td>日页未来纸的“雾”</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2152">index.html:2152</a></td></tr>
+    <tr><td><span class="chip" style="background:#FBF7EE"></span>#FBF7EE</td><td>换纸弹层底</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L122">index.html:122</a></td></tr>
+    <tr><td><span class="chip" style="background:#FDFAF3"></span>#FDFAF3</td><td>换纸缩略图、纸样按钮</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L109">109</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L128">128</a></td></tr>
+    <tr><td><span class="chip" style="background:#F8F4EA"></span>#F8F4EA → #F4EFE3</td><td>备份弹层 .bkc 的渐变底</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4867">index.html:4867</a></td></tr>
+  </tbody>
+</table>
+
+<p>结论：<b>“纸色 #F6F0E4”只在两处字面出现</b>。用户看到的整屏底色主要是 #F6F3EC 与 #FBF9F4；笺更是 #E9E2D3 的墙。
+这不是“同一张纸的五个入口”，而是“同一族暖白里的五个近似值”。在没有色卡对照的情况下，肉眼会被纸纹和噪点掩盖；
+一旦并排截图或跨设备，偏差会显形。</p>
+
+<h3>1.2 墨色：有分层，但没有阶</h3>
+<p>全文 <b>349 处 rgba()</b>，其中 <b>74 组不同 RGB</b>、<b>67 级不同 alpha</b>。绝对主墨是 <code>rgba(58,52,42,.xx)</code>（155 次），
+但并行存在 <code>60,48,36</code>（20 次）、<code>120,104,80</code>（12 次）、<code>70,56,40</code>（11 次）、<code>38,32,24</code>（11 次）等近墨色。
+它们分别扮演纸影、轴线、正文、次级标签，但没有被命名。</p>
+
+<table>
+  <thead><tr><th style="width:15%">alpha</th><th style="width:26%">在纸上的合成色</th><th style="width:15%">对比度估算</th><th>典型用途</th></tr></thead>
+  <tbody>
+    <tr><td class="num">.26</td><td>rgb(197,191,180)</td><td class="num">1.61:1</td><td>贝的标签、空态、极弱说明（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4821">4821</a>）</td></tr>
+    <tr><td class="num">.34</td><td>rgb(182,176,165)</td><td class="num">1.90:1</td><td>笺品牌字、页码、备忘（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L202">202</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L236">236</a>）</td></tr>
+    <tr><td class="num">.38</td><td>rgb(175,169,157)</td><td class="num">2.06:1</td><td>笺时钟、提示（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L206">206</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L217">217</a>）</td></tr>
+    <tr><td class="num">.44</td><td>rgb(163,157,146)</td><td class="num">2.37:1</td><td>品牌、页脚、月注（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1140">1140</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1213">1213</a>）</td></tr>
+    <tr><td class="num">.58</td><td>rgb(137,131,120)</td><td class="num">3.32:1</td><td>轴标签、次级正文（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2209">2209</a>）</td></tr>
+    <tr><td class="num">.74</td><td>rgb(107,101,90)</td><td class="num">5.09:1</td><td>标题、日期章（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1124">1124</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2437">2437</a>）</td></tr>
+    <tr><td class="num">.90</td><td>rgb(77,71,61)</td><td class="num">8.10:1</td><td>正文（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L141">141</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2226">2226</a>）</td></tr>
+  </tbody>
+</table>
+
+<p>这是一条“有层次”的墨阶，但 67 级里大量是 .42/.46/.48/.52/.54/.56 这种只差 2% 的相邻值。
+实际执行时无法判断“这里应该 .44 还是 .46”，于是每个页面凭手感取值。
+只有笺定义了 <code>--ui / --ua / --ub / --ink / --inka</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L52">52</a>）；
+其余六份文档全部把 <code>rgba(58,52,42,.xx)</code> 写死在每条规则里。</p>
+
+<h3>1.3 字号、行高、字距：54 个字号没有阶</h3>
+<p>全文 125 处 <code>font-size</code>，<b>54 个不同值</b>。从 4.9px 到 46px，中间几乎每 0.2px 就有一个新值：</p>
+<pre><code>4.9 5.2 6.2 6.4 6.5 6.6 6.8 7 7.2 7.4 7.5 7.6 7.8 7.9 8 8.2 8.3 8.4 8.5 8.6 8.8
+9 9.2 9.4 9.5 9.6 9.8 10 10.4 10.5 10.8 11.2 11.4 11.6 11.8 12.2 12.5 12.6 13.2 13.4
+13.6 15 15.5 17 20 27 37 38 40 44 46</code></pre>
+<p>行高 19 种：<code>1 / 1.08 / 1.1 / 1.18 / 1.2 / 1.4 / 1.55 / 1.7 / 1.76 / 1.95</code>，以及 <code>8.4px / 10px / 12px / 15px / 16px / 17px / 24px / 27px</code> 等固定值混用。
+字距 24 种，从 .01em 到 .3em。它们并不是一套“正文/标题/注脚”的阶，而是逐条微调的结果。</p>
+
+<h3>1.4 间距与几何：百分比是唯一“共享值”</h3>
+<p>页面骨架大量复用同一组百分比：<code>left/right:8.5%</code>、<code>top:6%</code>、<code>right:8.6%</code>、<code>bottom:2.2%</code>；
+纸宽统一 <code>min(92vw,420px)</code>、比例 <code>.68</code>；笺的便签固定 <code>344×267px</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L83">83</a>）。
+除此之外，页头、轴、页脚的间距都是逐页手写：<code>17.6% / 16.4% / 21.6% / 15.2% / 36.8% / 76.4%</code>。
+没有 <code>--gap-*</code> 或 <code>--inset-*</code>，也没有 4/8 的间距基数。</p>
+
+<h3>1.5 动效时长与缓动：33 个时长、至少 11 条贝塞尔</h3>
+<table>
+  <thead><tr><th style="width:34%">类别</th><th>实际值</th></tr></thead>
+  <tbody>
+    <tr><td>时长（s）</td><td><code>.08 .1 .12 .15 .16 .18 .2 .22 .24 .26 .27 .28 .3 .32 .34 .36 .4 .45 .5 .56 .58 .6 .62 .72 .88 1.1 2.2 4.6</code>，以及变量生成的 5.4 / 7.6 / 1.18–1.74</td></tr>
+    <tr><td>缓动</td><td><code>cubic-bezier(.32,.66,.24,1)</code>（折纸）、<code>(.24,1.1,.34,1)</code>（星入）、<code>(.3,.9,.28,1)</code>（展开）、<code>(.45,0,.6,1)</code>（文字抽出）、<code>(.24,.9,.3,1)</code>（翻入）、<code>(.28,.7,.3,1)</code>（月/日/贝翻页）、<code>(.3,.7,.3,1)</code>（触摸反馈）、<code>(.24,.72,.3,1)</code>（年滚）、<code>(.25,.55,.35,1)</code>（飞星）、<code>(.25,.8,.3,1)</code>（泛色）、<code>(.42,.02,.58,.98)</code>（褪色）</td></tr>
+    <tr><td>结构性重复</td><td>31 组 <code>@keyframes</code>、52 条 <code>transition</code>；没有 <code>--dur-*</code> 或 <code>--ease-*</code> 变量</td></tr>
+  </tbody>
+</table>
+
+<p class="note">统计口径：对整个 index.html 正则计数，包含 srcdoc 内部样式与脚本内联时长；不把「5.4s/7.6s」这类 CSS 变量默认值重复计入 33 个固定值。</p>
+
+<h2 id="s2">02 · 排版与纸感</h2>
+
+<h3>2.1 字体栈：角色清楚，但依赖外部字体 CSS</h3>
+<table>
+  <thead><tr><th style="width:24%">角色</th><th>字体栈</th><th>位置</th></tr></thead>
+  <tbody>
+    <tr><td>正文/汉字标题</td><td><code>"Noto Serif SC",Georgia,serif</code></td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L138-L143">138–143</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1123">1123</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2194">2194</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3921">3921</a></td></tr>
+    <tr><td>西文/数字</td><td><code>"Cormorant Garamond",Georgia,serif</code></td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L204-L206">204–206</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1117">1117</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2176">2176</a></td></tr>
+    <tr><td>UI 兜底</td><td><code>"Noto Sans SC",-apple-system,"PingFang SC",sans-serif</code></td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L54-L56">54–56</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1101">1101</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2123">2123</a></td></tr>
+  </tbody>
+</table>
+<p>分工是对的：纸上的字用宋体，时间/数字用 Cormorant，系统 UI 用 Noto Sans。但有三个问题：</p>
+<ul>
+  <li><b>六份文档重复引入同一份外部字体 CSS</b>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L50">50</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1092">1092</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2114">2114</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3884">3884</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4429">4429</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4736">4736</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5872">5872</a>），每次启动要解析 7 次 @font-face。</li>
+  <li><b>没有本地字体回退</b>：断网或字体域被墙时，宋体会退到系统 serif，整页气质会变；对一个“数据全在本地、不联网”的 PWA，这是身份级依赖。</li>
+  <li><b>纸纹同样来自外部 URL</b>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L86">86</a> 等），无本地兜底；断网时只剩纯色，纸感消失。</li>
+</ul>
+
+<h3>2.2 噪点光墙：只有“笺”有</h3>
+<p>笺的墙由 JS 生成三段径向渐变（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L341-L354">341–354</a>），按 24 小时色带插值（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L291-L310">291–310</a>），太阳位置在 <a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L329-L334">329–334</a>。
+噪点是一张 200×200 的内联 SVG <code>feTurbulence</code>，<code>baseFrequency=.8</code>、<code>numOctaves=3</code>，<code>opacity:.055</code>、<code>mix-blend-mode:soft-light</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L65-L66">65–66</a>）。</p>
+<p>其余五个入口没有这层噪点，背景是固定的两团冷绿/淡紫加 #F6F3EC：<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1097-L1103">1097–1103</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2118-L2124">2118–2124</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3888-L3894">3888–3894</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4433-L4439">4433–4439</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4740-L4746">4740–4746</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5876-L5882">5876–5882</a>。
+所以“噪点光墙”不是全站语言，只是笺的舞台。渲染上，笺是暖光 + 深色夜墙，其余五页是偏冷的灰绿台面，并排看会像两套产品。</p>
+
+<h3>2.3 纸张纹理：同一张图，三种用法</h3>
+<ul>
+  <li><b>笺的便签</b>：<code>.face</code> 344×267，纸纹 <code>background-size:cover</code>，无额外旋转/裁切；五层 box-shadow（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L83-L92">83–92</a>）。</li>
+  <li><b>脉的月/日/年</b>：<code>.sheet::before</code> 扩到 <code>inset:-12%</code>，<code>scale(1.06)</code>，再用 <code>--gr/--gs/--gx/--gy</code> 按日期随机：旋转 −1.6°–1.6°、缩放 1.04–1.20、平移 ±2.5%（月 <a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1455-L1461">1455–1461</a>；日 <a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3359-L3367">3359–3367</a>；年 <a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4369-L4375">4369–4375</a>）。</li>
+  <li><b>刻/贝/我</b>：同样 <code>inset:-12%</code>、<code>scale(1.06)</code>，但没有按页随机，三页纹理完全同构（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4447-L4449">4447–4449</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4754-L4756">4754–4756</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5890-L5893">5890–5893</a>）。</li>
+</ul>
+<p>纹理透明度也不一致：月/年/刻/贝/我 <code>opacity:.95</code>，日 <code>opacity:var(--pa,1)</code> 且带 <code>.45s</code> 过渡，笺直接铺满不设透明度。
+同一天在不同入口看到的“纸”，纤维位置与浓淡并不相同。</p>
+
+<h3>2.4 做旧：只发生在“日”</h3>
+<p>日页有一套完整的纸龄系统：<code>p = min(1,(ageD/12)^.85)</code>、<code>dmg = min(1,max(0,(ageD-1.2)/22))</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3198-L3203">3198–3203</a>）；
+按日期确定天气 sun/cloud/rain，再分别控制泛黄、返潮、虫蛀与水痕（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3204-L3254">3204–3254</a>）。
+撕边用 4 条边各 100 个点的 <code>clip-path:polygon()</code>，再叠两圈 <code>evenodd</code> 纸纤维（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3129-L3174">3129–3174</a>）。
+未来纸只糊“写上去的东西”，日期与轴保持清楚：<code>filter:blur(var(--fb))</code>，fb 从 .26px 到 .82px（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2155-L2160">2155–2160</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3256-L3263">3256–3263</a>）。</p>
+<p>这是全站最成熟的“纸”叙事，但它只存在于脉的日页；月、年、刻、贝、我都没有“时间在纸上留下痕迹”的表达，只有纹理。</p>
+
+<h3>2.5 阴影配方：纸影是一致的，但每页复制一遍</h3>
+<p>便签纸面固定五层阴影（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L88-L92">88–92</a>）：</p>
+<pre><code>0 0 0 .5px rgba(120,104,80,.10)
+0 1px 3px rgba(70,56,40,.085)
+0 12px 26px rgba(70,56,40,.11)
+0 30px 58px rgba(70,56,40,.09)
+0 54px 96px rgba(70,56,40,.042)</code></pre>
+<p>记账便签是四层（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4908-L4909">4908–4909</a>）。
+六个纸页的容器统一用两层 <code>filter:drop-shadow()</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1106">1106</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2129">2129</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3898">3898</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4443">4443</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4750">4750</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5886">5886</a>）。
+配方本身是克制的，问题在实现方式：drop-shadow 挂在包含整张纸（纹理 + 全部文字）的祖先上，见 04 节。</p>
+
+<h3>2.6 小字与对比度：4.9px 的积木标签</h3>
+<p>月的积木名字最小 <b>4.9px</b>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1193">1193</a>），农历 <b>6.5px</b>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1171">1171</a>），日的外置标签 6.6–7.4px（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2268-L2285">2268–2285</a>）。
+这些字配的是 alpha .26–.58 的墨，按纸色合成后对比度约 <b>1.6–3.3:1</b>；在 DPR2 的手机上仍偏灰。
+另外全站 <code>user-scalable=no,maximum-scale=1</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5">5</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L48">48</a>），用户无法放大补偿。
+这不是“违宪”，但会是真实的阅读阻力，建议给次级文字设一个对比度下限（例如 alpha ≥ .44，字号 ≤ 8px 时 ≥ .58）。</p>
+
+<h2 id="s3">03 · 动效：色调同步、翻页、折纸、星落墙</h2>
+
+<h3>3.1 色调链路：机制成立，但“笺”会越权改全站</h3>
+<p>链路是：笺的 <code>paintWall()</code> 计算当前墙色 → <code>postMessage({t:'jianDark'})</code> 与 <code>{t:'jianTone'}</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L355-L360">355–360</a>）→ 外壳写入 <code>--tone</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L6165-L6178">6165–6178</a>）。
+笺自己则按亮度阈值 <code>L&gt;0.52</code> 切换墨色（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L361-L365">361–365</a>），底部导航在深色时改用浅墨（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L38">38</a>）。</p>
+<div class="callout amber">
+  <b>缺陷：tone 跨页泄漏。</b>
+  外壳对 <code>jianTone</code> / <code>jianDark</code> 没有判断当前页（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L6173-L6185">6173–6185</a>），而笺的 <code>setInterval(paintWall,60000)</code> 在隐藏后仍在跑（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L370">370</a>）。
+  结果：停留在贝/刻/我超过 60 秒，笺会用自己当前（可能已入夜）的墙色覆盖 <code>--tone</code>，并把 <code>data-dark</code> 设成 1；导航条会在浅色页面上突然翻成深色，且要等下一次 <code>askTone</code>（切页）才恢复。
+  修复只需在 <code>jianTone/jianDark</code> 分支加 <code>if(cur!=='jian')return</code>，或在隐藏时暂停笺的定时器。
+</div>
+<p>另一个事实：外壳的“入口切换”本身没有动效。<code>go()</code> 只是 <code>display:none/block</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L6146-L6158">6146–6158</a>），唯一的过渡是导航条背景 <code>.6s linear</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L29-L32">29–32</a>）。
+也就是说：同一页内部的翻月/翻日有纸的动效，从“笺”跳到“贝”却是硬切。纸的连续性在最关键的一步断掉。</p>
+
+<h3>3.2 笺：便签折叠成星，再抛物线落墙</h3>
+<table>
+  <thead><tr><th style="width:20%">阶段</th><th>参数</th><th style="width:24%">位置</th></tr></thead>
+  <tbody>
+    <tr><td>折叠</td><td><code>fold .72s cubic-bezier(.32,.66,.24,1)</code>；0% 原大，55% 缩到 .64 / −3.5°，100% 缩到 .02 / −10° 并消失</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L148-L152">148–152</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L735">735</a></td></tr>
+    <tr><td>星入</td><td><code>starIn .3s cubic-bezier(.24,1.1,.34,1) .56s both</code>；从 .22 弹到 1.1 再落 1</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L184-L188">184–188</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L736">736</a></td></tr>
+    <tr><td>起飞</td><td>折叠后 930ms 触发；<code>T=1180+min(560,L*.42)</code> ms；38 个关键帧；<code>cubic-bezier(.25,.55,.35,1)</code>；拱高 <code>min(150,max(62,L*.30))</code>，带 ±5.5% 侧偏</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L842-L877">842–877</a></td></tr>
+    <tr><td>展开</td><td><code>unfold .88s cubic-bezier(.3,.9,.28,1)</code>；从 .10 / −8° 到 1.03 再回 1；<code>starOut .3s ease</code></td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L153-L157">153–157</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L749-L751">749–751</a></td></tr>
+    <tr><td>空纸关闭</td><td>同一动作改成 <code>fold .3s ease</code>，比正常折叠快 2.4 倍</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L762">762</a></td></tr>
+    <tr><td>星呼吸</td><td>每颗随机：<code>--bt 4.3–8.9s</code>、<code>--bd 0–3.4s</code>、<code>--ht 6.4–11.8s</code>、<code>--hd 0–4.2s</code>；无限循环</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L674-L679">674–679</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L165-L183">165–183</a></td></tr>
+    <tr><td>点亮</td><td><code>tw 1.1s ease-out</code>，同时动画 <code>filter:brightness(1.45) saturate(1.1)</code></td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L193-L196">193–196</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L767-L768">767–768</a></td></tr>
+  </tbody>
+</table>
+<p>这一段是全站动效的高点：折纸不是“缩放消失”，而是先压扁、再微旋、再缩成一点；飞星不是直线位移，而是先算 38 帧抛物线交给 WAAPI。
+问题在节奏复用：<b>同一“收起一张纸”有 .72s 与 .3s 两个版本</b>，用户无法从时长判断“是保存成星”还是“丢弃空纸”。</p>
+<div class="callout">
+  <b>层级缺陷（渲染可见）。</b>
+  打开的便签没有提升 <code>z-index</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L80">80</a>），而同一位置的星是后插入的兄弟节点。
+  附录 A 的 08 图中，一颗未打开的星的光晕正好压在“记下”上。纸与星之间没有“当前正在写的那张在最上”的层级规则。
+</div>
+
+<h3>3.3 同一手势，四套节奏</h3>
+<table>
+  <thead><tr><th style="width:15%">入口</th><th style="width:22%">横向翻页</th><th style="width:15%">位移</th><th style="width:20%">缓动</th><th>触发阈值</th></tr></thead>
+  <tbody>
+    <tr><td>脉·月</td><td><code>mIn/mInR .26s</code></td><td>14px</td><td><code>(.28,.7,.3,1)</code></td><td>横滑 52px（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1757">1757</a>）</td></tr>
+    <tr><td>脉·日</td><td><code>slipR/slipL .30s</code>；抽纸 <code>takeA .30s</code></td><td>14px</td><td><code>(.28,.7,.3,1)</code></td><td>横滑 52px（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3794">3794</a>）</td></tr>
+    <tr><td>脉·年</td><td><code>yIn/yInR .27s</code>；换年 <code>yRoll .34s</code></td><td>16px / 24px</td><td><code>(.28,.7,.3,1)</code> / <code>(.24,.72,.3,1)</code></td><td>横滑 42px（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4313">4313</a>）</td></tr>
+    <tr><td>贝</td><td><code>bIn/bInR .26s</code></td><td>16px</td><td><code>(.28,.7,.3,1)</code></td><td>横滑 52px（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5351">5351</a>）</td></tr>
+    <tr><td>笺</td><td><code>pout/pin .28s/.34s</code></td><td>104–112%</td><td><code>(.45,0,.6,1)</code> / <code>(.24,.9,.3,1)</code></td><td>横滑 72px（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L641">641</a>）</td></tr>
+  </tbody>
+</table>
+<p>差异本身不一定错：笺是“纸在桌上被抽走”，脉是“一叠纸翻一页”，贝是“账页滑入”。问题是没有一套共同的“纸页位移语法”：
+月/日/贝都是 14–16px 的淡入滑移，唯独笺是整屏 104–112% + 1.4° 旋转。用户从笺切到脉，会感觉“换了一个应用”。</p>
+<p>同类不一致还有：</p>
+<ul>
+  <li><b>双指放大的视觉反馈</b>：月是 <code>scale(1.07)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1154">1154</a>），年是 <code>scale(1.09)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3937">3937</a>），日/贝/我无同构反馈。</li>
+  <li><b>捏合返回阈值</b>：月/年 <code>r&lt;.84</code>，日是 <code>want/pinch.k&lt;.82</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3837">3837</a>）。</li>
+  <li><b>长按</b>：笺画笔 430ms（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L931">931</a>），日新建块 560ms（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3754">3754</a>），贝预算 760ms（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5807">5807</a>），日改块名 2000ms（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2914">2914</a>）。</li>
+  <li><b>滚动卷轴</b>：日页回弹 <code>.22s (.3,.8,.3,1)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5207">5207</a>），贝页行滑动 <code>.22s (.3,.85,.3,1)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4810">4810</a>），笺翻页 <code>.28s/.34s</code>。</li>
+</ul>
+
+<h3>3.4 死代码与重复监听</h3>
+<table>
+  <thead><tr><th style="width:24%">问题</th><th>证据</th><th style="width:18%">影响</th></tr></thead>
+  <tbody>
+    <tr><td>未使用的翻页 keyframes</td><td><code>pout</code> / <code>poutL</code> 只有定义，没有引用（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L246-L249">246–249</a>）</td><td>动效词表失真</td></tr>
+    <tr><td>有 class、无规则</td><td>日页 <code>sheet.classList.add('rise')</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3692">3692</a>），但 CSS 只有 <code>@keyframes riseB</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2411-L2414">2411–2414</a>），没有 <code>.sheet.rise</code> 规则 → 年份回今天时无动画</td><td>该动效实际失效</td></tr>
+    <tr><td>月页双份 pinch 监听</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1773-L1807">1773–1807</a> 与 <a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1825-L1880">1825–1880</a> 都监听双指，都在 <code>r&gt;1.16</code> 时 <code>goDay</code>；第一份加的是 <code>.push</code>，但 CSS 只有 <code>.cell.pinch</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1154">1154</a>）</td><td>同一次捏合可能发两次跳转；`.push` 无视觉反馈</td></tr>
+    <tr><td>首屏未隐藏月页</td><td>CSS 只写了 <code>#fd,#fy,#fi,#fk,#fb{display:none}</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L27">27</a>），漏了 <code>#fm</code>；虽然末尾 <code>go('jian')</code> 会补隐藏，但脚本执行前月页在 DOM 后面，可能先绘制</td><td>慢机首帧闪现月页（推断）</td></tr>
+  </tbody>
+</table>
+
+<h2 id="s4">04 · 低端机性能风险逐条定位</h2>
+<p class="note">以下为代码级风险，未在真机测帧；每条给出机制与位置。优先级按“低端机可见掉帧/白屏/发热”排序。</p>
+
+<h3>P0 · 会直接导致掉帧或图层失败的写法</h3>
+
+<h4>4.1 3200×3200 的常驻合成层</h4>
+<p><code>#plane</code> 固定 3200×3200，并 <code>will-change:transform</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L69-L70">69–70</a>）；
+<code>#ink</code> 同样 3200×3200（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L73">73</a>）；<code>#notes</code> 铺满整层（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L77">77</a>）。
+390×844 的视口只看到其中约 4%。如果整层栅格化，DPR2 下 6400×6400×4B ≈ <b>164MB</b>（未计分块，实际可能更低，但风险方向明确）。
+低端 GPU 上常见结果是：拖动时掉帧、切页白屏、后台被系统回收。</p>
+
+<h4>4.2 缩放时每帧写根节点变量，其中一个参与布局</h4>
+<pre><code>function apply(){
+  plane.style.transform='translate3d(...) scale('+vs+')';
+  document.documentElement.style.setProperty('--iz',(1/vs).toFixed(4));
+  document.documentElement.style.setProperty('--sz',...Math.pow(vs,-0.65)...);
+}</code></pre>
+<p>位置：<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L281-L285">281–285</a>，在手势 <code>pointermove</code> 中每个事件都调用（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L944-L972">944–972</a>）。
+<code>--iz</code> 被每张 <code>.sheet</code> 的 <code>transform</code> 使用（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L81-L82">81–82</a>），<code>--sz</code> 被星点的 <code>width/height/margin</code> 使用（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L160-L163">160–163</a>）。
+后者会触发<b>布局</b>，不是纯合成；每帧对全部便签和星点做样式重算 + 布局。正确方向：星的缩放只用 <code>transform:scale()</code>，不要用宽高；变量只挂在 <code>#plane</code> 上。</p>
+
+<h4>4.3 刻页 rAF 逐帧改写文本与 SVG 描边</h4>
+<p><code>tick()</code> 用 <code>requestAnimationFrame</code> 每帧执行（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4626-L4632">4626–4632</a>），
+<code>show()</code> 每帧重写 <code>num.textContent</code> 并设置 <code>arc.style.strokeDashoffset</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4605-L4609">4605–4609</a>），
+而描边还有 <code>transition:stroke-dashoffset .5s linear</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4470-L4471">4470–4471</a>）。
+每帧文本布局 + SVG 重绘 + 过渡重启，计时 25 分钟持续跑。改为 1s <code>setInterval</code> 或只在秒数变化时写 DOM，描边过渡交给 CSS 即可。</p>
+
+<h4>4.4 整张纸外包 drop-shadow</h4>
+<p>六个纸页的 <code>.holder</code> 统一 <code>filter:drop-shadow(...) drop-shadow(...)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1106">1106</a> 等 6 处）。
+drop-shadow 需要把整棵子树（纸纹、文字、色块、模糊层）离屏渲染后再做阴影；缩放、输入、翻页都会让它重算。
+纸影本身应留在 <code>.sheet</code> 的 <code>box-shadow</code> 或伪元素上，不要挂在容器 filter。</p>
+
+<h4>4.5 动画化 filter / clip-path</h4>
+<ul>
+  <li>完成一块：<code>wipe 2.2s</code> 同时动画 <code>clip-path</code> 与 <code>filter:blur(.8→2.6px)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2247-L2253">2247–2253</a>）。clip-path 在部分移动端不是合成属性，会整块重绘 2.2 秒。</li>
+  <li>一天做完：<code>spread 4.6s</code> 动画 <code>filter:blur(22px→9px) saturate()</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2382-L2386">2382–2386</a>），作用面积接近整张纸。</li>
+  <li>星点：<code>tw 1.1s</code> 动画 <code>filter:brightness() saturate()</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L193-L196">193–196</a>）；启动时给所有已有星加 <code>.tw</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1071-L1076">1071–1076</a>），星多时同时开多个滤镜动画。</li>
+</ul>
+
+<h3>P1 · 交互过程中可见的抖动</h3>
+
+<h4>4.6 月页拖积木：left/top + elementFromPoint</h4>
+<p>拖拽幽灵每次 <code>pointermove</code> 写 <code>ghost.style.left/top</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1680-L1682">1680–1682</a>），随后 <code>document.elementFromPoint</code> 命中测试。
+left/top 触发布局，elementFromPoint 会强制同步布局；这是典型的“每帧读布局 + 写布局”。应改为 <code>translate3d</code>，命中测试用预先缓存的格子矩形。</p>
+
+<h4>4.7 日页：拖动时反复量文本</h4>
+<p><code>layoutLabels()</code> 在循环里读 <code>nmE.scrollWidth / tmE.scrollWidth / lb.offsetWidth / wrap.offsetWidth</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2635-L2655">2635–2655</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2703-L2731">2703–2731</a>），并每次重建 <code>.lblzone</code> 热区（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2733-L2762">2733–2762</a>）。
+拖边缘改时长时，每个 move 都 <code>layout(b); paint(b); showTip(b)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2971-L2977">2971–2977</a>）；
+<code>showTip</code> 里 <code>getBoundingClientRect()</code> 后写 <code>left/top</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2877-L2886">2877–2886</a>），每帧强制回流。
+<code>previewPush</code> 用 <code>translate3d</code> 推其他块（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2858-L2870">2858–2870</a>）这一半是对的，坏在同时还在量文本。</p>
+
+<h4>4.8 贝页：卷轴滚动时每 85ms 重建整页列表</h4>
+<p>滚轴 <code>bump()</code> 用 <code>setTimeout(after,85)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5184">5184</a>），<code>afterScroll()</code> 调 <code>paint()</code>，<code>paint()</code> 用 <code>innerHTML</code> 重建列表与合计（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5078-L5133">5078–5133</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5161">5161</a>）。
+月份/日期卷轴连续滚时，列表和三个 drum 一起抖。应把“跟手位移”和“重算列表”分开，滚动停止后再重算。</p>
+
+<h4>4.9 日页每 30 秒重生成 SVG 蒙版</h4>
+<p><code>setInterval(...,30000)</code> 调 <code>paintAll()</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3856">3856</a>）；
+每个进行中/错过块都通过 <code>fadeMaskURL()</code> 生成含 <code>feTurbulence</code> + <code>feDisplacementMap</code> 的 data URI，并写入 <code>maskImage</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2777-L2803">2777–2803</a>）。
+这是 4 octaves 的噪声滤镜，每 30 秒对多个块重算，属于“看不见但持续发热”的开销。</p>
+
+<h4>4.10 mix-blend-mode 与纹理叠加</h4>
+<p>积木/色斑/泛色/做旧层大量 <code>mix-blend-mode:multiply</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1184">1184</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1194">1194</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2137">2137</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2140">2140</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2148">2148</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2216">2216</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2377">2377</a>），笺的噪点用 <code>soft-light</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L66">66</a>）。
+混合模式会把元素从普通绘制路径拉进离屏合成；块多时（月页一天最多 4 块 × 多天）叠加纸纹，低端机 fill-rate 会吃紧。</p>
+
+<h4>4.11 will-change 过量</h4>
+<p><code>will-change:transform</code> 出现在 8 处、<code>transform,opacity</code> 1 处（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L70">70</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L94">94</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L164">164</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1132">1132</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2187">2187</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4772">4772</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4810">4810</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4985">4985</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3917">3917</a>）。
+其中 <code>.face</code> 与 <code>.star</code> 是“每张便签各一份”：便签数量多时会生成大量图层，显存与合成开销线性增长。</p>
+
+<h4>4.12 七个 iframe 常驻 + 隐藏页定时器</h4>
+<p>七个 <code>srcdoc</code> iframe 在首屏全部解析（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L43-L6136">43–6136</a>），
+隐藏只靠 <code>display:none</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L6146">6146</a>）；
+笺 60s（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L370">370</a>）、笺时钟 15s（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1063">1063</a>）、日 30s（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3856">3856</a>）在隐藏时仍跑。
+首屏成本还包括 7 次字体 CSS 解析、2 次 geolocation 调用（月/日各一次，<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1882-L1893">1882–1893</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3277-L3287">3277–3287</a>）。</p>
+
+<h3>P2 · 次要但应记录</h3>
+<ul>
+  <li><code>.bkw</code> 的 <code>backdrop-filter:blur(1.5px)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4864">4864</a>）：只在备份弹层出现，但 backdrop-filter 会截屏背景再模糊。</li>
+  <li><code>.leaf</code> 的 <code>transition:transform .18s, box-shadow .18s</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5911">5911</a>）：按压时动画化 box-shadow，会重绘 12 张小纸的阴影。</li>
+  <li>月页幽灵 <code>.blk.ghost</code> 的 <code>box-shadow</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1177-L1178">1177–1178</a>）在拖动中移动，阴影跟着重绘。</li>
+  <li>笺输入长文时的 <code>autoSplit()</code>：创建 mirror、对文本做二分查找，每次 <code>input</code> 多次读 <code>scrollHeight</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L584-L608">584–608</a>）。长文输入会明显发涩。</li>
+  <li>没有 <code>prefers-reduced-motion</code>、没有 <code>@media</code> 降级；所有无限星呼吸、滤镜动画在系统“减少动态”下仍然运行。</li>
+</ul>
+
+<h2 id="s5">05 · 视觉宪法五条符合度</h2>
+<table>
+  <thead><tr><th style="width:15%">条款</th><th style="width:12%">结论</th><th>证据与说明</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>渐变按钮</td><td class="tick">未发现</td>
+      <td>所有按钮/操作都是文字墨色、纯色 chip 或 SVG，没有渐变填充。唯一渐变“面”是备份弹层 <code>.bkc</code>：<code>linear-gradient(160deg,#f8f4ea,#f4efe3)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4867">4867</a>），它不是按钮，但属于渐变卡片；需产品确认是否允许。</td>
+    </tr>
+    <tr>
+      <td>圆角卡片</td><td class="tick">基本未发现</td>
+      <td>纸面圆角只有 1.5px（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L85">85</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4905">4905</a>），弹层 2px（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4866">4866</a>），没有大圆角卡片。例外：日页撤销提示 <code>border-radius:999px</code> 的深色胶囊（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2417-L2420">2417–2420</a>），以及垃圾桶/圆点等 <code>50%</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2368">2368</a>）。若宪法也管“胶囊”，这一处需要改方。</td>
+    </tr>
+    <tr>
+      <td>彩色描边</td><td class="cross">出现 1 处</td>
+      <td>贝页左滑删除图标的描边是朱红：<code>stroke:rgba(150,72,56,.48)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4811-L4814">4811–4814</a>）。另有朱红文字/点：节假日 <code>rgba(128,50,36,.xx)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1158">1158</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1173">1173</a>），贝页撤回下划线 <code>rgba(150,72,56,.34)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4956-L4957">4956–4957</a>）。如果“朱色”是既有的第二强调色，应把它写进令牌；如果不是，这 1 处描边与 5 处朱红需要收敛。</td>
+    </tr>
+    <tr>
+      <td>阴影光效</td><td class="cross">大量存在</td>
+      <td>需要分两类看。<b>纸影</b>：便签五层 box-shadow（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L88-L92">88–92</a>）、容器双层 drop-shadow（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1106">1106</a>）、积木抬起阴影（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2230-L2232">2230–2232</a>），属于物理纸感。<b>光效</b>：年页今天点 <code>box-shadow:0 0 3.4px rgba(255,192,96,.45)</code>（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3950-L3951">3950–3951</a>）、月页今天光斑的径向渐变（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1166-L1168">1166–1168</a>）、星的光晕与呼吸（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L165-L183">165–183</a>）、一天做完的泛色（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2377-L2386">2377–2386</a>）。这些是设计核心，不一定是违规；但宪法目前没有“纸影例外/今日光例外”，建议补一条边界，否则每次评审都要重新争论。</td>
+    </tr>
+    <tr>
+      <td>emoji 图标</td><td class="tick">未发现</td>
+      <td>全文 emoji 区间字符 0；导航五个图标是内联 SVG 线稿（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L6138">6138</a>），加号/垃圾桶/撤销/播放都是 CSS 或 SVG（<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L210-L213">210–213</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4892-L4897">4892–4897</a>）。</td>
+    </tr>
+  </tbody>
+</table>
+
+<h2 id="s6">06 · 缺陷清单与收敛顺序</h2>
+<h3>6.1 按优先级</h3>
+<table>
+  <thead><tr><th style="width:9%">级别</th><th style="width:30%">缺陷</th><th>落点</th><th style="width:18%">建议方向</th></tr></thead>
+  <tbody>
+    <tr><td><span class="p0">P0</span></td><td>笺的 60s 定时器越权改全站 tone / dark</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L370">370</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L6173-L6185">6173–6185</a></td><td>只有 <code>cur==='jian'</code> 才处理；隐藏时 suspend</td></tr>
+    <tr><td><span class="p0">P0</span></td><td>3200×3200 will-change 合成层</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L69-L70">69–70</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L73">73</a></td><td>只保留可视区/邻域，或去掉 will-change，改用 <code>contain</code></td></tr>
+    <tr><td><span class="p0">P0</span></td><td>每帧写 <code>--sz</code> 触发布局</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L281-L285">281–285</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L160-L163">160–163</a></td><td>星点只用 transform 缩放；变量局部化</td></tr>
+    <tr><td><span class="p0">P0</span></td><td>刻页逐帧文本 + SVG 描边</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4605-L4609">4605–4609</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4626-L4632">4626–4632</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4470-L4471">4470–4471</a></td><td>秒级更新；去掉每帧 transition 重启</td></tr>
+    <tr><td><span class="p0">P0</span></td><td>容器 drop-shadow + 动画 filter/clip-path</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1106">1106</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2247-L2253">2247–2253</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2382-L2386">2382–2386</a></td><td>纸影回到 sheet；褪色改 transform/opacity 或静态遮罩</td></tr>
+    <tr><td><span class="p1">P1</span></td><td>月页双份 pinch 监听 + <code>.push</code> 无样式</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1773-L1807">1773–1807</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1825-L1880">1825–1880</a></td><td>删一份，统一 <code>.pinch</code></td></tr>
+    <tr><td><span class="p1">P1</span></td><td>打开的便签层级低于其他星</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L80">80</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L160">160</a></td><td>open 卡片提 z-index；星降到纸下</td></tr>
+    <tr><td><span class="p1">P1</span></td><td>同手势四套翻页节奏</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1219-L1222">1219–1222</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2393-L2409">2393–2409</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3979-L3987">3979–3987</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4841-L4846">4841–4846</a></td><td>定一套 <code>--dur-page/.ease-page</code></td></tr>
+    <tr><td><span class="p1">P1</span></td><td>纸色/背景分裂；核心纸色只出现 2 次</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L85">85</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1108">1108</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1102">1102</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L57">57</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L63">63</a></td><td>先定 <code>--paper</code> 与一层纸色，再谈纹理</td></tr>
+    <tr><td><span class="p1">P1</span></td><td>次级文字对比度 1.6–2.4:1</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L1193">1193</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4821">4821</a></td><td>设 alpha 下限；小字不小于 7px</td></tr>
+    <tr><td><span class="p2">P2</span></td><td>死代码 <code>pout/poutL/riseB/.rise</code></td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L246-L249">246–249</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L2411-L2414">2411–2414</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L3692">3692</a></td><td>删，或补齐规则</td></tr>
+    <tr><td><span class="p2">P2</span></td><td>刻/贝/我纸纹不随机，与脉的“每张纸不同”不一致</td><td><a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4447-L4449">4447–4449</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L4754-L4756">4754–4756</a>、<a href="file:///workspace/periglimmen-rnj0f0l0/index.html#L5890-L5893">5890–5893</a></td><td>三页也接同一套 grain</td></tr>
+    <tr><td><span class="p2">P2</span></td><td>无 <code>prefers-reduced-motion</code></td><td>全文无 <code>@media</code></td><td>至少关闭星呼吸、飞星、泛色</td></tr>
+  </tbody>
+</table>
+
+<h3>6.2 如果只做三件事</h3>
+<ol>
+  <li><b>先把“纸色”定死。</b> 选 #F6F0E4 或 rgba(246,240,228) 作为唯一纸面，笺的墙与五页的冷底只作为“纸外的光”，不要再让 #F6F3EC/#FBF9F4 冒充纸。同步把墨色收到 6 级（.26/.34/.44/.58/.74/.90 或类似），其余相邻值合并。</li>
+  <li><b>再定“翻一页”的语法。</b> 横滑统一 14–16px、.26–.30s、同一条贝塞尔；笺的整屏抽纸保留为“离开笺”的专属动作，进入其他入口也用它，而不是硬切。这样五个入口才像同一叠纸。</li>
+  <li><b>最后动性能三刀。</b> 星点不要用宽高做缩放；刻页不要逐帧写 DOM；纸影不要挂在整棵子树的 filter 上。这三处不改，低端机上的“纸感”会被掉帧吃掉。</li>
+</ol>
+
+<h2 id="s7">07 · 真机验证方法</h2>
+<ol>
+  <li><b>低端机性能</b>：Android Chrome + USB 远程调试，Performance 面板开 6× CPU 降速，分别录制：笺双指缩放 5 秒、笺便签打开/合上、日页拖块边缘、刻页启动计时 60 秒、贝页日期卷轴上下滚。看 Frames 是否掉到 30fps 以下、Layout 是否在每次 move 出现紫色块。</li>
+  <li><b>图层</b>：DevTools → Layers，确认 3200×3200 的 <code>#plane</code> 是否被提升为单层；若显存占用异常，先去掉 <code>will-change</code> 对比。</li>
+  <li><b>绘制</b>：Rendering → Paint flashing，观察笺缩放时是否整屏重绘（若 <code>--sz</code> 触发布局，会看到大面积绿色）；观察日页完成一块时 2.2 秒的 <code>wipe</code> 是否持续整块闪烁。</li>
+  <li><b>色调</b>：分别在 10:30、18:30、21:30 打开，停留在贝页超过 60 秒，观察底部导航是否被笺的墙色带回深色；这是 04 节 tone 泄漏的现场复现。</li>
+  <li><b>视觉</b>：五入口并排截图（390×844），对比纸面底色、品牌字位置、页脚尺位置；再打开一张便签，检查其他星的光晕是否压住“记下”。</li>
+  <li><b>离线</b>：断网启动，确认字体与纸纹的回退是否仍能维持“纸”的识别度；当前两者都依赖外部域。</li>
+</ol>
+
+<h2 id="app">附录 A · 截图</h2>
+<p class="note">截图环境：无头 Chrome，390×844 CSS px，DPR2，TZ Asia/Shanghai。为让纸面显影，使用仓库的<b>本地副本</b>并把时钟固定在 2026-12-18 10:30，另写入 localStorage 样张；<b>未修改仓库代码</b>。截图只用于看渲染，结论仍以代码位置为准。</p>
+
+<div class="shots">
+  <figure>
+    <a href="shots/01-jian.png"><img src="shots/01-jian.png" alt="笺"></a>
+    <figcaption>01 笺：10:30 的暖光墙、三颗星、底部五入口。星是光团，不是图形。</figcaption>
+  </figure>
+  <figure>
+    <a href="shots/08-jian-note-open.png"><img src="shots/08-jian-note-open.png" alt="笺打开便签"></a>
+    <figcaption>08 笺·打开的便签：纸纹、横线、正文、换纸/记下；右侧星晕压到“记下”附近，是层级缺陷的现场。</figcaption>
+  </figure>
+  <figure>
+    <a href="shots/02-mai-month.png"><img src="shots/02-mai-month.png" alt="脉月"></a>
+    <figcaption>02 脉·月：18 日的今日光斑、积木条、纸纹随机。</figcaption>
+  </figure>
+  <figure>
+    <a href="shots/03-mai-day.png"><img src="shots/03-mai-day.png" alt="脉日"></a>
+    <figcaption>03 脉·日：时间轴、正在进行的块被纸吸走、做旧与撕边。</figcaption>
+  </figure>
+  <figure>
+    <a href="shots/04-mai-year.png"><img src="shots/04-mai-year.png" alt="脉年"></a>
+    <figcaption>04 脉·年：十二月点阵，今天用暖黄点亮。</figcaption>
+  </figure>
+  <figure>
+    <a href="shots/05-ke.png"><img src="shots/05-ke.png" alt="刻"></a>
+    <figcaption>05 刻：25:00、圆环、四档快捷；圆环每帧更新描边。</figcaption>
+  </figure>
+  <figure>
+    <a href="shots/06-bei.png"><img src="shots/06-bei.png" alt="贝"></a>
+    <figcaption>06 贝：金额、账目、预算进度线；删除是朱红描边。</figcaption>
+  </figure>
+  <figure>
+    <a href="shots/07-me.png"><img src="shots/07-me.png" alt="我"></a>
+    <figcaption>07 我：十二张小纸，今天用描边标出；点阵是每天写过的色。</figcaption>
+  </figure>
+</div>
+
+<h2 id="app2">附录 B · 统计口径</h2>
+<table>
+  <thead><tr><th style="width:30%">指标</th><th>数值</th><th style="width:32%">口径</th></tr></thead>
+  <tbody>
+    <tr><td>文件规模</td><td class="num">6203 行 / 327,325 字节</td><td>index.html，含 7 段 srcdoc</td></tr>
+    <tr><td>iframe</td><td class="num">7</td><td>fj/fm/fd/fy/fk/fb/fi</td></tr>
+    <tr><td>rgba 字面量</td><td class="num">349</td><td>含 CSS 与 JS 内联</td></tr>
+    <tr><td>墨色 RGB 组</td><td class="num">74</td><td>忽略 alpha，按 r,g,b 去重</td></tr>
+    <tr><td>alpha 级</td><td class="num">67</td><td>含 0 与 1</td></tr>
+    <tr><td>主墨 58,52,42</td><td class="num">155 次</td><td>占 rgba 总数 44%</td></tr>
+    <tr><td>font-size</td><td class="num">125 处 / 54 值</td><td>含 0 与 10pt；有效约 50 值</td></tr>
+    <tr><td>line-height</td><td class="num">19 值</td><td>单位数与 px 混用</td></tr>
+    <tr><td>letter-spacing</td><td class="num">105 处 / 24 值</td><td>—</td></tr>
+    <tr><td>@keyframes</td><td class="num">31 组</td><td>含 3 组未使用/无规则</td></tr>
+    <tr><td>时长字面量</td><td class="num">115 处 / 33 值</td><td>不含变量生成的随机时长</td></tr>
+    <tr><td>transition</td><td class="num">52 条</td><td>—</td></tr>
+    <tr><td>box-shadow</td><td class="num">24 处</td><td>—</td></tr>
+    <tr><td>filter</td><td class="num">24 处</td><td>含 6 处容器 drop-shadow</td></tr>
+    <tr><td>backdrop-filter</td><td class="num">1 处</td><td>备份弹层</td></tr>
+    <tr><td>mix-blend-mode</td><td class="num">8 处</td><td>multiply 6 / soft-light 1 / screen 1</td></tr>
+    <tr><td>will-change</td><td class="num">9 处</td><td>transform 8 / transform,opacity 1</td></tr>
+    <tr><td>media query</td><td class="num">0</td><td>无 reduced-motion、无断点降级</td></tr>
+    <tr><td>emoji</td><td class="num">0</td><td>Unicode 表情区间扫描</td></tr>
+  </tbody>
+</table>
+
+<p class="small" style="margin-top:40px;border-top:1px solid var(--line);padding-top:16px">
+本次审查只读，未修改 index.html、manifest 或图标；临时渲染副本位于 /tmp，截图与报告位于仓库 audit/ 目录。
+所有行号以当前分支 trae/agent-32a76c98ceba8b6d 的 index.html 为准。
+</p>
+
+</div>
+</body>
+</html>
