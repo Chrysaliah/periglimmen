@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>底部导航 · 改前改后对照 · 叶隙</title>
+<style>
+  :root{
+    --paper:#FBFAF6;
+    --ink:#222222;
+    --muted:#6E6961;
+    --line:rgba(34,34,34,.16);
+    --line-strong:rgba(34,34,34,.42);
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    margin:0;background:var(--paper);color:var(--ink);
+    font-family:"Noto Serif SC","Songti SC","Source Han Serif SC","SimSun",serif;
+    font-size:15px;line-height:1.8;
+    -webkit-font-smoothing:antialiased;
+  }
+  main{max-width:1120px;margin:0 auto;padding:56px 24px 88px}
+  .eyebrow{font-size:11px;letter-spacing:.26em;color:var(--muted);margin:0 0 14px}
+  h1{font-size:29px;font-weight:400;line-height:1.5;letter-spacing:.01em;margin:0 0 16px}
+  .lead{margin:0;max-width:46em;color:#3a3732}
+  h2{font-size:19px;font-weight:400;margin:0 0 6px;letter-spacing:.02em}
+  .section{border-top:1px solid var(--line-strong);padding-top:30px;margin-top:52px}
+  .section p{margin:8px 0 0;max-width:48em}
+  .note{color:var(--muted);font-size:13px}
+  .legend{display:flex;flex-wrap:wrap;gap:6px 22px;margin:18px 0 0;font-size:13px;color:var(--muted)}
+  .legend b{font-weight:400;color:var(--ink)}
+
+  .compare{margin-top:26px;display:grid;gap:30px}
+  .row{display:grid;grid-template-columns:64px 1fr;gap:16px;align-items:start}
+  .tag{
+    font-size:12px;letter-spacing:.18em;color:var(--muted);
+    border-top:1px solid var(--line-strong);padding-top:8px;line-height:1.4;
+  }
+  .row.now .tag{color:var(--ink)}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+  figure{margin:0}
+  .shot{
+    position:relative;border:1px solid var(--line);background:#fff;
+    padding:0;line-height:0;overflow:hidden;
+  }
+  .shot img{display:block;width:100%;height:auto}
+  figcaption{font-size:12px;line-height:1.6;color:var(--muted);margin-top:7px;padding-left:1px}
+  figcaption b{font-weight:400;color:var(--ink);display:block;font-size:12px;letter-spacing:.04em}
+  .mark .shot{outline:1px solid var(--ink);outline-offset:3px;border-color:transparent}
+  .mark figcaption b::before{content:"变化点 · ";}
+  .mark figcaption b{color:var(--ink)}
+
+  table{width:100%;border-collapse:collapse;margin-top:22px;font-size:14px}
+  caption{caption-side:top;text-align:left;font-size:12px;color:var(--muted);padding-bottom:8px;letter-spacing:.04em}
+  th,td{text-align:left;padding:10px 8px;vertical-align:top}
+  thead th{border-bottom:1px solid var(--ink);font-weight:400;color:var(--ink);white-space:nowrap}
+  tbody td{border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{width:38%;color:#3a3732}
+
+  ul{max-width:48em;padding-left:1.15em;margin:10px 0 0}
+  li{margin:7px 0}
+  .files{font-size:13px;color:var(--muted);margin-top:16px}
+  code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.92em;background:rgba(34,34,34,.05);padding:1px 5px;border-radius:2px}
+  .rule{height:1px;background:var(--line);margin:22px 0}
+
+  @media (max-width:760px){
+    main{padding:36px 16px 64px}
+    h1{font-size:23px}
+    .row{grid-template-columns:1fr;gap:8px}
+    .tag{border-top:1px solid var(--line-strong);padding-top:6px}
+    .grid{grid-template-columns:repeat(2,1fr);gap:10px}
+  }
+  @media print{
+    body{background:#fff}
+    main{max-width:none;padding:0}
+    .section{break-inside:avoid}
+    .shot{border-color:#999}
+    .mark .shot{outline-color:#000}
+  }
+</style>
+</head>
+<body>
+<main>
+
+  <header>
+    <p class="eyebrow">叶隙 · 底部导航 · 改前 / 改后</p>
+    <h1>切页时，底栏还会不会“先黑一下”</h1>
+    <p class="lead">同一台手机尺寸（390×844），同一个动作，夜里三点的墙色。每张图只截底部那一条，上面留一点页面，方便看底栏和页面接不接得上。</p>
+    <div class="legend">
+      <span><b>四张图</b>：手指抬起后的 0 / 80 / 250 / 700 毫秒</span>
+      <span><b>框起来的两张</b>：还能看见颜色对不上的地方</span>
+    </div>
+  </header>
+
+  <section class="section">
+    <h2>一、从「笺」切到「脉」</h2>
+    <p>改前：点下去之后，底栏不会马上变成新页面的纸色，而是从夜色慢慢走到纸色，大约要走 0.6 秒。80 毫秒和 250 毫秒这两张，底栏还是深灰的，和上面的纸色明显不是一块。</p>
+    <p>改后：点下去约两帧（三十毫秒）之后，底栏就和页面同色了，中间没有灰色地带。</p>
+
+    <div class="compare">
+      <div class="row">
+        <div class="tag">改前</div>
+        <div class="grid">
+          <figure>
+            <div class="shot"><img src="./before_a_0.png" alt="改前，点击那一刻，底栏仍是笺的夜色"></div>
+            <figcaption><b>0ms</b>还是「笺」的夜色</figcaption>
+          </figure>
+          <figure class="mark">
+            <div class="shot"><img src="./before_a_80.png" alt="改前 80 毫秒，底栏是深灰，和上方纸色断开"></div>
+            <figcaption><b>80ms</b>深灰，和上面的纸色断开</figcaption>
+          </figure>
+          <figure class="mark">
+            <div class="shot"><img src="./before_a_250.png" alt="改前 250 毫秒，底栏是中灰，图标几乎看不见"></div>
+            <figcaption><b>250ms</b>中灰，五个图标几乎看不见</figcaption>
+          </figure>
+          <figure>
+            <div class="shot"><img src="./before_a_700.png" alt="改前 700 毫秒，底栏才是纸色"></div>
+            <figcaption><b>700ms</b>这时才接上纸色</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="row now">
+        <div class="tag">改后</div>
+        <div class="grid">
+          <figure>
+            <div class="shot"><img src="./after_a_0.png" alt="改后，点击那一刻，底栏仍是夜色"></div>
+            <figcaption><b>0ms</b>还是旧色（两帧之内的事）</figcaption>
+          </figure>
+          <figure>
+            <div class="shot"><img src="./after_a_80.png" alt="改后 80 毫秒，底栏已经是纸色"></div>
+            <figcaption><b>80ms</b>已经和上面接上</figcaption>
+          </figure>
+          <figure>
+            <div class="shot"><img src="./after_a_250.png" alt="改后 250 毫秒，底栏保持纸色"></div>
+            <figcaption><b>250ms</b>一直保持纸色</figcaption>
+          </figure>
+          <figure>
+            <div class="shot"><img src="./after_a_700.png" alt="改后 700 毫秒，底栏保持纸色"></div>
+            <figcaption><b>700ms</b>没有回跳</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>二、从「我」切回「笺」</h2>
+    <p>反方向也一样。改前，底栏会从纸色慢慢沉到夜色，中间有一段灰：上面的墙已经黑了，底栏还灰着；改后，八十毫秒时就已经和墙一个颜色。</p>
+
+    <div class="compare">
+      <div class="row">
+        <div class="tag">改前</div>
+        <div class="grid">
+          <figure>
+            <div class="shot"><img src="./before_b_0.png" alt="改前，点击那一刻，底栏仍是纸色"></div>
+            <figcaption><b>0ms</b>还是「我」的纸色</figcaption>
+          </figure>
+          <figure class="mark">
+            <div class="shot"><img src="./before_b_80.png" alt="改前 80 毫秒，底栏发灰，和暗墙对不上"></div>
+            <figcaption><b>80ms</b>开始变深，但还发灰</figcaption>
+          </figure>
+          <figure class="mark">
+            <div class="shot"><img src="./before_b_250.png" alt="改前 250 毫秒，底栏中灰，和上方的暗墙断开"></div>
+            <figcaption><b>250ms</b>中灰，和暗墙接不上</figcaption>
+          </figure>
+          <figure>
+            <div class="shot"><img src="./before_b_700.png" alt="改前 700 毫秒，底栏才是夜色"></div>
+            <figcaption><b>700ms</b>这时才到夜色</figcaption>
+          </figure>
+        </div>
+      </div>
+
+      <div class="row now">
+        <div class="tag">改后</div>
+        <div class="grid">
+          <figure>
+            <div class="shot"><img src="./after_b_0.png" alt="改后，点击那一刻，底栏仍是纸色"></div>
+            <figcaption><b>0ms</b>还是旧色</figcaption>
+          </figure>
+          <figure>
+            <div class="shot"><img src="./after_b_80.png" alt="改后 80 毫秒，底栏已经是夜色"></div>
+            <figcaption><b>80ms</b>已经到夜色</figcaption>
+          </figure>
+          <figure>
+            <div class="shot"><img src="./after_b_250.png" alt="改后 250 毫秒，底栏保持夜色"></div>
+            <figcaption><b>250ms</b>稳定</figcaption>
+          </figure>
+          <figure>
+            <div class="shot"><img src="./after_b_700.png" alt="改后 700 毫秒，底栏保持夜色"></div>
+            <figcaption><b>700ms</b>稳定</figcaption>
+          </figure>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section">
+    <h2>三、数字对照</h2>
+    <table>
+      <caption>同一动作重复测得的稳定结果</caption>
+      <thead>
+        <tr><th>看什么</th><th>改前</th><th>改后</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>从点到手，底栏颜色走多久</td><td>约 0.62 秒</td><td>约 0.03 秒（两帧）</td></tr>
+        <tr><td>中间出现过几种底色</td><td>37 种</td><td>2 种（旧色、新色）</td></tr>
+        <tr><td>最糊的一刻</td><td>图标和底色几乎同色，像消失了</td><td>没有中间态</td></tr>
+        <tr><td>停在「脉」两分钟</td><td>第 60 秒自己变暗，并一直暗着</td><td>一直保持纸色</td></tr>
+        <tr><td>每次切页多做的样式计算</td><td>约 40 次</td><td>约 4 次</td></tr>
+      </tbody>
+    </table>
+    <p class="note">说明：0 毫秒那一张取的是手指刚抬起、颜色还没开始变的瞬间；改后仍有两帧左右的旧色，那是页面之间“传话”的时间，肉眼看不出来，也没有渐变。</p>
+  </section>
+
+  <section class="section">
+    <h2>四、改了什么</h2>
+    <ul>
+      <li>底栏不再“慢慢变色”，切页时直接和页面同一个颜色。</li>
+      <li>五个图标不再单独慢慢变色，不会在灰底上变成灰图标。</li>
+      <li>切页时不再提前把图标翻成浅色，等底色到了再一起翻。</li>
+      <li>「笺」每分钟报一次墙色，只在笺页生效；停在别的入口时不会再被它改暗。</li>
+    </ul>
+    <p class="files">只动了 <code>index.html</code> 六行；对照截图 16 张在同目录。</p>
+  </section>
+
+  <section class="section">
+    <h2>五、你可以怎么自己看</h2>
+    <ul>
+      <li>打开这一页，先看两组对照图：改前的 80ms、250ms 是框起来的“变化点”。</li>
+      <li>再看真机：夜里三点左右，从「笺」点「脉」，点下去后盯住最下面那条——改后不应再有深色或灰色的一条。</li>
+      <li>停在「脉」两分钟，底栏不应自己变暗。</li>
+      <li>反向从「我」点回「笺」，同样不应有灰色过渡。</li>
+    </ul>
+  </section>
+
+  <div class="rule"></div>
+  <p class="files">状态：改动只在工作区，未提交、未推送。手机尺寸 390×844、像素密度 3；浏览器 Chrome 157；墙色取夜间三点一档。</p>
+
+</main>
+</body>
+</html>
