@@ -473,12 +473,19 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
     else loadBroken=true;
   }
   var st=null;
+  function writeJian(){
+    var old=yxRead(SK,null);
+    if(!old.ok) return false;
+    var o=(old.data&amp;&amp;typeof old.data===&#x27;object&#x27;&amp;&amp;!Array.isArray(old.data))?old.data:{};
+    o.n=notes; o.s=strokes;
+    return yxWrite(SK,o);
+  }
   function save(){
     if(st) return;
     st=setTimeout(function(){
       st=null;
       if(loadBroken){ yxFail(); return; }   /* 原记录读不出来：不拿空数据盖掉它 */
-      yxWrite(SK,{n:notes,s:strokes});
+      writeJian();
     },240);
   }
 
@@ -1125,7 +1132,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
       if(loadBroken){ ok=false; yxFail(); }
       else{
         if(st){ clearTimeout(st); st=null; }
-        ok=yxWrite(SK,{n:notes,s:strokes});
+        ok=writeJian();
       }
       try{ if(window.parent!==window) parent.postMessage({t:&#x27;flushed&#x27;,ok:ok},&#x27;*&#x27;); }catch(err){}
     }
@@ -4538,6 +4545,17 @@ body{
 .unit{margin-top:7px;font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;
   letter-spacing:.26em;text-indent:.26em;color:rgba(58,52,42,.34)}
 
+/* 到点：只在纸上留一行字，不弹窗、不遮纸 */
+.notice{position:absolute;left:0;right:0;top:56.2%;z-index:7;text-align:center;
+  font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
+  color:rgba(58,52,42,.52);white-space:nowrap;opacity:0;pointer-events:none;
+  transition:opacity .3s ease}
+.notice.on{opacity:1}
+.notice b{font-weight:300;margin-left:12px;color:rgba(58,52,42,.34);cursor:pointer;
+  position:relative;pointer-events:auto;-webkit-tap-highlight-color:transparent}
+.notice b::before{content:&quot;&quot;;position:absolute;left:-14px;right:-14px;top:-18px;bottom:-18px}
+.notice b.hide{display:none}
+
 /* 快捷：一刻两刻三刻六刻 */
 .opts{position:absolute;left:0;right:0;top:60.6%;z-index:6;display:flex;justify-content:center;gap:25px}
 .opts b{font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:400;font-size:12.2px;
@@ -4557,13 +4575,20 @@ body{
 /* 今天刻下的痕 */
 .log{position:absolute;left:8.5%;right:8.5%;top:76.4%;bottom:8%;z-index:6;overflow-y:auto;scrollbar-width:none}
 .log::-webkit-scrollbar{display:none}
-.rec{display:flex;align-items:center;gap:9px;padding:5.4px 0;
-  border-bottom:.4px solid rgba(58,52,42,.055)}
+.rec{display:block;padding:5.4px 0;border-bottom:.4px solid rgba(58,52,42,.055)}
+.rec .rline{display:flex;align-items:center;gap:9px}
 .rec i{width:1px;height:9px;background:rgba(58,52,42,.20);flex:none}
 .rec .sp{font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:400;font-size:9.8px;
   letter-spacing:.05em;color:rgba(58,52,42,.44);font-variant-numeric:tabular-nums}
 .rec .d{margin-left:auto;font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:9px;
   letter-spacing:.08em;color:rgba(58,52,42,.50)}
+/* 这一段写了什么：一行可写的位置，写在时段下面 */
+.rec .note{margin:2px 0 1px 10px;min-height:13px;outline:none;cursor:text;
+  font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:8.4px;line-height:1.55;
+  letter-spacing:.05em;color:rgba(48,44,36,.62);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  -webkit-user-select:text;user-select:text;-webkit-touch-callout:none;touch-action:auto}
+.rec .note:empty:not(:focus)::before{content:attr(data-ph);color:rgba(58,52,42,.30)}
 .empty{font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:8.6px;
   letter-spacing:.18em;color:rgba(58,52,42,.24);text-align:center;margin-top:6px}
 
@@ -4595,6 +4620,8 @@ body{
         &lt;div class=&quot;unit&quot; id=&quot;unit&quot;&gt;一刻 · 25 分&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
+
+    &lt;div class=&quot;notice&quot; id=&quot;notice&quot;&gt;&lt;span id=&quot;nmsg&quot;&gt;&lt;/span&gt;&lt;b id=&quot;mute&quot; class=&quot;hide&quot;&gt;以后不响&lt;/b&gt;&lt;/div&gt;
 
     &lt;div class=&quot;opts&quot; id=&quot;opts&quot;&gt;
       &lt;b data-m=&quot;15&quot;&gt;15&lt;/b&gt;&lt;b data-m=&quot;25&quot; class=&quot;on&quot;&gt;25&lt;/b&gt;&lt;b data-m=&quot;45&quot;&gt;45&lt;/b&gt;&lt;b data-m=&quot;90&quot;&gt;90&lt;/b&gt;
@@ -4648,12 +4675,101 @@ body{
   var el=function(id){ return document.getElementById(id); };
   var num=el(&#x27;num&#x27;), unit=el(&#x27;unit&#x27;), arc=el(&#x27;arc&#x27;), opts=el(&#x27;opts&#x27;), log=el(&#x27;log&#x27;), foot=el(&#x27;foot&#x27;);
   var goBtn=el(&#x27;go&#x27;), stopBtn=el(&#x27;stop&#x27;), mid=el(&#x27;mid&#x27;);
+  var notice=el(&#x27;notice&#x27;), nmsg=el(&#x27;nmsg&#x27;), muteBtn=el(&#x27;mute&#x27;);
 
   var C=603.19;   /* 2πr, r=96 */
   var two=function(n){ return (n&lt;10?&#x27;0&#x27;:&#x27;&#x27;)+n; };
   function dayKey(){ var d=new Date(); return d.getFullYear()+&#x27;-&#x27;+two(d.getMonth()+1)+&#x27;-&#x27;+two(d.getDate()); }
   function nowMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
   function hm(m){ m=Math.round(m); return two(Math.floor(m/60)%24)+&#x27;:&#x27;+two(m%60); }
+
+  /* ---------- 到点的一声轻响：现场合成，不引外部音频 ---------- */
+  var SOUNDK=&#x27;yexike_sound_off&#x27;;
+  var muted=yxReadText(SOUNDK,null)===&#x27;1&#x27;;
+  var AC=null;
+  function audio(){
+    try{
+      if(!AC){
+        var C=window.AudioContext||window.webkitAudioContext;
+        if(!C) return null;
+        AC=new C();
+      }
+      if(AC.state===&#x27;suspended&#x27;){ try{ AC.resume(); }catch(e){} }
+      return AC;
+    }catch(e){ return null; }
+  }
+  function chime(){
+    if(muted) return false;
+    var c=audio();
+    if(!c) return false;
+    try{
+      var t=c.currentTime+0.01;
+      var o=c.createOscillator(), g=c.createGain();
+      o.type=&#x27;sine&#x27;; o.frequency.setValueAtTime(660,t);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(0.028,t+0.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+0.55);
+      o.connect(g); g.connect(c.destination);
+      o.start(t); o.stop(t+0.6);
+      return true;
+    }catch(e){ return false; }
+  }
+  muteBtn.addEventListener(&#x27;click&#x27;,function(e){
+    e.preventDefault(); e.stopPropagation();
+    muted=true;
+    yxWriteText(SOUNDK,&#x27;1&#x27;);
+    muteBtn.classList.add(&#x27;hide&#x27;);
+  });
+
+  /* ---------- 这一段写了什么：一行，失焦即存 ---------- */
+  var editingNote=null, noteT=0, kbH=0, kbVis=0;
+  function cleanNote(v){
+    return String(v==null?&#x27;&#x27;:v).replace(/[\r\n]+/g,&#x27; &#x27;).replace(/\s+/g,&#x27; &#x27;).trim().slice(0,140);
+  }
+  function applyNote(elm,final){
+    var id=elm.getAttribute(&#x27;data-id&#x27;), rec=null, idx=-1;
+    for(var j=0;j&lt;recs.length;j++){ if(String(recs[j].id)===id){ rec=recs[j]; idx=j; break; } }
+    if(!rec) return;
+    var val=cleanNote(elm.textContent);
+    var old=cleanNote(rec.note||&#x27;&#x27;);
+    if(val!==old){
+      var next=Object.assign({},rec);          /* 基于原对象展开，别丢别的字段 */
+      if(val) next.note=val; else delete next.note;
+      recs[idx]=next;
+      save();
+    }
+    if(final &amp;&amp; elm.textContent!==val) elm.textContent=val;
+  }
+  function queueNote(elm){
+    clearTimeout(noteT);
+    noteT=setTimeout(function(){ applyNote(elm,false); },350);
+  }
+  function liftReset(){
+    var ho=document.querySelector(&#x27;.holder&#x27;);
+    if(ho) ho.style.transform=&#x27;&#x27;;
+  }
+  function keepNote(){
+    if(!editingNote) return;
+    var ho=document.querySelector(&#x27;.holder&#x27;);
+    if(ho) ho.style.transform=&#x27;&#x27;;
+    var vh=(kbVis&gt;0? Math.min(window.innerHeight,kbVis) : (window.innerHeight-kbH));
+    var r=editingNote.getBoundingClientRect();
+    var shift=0;
+    if(r.bottom&gt;vh-16) shift=r.bottom-(vh-16);
+    else if(r.top&lt;12) shift=-(12-r.top);
+    if(ho) ho.style.transform=(shift? &#x27;translateY(-&#x27;+shift+&#x27;px)&#x27; : &#x27;&#x27;);
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener(&#x27;resize&#x27;,function(){ setTimeout(keepNote,120); });
+    window.visualViewport.addEventListener(&#x27;scroll&#x27;,function(){ setTimeout(keepNote,80); });
+  }
+  window.addEventListener(&#x27;resize&#x27;,function(){ setTimeout(keepNote,120); });
+  document.addEventListener(&#x27;pointerdown&#x27;,function(e){
+    if(editingNote &amp;&amp; e.target!==editingNote &amp;&amp; !editingNote.contains(e.target)){
+      try{ applyNote(editingNote,true); }catch(err){}
+      editingNote=null; liftReset();
+    }
+  },true);
 
   (function(){
     var d=new Date(), W=[&#x27;Sunday&#x27;,&#x27;Monday&#x27;,&#x27;Tuesday&#x27;,&#x27;Wednesday&#x27;,&#x27;Thursday&#x27;,&#x27;Friday&#x27;,&#x27;Saturday&#x27;];
@@ -4666,29 +4782,75 @@ body{
   var rr=yxRead(SK,null);
   if(rr.ok){
     var o=rr.data;
-    if(o&amp;&amp;o.r) recs=o.r.map(function(r){
-      if(r.d&amp;&amp;r.d.length===5) r.d=(new Date().getFullYear())+&#x27;-&#x27;+r.d;
-      return r;
-    });
+    if(o&amp;&amp;o.r){
+      recs=o.r.map(function(r){
+        if(r.d&amp;&amp;r.d.length===5) r.d=(new Date().getFullYear())+&#x27;-&#x27;+r.d;
+        return r;
+      });
+      var usedId={}, spanN={}, keepId=[], j;
+      for(j=0;j&lt;recs.length;j++){
+        var rid=recs[j].id;
+        if(rid!=null &amp;&amp; String(rid)!==&#x27;&#x27; &amp;&amp; !usedId[String(rid)]){ usedId[String(rid)]=1; keepId[j]=1; }
+      }
+      for(j=0;j&lt;recs.length;j++){
+        if(keepId[j]) continue;
+        var r=recs[j];
+        var base=&#x27;o&#x27;+String(r.d)+&#x27;-&#x27;+String(r.s)+&#x27;-&#x27;+String(r.e);
+        var n=(spanN[base]||0)+1;
+        var oid=n===1?base:base+&#x27;-&#x27;+n;
+        while(usedId[oid]){ n++; oid=base+&#x27;-&#x27;+n; }
+        spanN[base]=n; usedId[oid]=1; r.id=oid;
+      }
+    }
   }else loadBroken=true;
-  function save(){ if(loadBroken){ yxFail(); return; } yxWrite(SK,{r:recs}); }
+  function save(){
+    if(loadBroken){ yxFail(); return; }
+    var old=yxRead(SK,null);
+    if(!old.ok) return;
+    var o=(old.data&amp;&amp;typeof old.data===&#x27;object&#x27;&amp;&amp;!Array.isArray(old.data))?old.data:{};
+    o.r=recs;
+    yxWrite(SK,o);
+  }
 
   function paintLog(){
-    var k=dayKey(), mine=recs.filter(function(r){ return r.d===k; });
-    if(!mine.length){
-      log.innerHTML=&#x27;&lt;div class=&quot;empty&quot;&gt;今天还没刻过&lt;/div&gt;&#x27;;
+    if(editingNote){ try{ applyNote(editingNote,true); }catch(e){} editingNote=null; liftReset(); }
+    var k=dayKey(), out=[];
+    recs.forEach(function(r){ if(r.d===k) out.push({r:r}); });
+    log.innerHTML=&#x27;&#x27;;
+    if(!out.length){
+      var em=document.createElement(&#x27;div&#x27;);
+      em.className=&#x27;empty&#x27;; em.textContent=&#x27;今天还没刻过&#x27;;
+      log.appendChild(em);
     }else{
-      log.innerHTML=mine.map(function(r){
-        return &#x27;&lt;div class=&quot;rec&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span class=&quot;sp&quot;&gt;&#x27;+hm(r.s)+&#x27; — &#x27;+hm(r.e)+&#x27;&lt;/span&gt;&#x27;+
-               &#x27;&lt;span class=&quot;d&quot;&gt;&#x27;+r.m+&#x27; 分&lt;/span&gt;&lt;/div&gt;&#x27;;
-      }).join(&#x27;&#x27;);
+      out.forEach(function(x){
+        var rec=document.createElement(&#x27;div&#x27;); rec.className=&#x27;rec&#x27;;
+        var line=document.createElement(&#x27;div&#x27;); line.className=&#x27;rline&#x27;;
+        var tick=document.createElement(&#x27;i&#x27;);
+        var sp=document.createElement(&#x27;span&#x27;); sp.className=&#x27;sp&#x27;;
+        sp.textContent=hm(x.r.s)+&#x27; — &#x27;+hm(x.r.e);
+        var du=document.createElement(&#x27;span&#x27;); du.className=&#x27;d&#x27;;
+        du.textContent=x.r.m+&#x27; 分&#x27;;
+        line.appendChild(tick); line.appendChild(sp); line.appendChild(du);
+        var nt=document.createElement(&#x27;div&#x27;); nt.className=&#x27;note&#x27;;
+        nt.setAttribute(&#x27;contenteditable&#x27;,&#x27;true&#x27;);
+        nt.setAttribute(&#x27;spellcheck&#x27;,&#x27;false&#x27;);
+        nt.setAttribute(&#x27;data-id&#x27;,String(x.r.id));
+        nt.setAttribute(&#x27;data-ph&#x27;,&#x27;这 &#x27;+x.r.m+&#x27; 分钟写了什么&#x27;);
+        nt.textContent=String(x.r.note||&#x27;&#x27;);
+        nt.addEventListener(&#x27;input&#x27;,function(){ queueNote(nt); });
+        nt.addEventListener(&#x27;blur&#x27;,function(){ applyNote(nt,true); if(editingNote===nt){ editingNote=null; liftReset(); } });
+        nt.addEventListener(&#x27;focus&#x27;,function(){ editingNote=nt; setTimeout(keepNote,60); setTimeout(keepNote,320); });
+        nt.addEventListener(&#x27;keydown&#x27;,function(e){ if(e.key===&#x27;Enter&#x27;){ e.preventDefault(); nt.blur(); } });
+        rec.appendChild(line); rec.appendChild(nt);
+        log.appendChild(rec);
+      });
     }
-    var tot=mine.reduce(function(a,b){ return a+b.m; },0);
-    foot.textContent=&#x27;今日 &#x27;+mine.length+&#x27; 刻 · &#x27;+tot+&#x27; 分&#x27;;
+    var tot=out.reduce(function(a,b){ return a+b.r.m; },0);
+    foot.textContent=&#x27;今日 &#x27;+out.length+&#x27; 刻 · &#x27;+tot+&#x27; 分&#x27;;
   }
 
   /* ---------- 计时 ---------- */
-  var MIN=25, left=MIN*60, run=false, paused=false, startAt=0, raf=0;
+  var MIN=25, left=MIN*60, run=false, paused=false, startAt=0, raf=0, reminded=false;
 
   function ring(p){
     arc.style.strokeDashoffset=(C*(1-p)).toFixed(2);
@@ -4698,6 +4860,15 @@ body{
     num.textContent=two(Math.floor(s/60))+&#x27;:&#x27;+two(s%60);
     ring(1-Math.max(0,left)/(MIN*60));
   }
+  function showNotice(late){
+    var s=&#x27;这 &#x27;+MIN+&#x27; 分钟过去了&#x27;;
+    if(late){
+      var d=new Date(startAt+MIN*60*1000);
+      s+=&#x27; · 刚才 &#x27;+two(d.getHours())+&#x27;:&#x27;+two(d.getMinutes())+&#x27; 到点了&#x27;;
+    }
+    nmsg.textContent=s;
+    notice.classList.add(&#x27;on&#x27;);
+  }
   function setMin(m,quiet){
     if(run||paused) return;
     MIN=Math.max(1,Math.min(180,Math.round(m)));
@@ -4705,6 +4876,7 @@ body{
     Array.prototype.forEach.call(opts.children,function(b){ b.classList.toggle(&#x27;on&#x27;,+b.dataset.m===MIN); });
     unit.textContent=&#x27;一刻 · &#x27;+MIN+&#x27; 分&#x27;;
     num.classList.remove(&#x27;done&#x27;);
+    notice.classList.remove(&#x27;on&#x27;); muteBtn.classList.add(&#x27;hide&#x27;);
     show();
     if(!quiet){ try{ navigator.vibrate &amp;&amp; navigator.vibrate(3); }catch(e){} }
   }
@@ -4717,13 +4889,19 @@ body{
   function tick(){
     if(!run) return;
     left=(startAt+MIN*60*1000-Date.now())/1000;
-    if(left&lt;=0){ left=0; show(); finish(true); return; }
+    if(left&lt;=0){
+      var late=(Date.now()-(startAt+MIN*60*1000))&gt;1500;
+      left=0; show(); finish(true,late); return;
+    }
     show();
     raf=requestAnimationFrame(tick);
   }
   function start(){
     run=true; paused=false;
     startAt=Date.now()-(MIN*60-left)*1000;
+    reminded=false;
+    notice.classList.remove(&#x27;on&#x27;); muteBtn.classList.add(&#x27;hide&#x27;);
+    audio();
     icons();
     raf=requestAnimationFrame(tick);
   }
@@ -4733,22 +4911,54 @@ body{
     icons();
     unit.textContent=&#x27;停在这里 · &#x27;+Math.round(left/60)+&#x27; 分&#x27;;
   }
-  function finish(done){
+  function finish(done,late){
+    if(done &amp;&amp; reminded) return;
     cancelAnimationFrame(raf);
+    if(editingNote){ try{ editingNote.blur(); }catch(e){} }
     var used=done?MIN:Math.round((MIN*60-left)/60);
-    var endM=nowMin();
+    var endD=done?new Date(startAt+MIN*60*1000):new Date();
+    var endM=endD.getHours()*60+endD.getMinutes();
     run=false; paused=false;
     if(used&gt;=1){
-      recs.push({d:dayKey(), s:endM-used, e:endM, m:used});
+      recs.push({id:&#x27;k&#x27;+Date.now()+Math.floor(Math.random()*9000+1000), d:dayKey(), s:endM-used, e:endM, m:used});
       save(); paintLog();
+      try{ log.scrollTop=log.scrollHeight; }catch(e){}
     }
     left=MIN*60; num.classList.add(&#x27;done&#x27;);
     num.textContent=two(MIN)+&#x27;:00&#x27;; ring(0);
     unit.textContent=(used&gt;=1? &#x27;刻下 &#x27;+used+&#x27; 分&#x27; : &#x27;一刻 · &#x27;+MIN+&#x27; 分&#x27;);
     icons();
     setTimeout(function(){ if(!run&amp;&amp;!paused){ num.classList.remove(&#x27;done&#x27;); unit.textContent=&#x27;一刻 · &#x27;+MIN+&#x27; 分&#x27;; } },2600);
+    if(done){
+      if(!reminded){
+        reminded=true;
+        showNotice(!!late);
+        var played=chime();
+        muteBtn.classList.toggle(&#x27;hide&#x27;, !played||muted);
+      }
+    }else{
+      notice.classList.remove(&#x27;on&#x27;); muteBtn.classList.add(&#x27;hide&#x27;);
+    }
     try{ navigator.vibrate &amp;&amp; navigator.vibrate([6,40,6]); }catch(e){}
   }
+  function calibrate(){
+    if(!run) return;
+    var end=startAt+MIN*60*1000;
+    if(Date.now()&gt;=end){ finish(true,true); return; }
+    left=(end-Date.now())/1000;
+    show();
+    cancelAnimationFrame(raf);
+    raf=requestAnimationFrame(tick);
+  }
+  document.addEventListener(&#x27;visibilitychange&#x27;,function(){ if(!document.hidden) calibrate(); });
+  window.addEventListener(&#x27;focus&#x27;,calibrate);
+  window.addEventListener(&#x27;pageshow&#x27;,calibrate);
+  window.addEventListener(&#x27;message&#x27;,function(e){
+    var d=e.data||{};
+    if(d.t===&#x27;askTone&#x27;) calibrate();
+    if(d.t===&#x27;kb&#x27;){ kbH=Math.max(0,+d.h||0); kbVis=Math.max(0,+d.vh||0); setTimeout(keepNote,60); }
+    if(d.t===&#x27;keBlur&#x27; &amp;&amp; editingNote){ try{ applyNote(editingNote,true); }catch(err){} editingNote=null; liftReset(); }
+  });
 
   opts.addEventListener(&#x27;click&#x27;,function(e){
     var b=e.target.closest(&#x27;b&#x27;); if(!b) return;
@@ -6262,6 +6472,7 @@ render();
   var cur='jian';
   function go(p){
     if(window.__bkClose) window.__bkClose();
+    try{ if(p!=='ke') fk.contentWindow.postMessage({t:'keBlur'},'*'); }catch(err){}
     cur=p; hideAll();
     if(p!=='jian'){ document.body.dataset.dark='0'; }
     try{ pages[p].contentWindow.postMessage({t:'askTone'},'*'); }catch(err){}
@@ -6333,8 +6544,8 @@ render();
     function readParsed(key){
       var r=raw(key);
       if(!r.ok) return {ok:false};
-      if(r.v==null) return {ok:true,empty:true};
-      try{ return {ok:true,data:JSON.parse(r.v)}; }catch(e){ return {ok:false}; }
+      if(r.v==null) return {ok:true,empty:true,raw:null};
+      try{ return {ok:true,data:JSON.parse(r.v),raw:r.v}; }catch(e){ return {ok:false}; }
     }
     function cleanJian(d){
       if(!d||typeof d!=='object'||Array.isArray(d)) return {bad:true};
@@ -6356,9 +6567,13 @@ render();
         if(!Array.isArray(a)){ skip++; return; }
         var list=[];
         a.forEach(function(b){
-          if(b&&typeof b==='object'&&isFinite(+b.s)&&isFinite(+b.e)&&typeof b.n==='string'&&b.n)
-            list.push({s:+b.s,e:+b.e,n:b.n,c:(typeof b.c==='string'?b.c:'#B9C4CE'),done:!!b.done});
-          else skip++;
+          if(b&&typeof b==='object'&&isFinite(+b.s)&&isFinite(+b.e)&&typeof b.n==='string'&&b.n){
+            var o={}; Object.keys(b).forEach(function(k){ o[k]=b[k]; });
+            o.s=+b.s; o.e=+b.e;
+            if(typeof o.c!=='string') o.c='#B9C4CE';
+            o.done=!!b.done;
+            list.push(o);
+          }else skip++;
         });
         if(list.length) out[k]=list;
       });
@@ -6368,9 +6583,12 @@ render();
       if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.r)) return {bad:true};
       var out=[], skip=0;
       d.r.forEach(function(x){
-        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d&&isFinite(+x.s)&&isFinite(+x.e))
-          out.push({d:x.d,s:+x.s,e:+x.e,m:(isFinite(+x.m)?+x.m:Math.max(0,+x.e-+x.s))});
-        else skip++;
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d&&isFinite(+x.s)&&isFinite(+x.e)){
+          var o={}; Object.keys(x).forEach(function(k){ o[k]=x[k]; });   /* 原样带上，只校验 */
+          o.s=+x.s; o.e=+x.e;
+          o.m=(isFinite(+x.m)?+x.m:Math.max(0,+x.e-+x.s));
+          out.push(o);
+        }else skip++;
       });
       return {data:out,skip:skip};
     }
@@ -6379,9 +6597,7 @@ render();
       if(!arr) return {bad:true};
       var out=[], skip=0;
       arr.forEach(function(x){
-        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d&&isFinite(+x.a))
-          out.push({id:(x.id!=null?x.id:null),d:x.d,t:String(x.t==null?'':x.t),w:String(x.w==null?'':x.w),
-                    a:+x.a,g:(x.g==null?undefined:x.g)});
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d&&isFinite(+x.a)) out.push(x);
         else skip++;
       });
       return {data:out,skip:skip};
@@ -6427,7 +6643,10 @@ render();
         ke:data.ke.r.length,
         bei:data.bei.i.length
       };
-      return {ok:!fail.length,fail:fail,data:data,counts:counts,skipped:skip};
+      return {ok:!fail.length,fail:fail,data:data,counts:counts,skipped:skip,
+              roots:{jian:(jr.ok?jr.data:null),mai:(mr.ok?mr.data:null),ke:(kr.ok?kr.data:null),bei:(br.ok?br.data:null)},
+              raw:{jian:(jr.ok?jr.raw:null),mai:(mr.ok?mr.raw:null),ke:(kr.ok?kr.raw:null),
+                   bei:(br.ok?br.raw:null),budget:(tr.ok?tr.v:null)}};
     }
 
     /* ---------- 认备份 ---------- */
@@ -6438,16 +6657,47 @@ render();
         if(o.format!=='periglimmen.backup') return {err:'认不出这份备份'};
         var v=Number(o.v==null?1:o.v);
         if(isFinite(v)&&v>1) return {err:'来自更新版本，现在读不了'};
-        var d=o.data;
-        if(!d||typeof d!=='object') return {err:'认不出这份备份'};
-        var j=cleanJian(d.jian), m=cleanMai(d.mai), k=cleanKe(d.ke), b=cleanBei(d.bei);
+        var d=o.data, rawIn=(o.raw&&typeof o.raw==='object'&&!Array.isArray(o.raw))?o.raw:null;
+        if((!d||typeof d!=='object')&&!rawIn) return {err:'认不出这份备份'};
+        function pick(name,clean,fb,empty){
+          var text=null, obj=null;
+          if(rawIn&&Object.prototype.hasOwnProperty.call(rawIn,name)){
+            text=rawIn[name];
+            if(text==null) return {text:null,clean:{data:empty,skip:0}};
+            if(typeof text!=='string') return {bad:true};
+            try{ obj=JSON.parse(text); }catch(e){ return {bad:true}; }
+          }else{
+            obj=fb;
+            if(obj==null) return {text:null,clean:{data:empty,skip:0}};
+            try{ text=JSON.stringify(obj); }catch(e){ text=null; }
+          }
+          var c=clean(obj);
+          if(c.bad) return {bad:true};
+          return {text:text,clean:c};
+        }
+        var j=pick('jian',cleanJian,d&&d.jian?d.jian:null,{n:[],s:[]});
+        var m=pick('mai',cleanMai,d&&d.mai?d.mai:null,{});
+        var k=pick('ke',cleanKe,d&&d.ke?d.ke:null,{r:[]});
+        var b=pick('bei',cleanBei,d&&d.bei?d.bei:null,{i:[],budget:null});
         if(j.bad||m.bad||k.bad||b.bad) return {err:'认不出这份备份'};
-        var budget=null;
-        if(d.bei&&d.bei.budget!=null){ var bv=parseFloat(d.bei.budget); if(isFinite(bv)&&bv>0) budget=bv; }
-        var data={jian:j.data,mai:m.data,ke:{r:k.data},bei:{i:b.data,budget:budget}};
+        var budget=null, budgetText=null;
+        if(rawIn&&Object.prototype.hasOwnProperty.call(rawIn,'budget')){
+          budgetText=rawIn.budget;
+          if(budgetText!=null){
+            if(typeof budgetText!=='string') return {err:'认不出这份备份'};
+            var bv=parseFloat(budgetText);
+            if(isFinite(bv)&&bv>0) budget=bv; else budgetText=null;
+          }
+        }else if(d&&d.bei&&d.bei.budget!=null){
+          var bv2=parseFloat(d.bei.budget);
+          if(isFinite(bv2)&&bv2>0){ budget=bv2; budgetText=String(bv2); }
+        }
+        var data={jian:j.clean.data,mai:m.clean.data,ke:{r:k.clean.data},bei:{i:b.clean.data,budget:budget}};
         var counts=countOf(data);
         if(!counts.jian&&!counts.mai&&!counts.ke&&!counts.bei&&!(budget>0)) return {err:'这份备份是空的'};
-        return {kind:'new',at:o.exportedAt,data:data,counts:counts,skip:j.skip+m.skip+k.skip+b.skip};
+        return {kind:'new',at:o.exportedAt,data:data,counts:counts,
+                skip:j.clean.skip+m.clean.skip+k.clean.skip+b.clean.skip,
+                raw:{jian:j.text,mai:m.text,ke:k.text,bei:b.text,budget:budgetText}};
       }
       var arr=null;
       if(Array.isArray(o)) arr=o;
@@ -6501,12 +6751,16 @@ render();
       });
       if(daysAdd){ changed.push('mai'); add.mai=daysAdd; }
 
-      var outK=(cur.ke.r||[]).slice(), seenK={};
-      outK.forEach(function(x){ seenK[x.d+'|'+x.s+'|'+x.e]=1; });
+      var outK=(cur.ke.r||[]).slice(), seenKId={}, seenKSpan={};
+      function kSpan(x){ return x.d+'|'+x.s+'|'+x.e; }
+      outK.forEach(function(x){ if(x.id!=null) seenKId['i'+x.id]=1; seenKSpan[kSpan(x)]=1; });
       (inc.ke.r||[]).forEach(function(x){
-        var key=x.d+'|'+x.s+'|'+x.e;
-        if(seenK[key]) return;
-        seenK[key]=1; outK.push(x); add.ke++;
+        var key=kSpan(x);
+        var dup=(x.id!=null)?!!seenKId['i'+x.id]:!!seenKSpan[key];
+        if(dup) return;
+        outK.push(x);
+        if(x.id!=null) seenKId['i'+x.id]=1;
+        seenKSpan[key]=1; add.ke++;
       });
       if(add.ke) changed.push('ke');
 
@@ -6534,12 +6788,24 @@ render();
       var n=(e&&e.name)||'';
       return n==='QuotaExceededError'||n==='NS_ERROR_DOM_QUOTA_REACHED'||(e&&e.code===22)||(e&&e.code===1014);
     }
-    function bkEntries(data,set){
+    function bkEntriesRaw(raw,set){
       var arr=[];
-      if(set.jian) arr.push({key:K.jian,cls:'jian',value:JSON.stringify({n:data.jian.n,s:data.jian.s})});
+      if(set.jian) arr.push({key:K.jian,cls:'jian',value:(raw.jian==null?null:raw.jian)});
+      if(set.mai) arr.push({key:K.mai,cls:'mai',value:(raw.mai==null?null:raw.mai)});
+      if(set.ke) arr.push({key:K.ke,cls:'ke',value:(raw.ke==null?null:raw.ke)});
+      if(set.bei) arr.push({key:K.bei,cls:'bei',value:(raw.bei==null?null:raw.bei)});
+      if(set.budget) arr.push({key:K.budget,cls:'budget',value:(raw.budget==null?null:raw.budget)});
+      return arr;
+    }
+    function bkEntries(data,set,roots){
+      var arr=[];
+      var jr=(roots&&roots.jian&&typeof roots.jian==='object')?Object.assign({},roots.jian):{};
+      var kr=(roots&&roots.ke&&typeof roots.ke==='object')?Object.assign({},roots.ke):{};
+      var br=(roots&&roots.bei&&typeof roots.bei==='object')?Object.assign({},roots.bei):{};
+      if(set.jian){ jr.n=data.jian.n; jr.s=data.jian.s; arr.push({key:K.jian,cls:'jian',value:JSON.stringify(jr)}); }
       if(set.mai) arr.push({key:K.mai,cls:'mai',value:JSON.stringify(data.mai)});
-      if(set.ke) arr.push({key:K.ke,cls:'ke',value:JSON.stringify({r:data.ke.r})});
-      if(set.bei) arr.push({key:K.bei,cls:'bei',value:JSON.stringify({i:data.bei.i})});
+      if(set.ke){ kr.r=data.ke.r; arr.push({key:K.ke,cls:'ke',value:JSON.stringify(kr)}); }
+      if(set.bei){ br.i=data.bei.i; arr.push({key:K.bei,cls:'bei',value:JSON.stringify(br)}); }
       if(set.budget) arr.push({key:K.budget,cls:'budget',value:(data.bei.budget==null?null:String(data.bei.budget))});
       return arr;
     }
@@ -6646,7 +6912,8 @@ render();
           format:'periglimmen.backup',v:1,exportedAt:now.toISOString(),
           counts:{jian:counts.jian,mai:counts.mai,ke:counts.ke,bei:counts.bei},
           data:{jian:{n:cur.data.jian.n,s:cur.data.jian.s},mai:cur.data.mai,ke:{r:cur.data.ke.r},
-                bei:{i:cur.data.bei.i,budget:(cur.data.bei.budget==null?null:cur.data.bei.budget)}}
+                bei:{i:cur.data.bei.i,budget:(cur.data.bei.budget==null?null:cur.data.bei.budget)}},
+          raw:{jian:cur.raw.jian,mai:cur.raw.mai,ke:cur.raw.ke,bei:cur.raw.bei,budget:cur.raw.budget}
         });
         bkSaveFile(text,name,cur.skipped);
       });
@@ -6717,7 +6984,7 @@ render();
         if(!cur.ok){ bkResult('现在有记录读不出来，先不恢复。'); return; }
         var entries, changed, added, skipped=(parsed.skip||0);
         if(mode==='overwrite'&&parsed.kind==='new'){
-          entries=bkEntries(parsed.data,{jian:1,mai:1,ke:1,bei:1,budget:1});
+          entries=bkEntriesRaw(parsed.raw,{jian:1,mai:1,ke:1,bei:1,budget:1});
           changed=['jian','mai','ke','bei','budget'];
           added=parsed.counts;
         }else{
@@ -6725,7 +6992,10 @@ render();
           skipped+=(cur.skipped||0);
           if(!m.changed.length){ bkResult('没有新的，都是重复的。',{skip:skipped}); return; }
           var set={}; m.changed.forEach(function(k){ set[k]=1; });
-          entries=bkEntries(m.data,set);
+          entries=bkEntries(m.data,set,cur.roots);
+          if(set.budget&&parsed.raw&&parsed.raw.budget!=null){
+            entries.forEach(function(e){ if(e.cls==='budget') e.value=parsed.raw.budget; });
+          }
           changed=m.changed;
           added=m.added;
         }
@@ -6882,7 +7152,9 @@ render();
   function kbReport(){
     var vv=window.visualViewport;
     var h=vv? Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)) : 0;
+    var vis=vv? Math.max(0,Math.round(vv.height+vv.offsetTop)) : window.innerHeight;
     try{ pages.jian.contentWindow.postMessage({t:'kb',h:h},'*'); }catch(e){}
+    try{ pages.ke.contentWindow.postMessage({t:'kb',h:h,vh:vis},'*'); }catch(e){}
   }
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',kbReport);
