@@ -36,10 +36,61 @@
   #nav b svg{width:23px;height:23px;display:block}
   #nav b.on{color:var(--on,rgba(58,52,42,.90))}
     body[data-dark="1"] #nav{--c:rgba(246,240,228,.46);--on:rgba(252,247,236,.94)}
+  /* 存不上时，纸上说一声；只有纸色和墨色 */
+  #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) translateY(6px);
+    z-index:950;max-width:84%;padding:8px 14px;background:rgba(246,240,228,.97);
+    border:1px solid rgba(58,52,42,.22);color:rgba(58,52,42,.88);
+    font-family:"Noto Serif SC",Georgia,serif;font-size:12px;line-height:1.5;letter-spacing:.06em;
+    text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* 整本的抽屉：只盖纸面，底部五入口始终露着 */
+  #bkV{position:absolute;inset:0;z-index:780;background:rgba(58,52,42,.05);
+    opacity:0;pointer-events:none;transition:opacity .2s ease}
+  #bkV.on{opacity:1;pointer-events:auto}
+  #bk{position:absolute;top:0;right:0;bottom:0;z-index:800;box-sizing:border-box;
+    width:min(86vw,360px);padding:30px 24px calc(24px + env(safe-area-inset-bottom,0px));
+    background:#F6F0E4;border-radius:1.5px 0 0 1.5px;
+    box-shadow:0 6px 26px rgba(58,52,42,.14);
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+    transform:translateX(101%);transition:transform .26s cubic-bezier(.24,.9,.3,1);
+    font-family:"Noto Serif SC",Georgia,serif;color:rgba(58,52,42,.88)}
+  #bk::-webkit-scrollbar{display:none}
+  #bk.on{transform:translateX(0)}
+  #bk.kb{bottom:auto}
+  .bk-h{margin:0 0 20px;font-weight:400;font-size:8.6px;letter-spacing:.34em;text-indent:.34em;
+    color:rgba(58,52,42,.62)}
+  .bk-line{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:11px;line-height:2.15;letter-spacing:.08em;color:rgba(58,52,42,.74)}
+  .bk-line em{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;
+    font-size:12px;letter-spacing:.04em;color:rgba(58,52,42,.86)}
+  .bk-sep{height:.5px;background:rgba(58,52,42,.10);margin:15px 0}
+  .bk-act{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 0;
+    background:none;border:0;text-align:left;font-family:inherit;font-weight:300;
+    font-size:12px;line-height:1.5;letter-spacing:.12em;color:rgba(58,52,42,.86);
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .bk-act:active{color:rgba(58,52,42,.52)}
+  .bk-act.red{color:rgba(150,72,56,.86)}
+  .bk-note{margin:9px 0 0;font-size:9.2px;line-height:1.95;letter-spacing:.05em;
+    color:rgba(58,52,42,.46)}
+  .bk-ta{display:block;width:100%;box-sizing:border-box;min-height:76px;margin:4px 0 0;
+    padding:7px 0;border:0;border-bottom:.5px solid rgba(58,52,42,.16);border-radius:0;
+    background:transparent;resize:none;outline:none;font-family:inherit;font-weight:300;
+    font-size:11px;line-height:1.8;letter-spacing:.02em;color:rgba(58,52,42,.82);
+    white-space:pre-wrap;word-break:break-all}
+  .bk-ta::placeholder{color:rgba(58,52,42,.32)}
+  .bk-msg{margin:0 0 12px;font-size:11.5px;line-height:2;letter-spacing:.05em;
+    color:rgba(58,52,42,.84);white-space:pre-wrap;word-break:break-word}
+  .bk-time{font-family:"Cormorant Garamond",Georgia,serif;font-size:11px;
+    letter-spacing:.08em;color:rgba(58,52,42,.56);margin:0 0 14px}
 </style>
 </head>
 <body data-p="jian">
 <div id="stage">
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="bkV"></div>
+<div id="bk" aria-hidden="true"><div id="bkIn"></div></div>
+<input id="bkFile" type="file" accept=".json,application/json" style="display:none">
 <iframe id="fj" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;zh-CN&quot;&gt;
 &lt;head&gt;
@@ -275,6 +326,37 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
       wall=document.getElementById(&#x27;wall&#x27;);
   var SK=&#x27;yejian_v3&#x27;, HK=&#x27;yejian_hint_v3&#x27;;
 
+  /* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+  var yxParseSaidAt=0;
+  function yxSay(m){
+    m=m||&#x27;这次没存上&#x27;;
+    try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+    try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+      d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+      document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+  }
+  function yxFail(e){
+    var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+    if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+    else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+    yxSay(m);
+  }
+  function yxRead(key,fallback){
+    try{
+      var raw=localStorage.getItem(key);
+      if(raw==null) return {ok:true,data:fallback};
+      try{ return {ok:true,data:JSON.parse(raw)}; }
+      catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+    }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+  }
+  function yxReadText(key,fallback){
+    try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+    catch(e){ yxFail(e); return fallback; }
+  }
+  function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
+
   var vx=0,vy=0,vs=1;
   try{ var _v=new URLSearchParams(location.search).get(&#x27;v&#x27;);
        if(_v &amp;&amp; +_v&gt;0) vs=Math.max(.12,Math.min(2,+_v)); }catch(e){}
@@ -384,19 +466,19 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   })();
 
   /* ---------- 数据 ---------- */
-  var notes=[], strokes=[];
+  var notes=[], strokes=[], loadBroken=false;
   function load(){
-    try{
-      var o=JSON.parse(localStorage.getItem(SK)||&#x27;null&#x27;);
-      if(o){ notes=o.n||[]; strokes=o.s||[]; }
-    }catch(e){}
+    var r=yxRead(SK,null);
+    if(r.ok){ if(r.data){ notes=r.data.n||[]; strokes=r.data.s||[]; } }
+    else loadBroken=true;
   }
   var st=null;
   function save(){
     if(st) return;
     st=setTimeout(function(){
       st=null;
-      try{ localStorage.setItem(SK,JSON.stringify({n:notes,s:strokes})); }catch(e){}
+      if(loadBroken){ yxFail(); return; }   /* 原记录读不出来：不拿空数据盖掉它 */
+      yxWrite(SK,{n:notes,s:strokes});
     },240);
   }
 
@@ -439,10 +521,10 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   /* ---------- 纸样与翻页 ---------- */
   var PAPERK=&#x27;yejian_paper_v1&#x27;, PAPERS=[&#x27;plain&#x27;,&#x27;line&#x27;,&#x27;grid&#x27;,&#x27;quad&#x27;];
   function lastPaper(){
-    try{ var p=localStorage.getItem(PAPERK); if(PAPERS.indexOf(p)&gt;=0) return p; }catch(e){}
+    var p=yxReadText(PAPERK,null); if(PAPERS.indexOf(p)&gt;=0) return p;
     return &#x27;line&#x27;;
   }
-  function rememberPaper(p){ try{ localStorage.setItem(PAPERK,p); }catch(e){} }
+  function rememberPaper(p){ yxWriteText(PAPERK,p); }
   function pageOf(n){
     if(!n.pgs||!n.pgs.length){ n.pgs=[{v:n.v||&#x27;&#x27;,p:n.p||lastPaper()}]; n.pi=0; }
     if(n.pi==null||n.pi&lt;0||n.pi&gt;=n.pgs.length) n.pi=0;
@@ -1038,6 +1120,15 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   window.addEventListener(&#x27;message&#x27;,function(e){
     var d=e.data||{};
     if(d.t===&#x27;kb&#x27;){ kbH=Math.max(0,+d.h||0); if(kbH&gt;0) setTimeout(fitOpen,50); }
+    if(d.t===&#x27;flush&#x27;){                       /* 外面要备份：把延迟的那次保存立刻落下去 */
+      var ok=true;
+      if(loadBroken){ ok=false; yxFail(); }
+      else{
+        if(st){ clearTimeout(st); st=null; }
+        ok=yxWrite(SK,{n:notes,s:strokes});
+      }
+      try{ if(window.parent!==window) parent.postMessage({t:&#x27;flushed&#x27;,ok:ok},&#x27;*&#x27;); }catch(err){}
+    }
   });
 
   function glide(tx,ty,tvs){
@@ -1074,10 +1165,10 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
     s.classList.add(&#x27;tw&#x27;);
     setTimeout(function(){ s.classList.remove(&#x27;tw&#x27;); },900);
   });
-  if(!localStorage.getItem(HK)){
+  if(!yxReadText(HK,null)){
     hint.classList.add(&#x27;on&#x27;);
     setTimeout(function(){ hint.classList.remove(&#x27;on&#x27;); },6000);
-    try{ localStorage.setItem(HK,&#x27;1&#x27;); }catch(e){}
+    yxWriteText(HK,&#x27;1&#x27;);
   }
 })();
 &lt;/script&gt;
@@ -1252,67 +1343,48 @@ body{
 &lt;/script&gt;
 &lt;script&gt;
 /* ============ 一月：一叠纸摊开，每天一个日期 + 一团那天写下的色 ============ */
-const DAYS={
-  &#x27;12-13&#x27;:[
-    {s:510, e:585, n:&#x27;语文：默写三篇&#x27;,    c:&#x27;#D8C3AC&#x27;, done:true},
-    {s:690, e:780, n:&#x27;数学：导数专题&#x27;,    c:&#x27;#B9C4CE&#x27;, done:true},
-    {s:1050,e:1110,n:&#x27;把志愿表两栏填掉&#x27;,  c:&#x27;#D6D2BC&#x27;, done:false}
-  ],
-  &#x27;12-14&#x27;:[
-    {s:450, e:465, n:&#x27;晨读：背五十个单词&#x27;, c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:540, e:630, n:&#x27;数学：函数那套卷子&#x27;, c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:630, e:720, n:&#x27;物理：最后一道大题&#x27;, c:&#x27;#C9D6BF&#x27;, done:true},
-    {s:780, e:840, n:&#x27;英语阅读两篇&#x27;,       c:&#x27;#E3CD9E&#x27;, done:true},
-    {s:900, e:990, n:&#x27;理综：化学平衡&#x27;,     c:&#x27;#D9B6A8&#x27;, done:false},
-    {s:1140,e:1200,n:&#x27;英语听力，一套&#x27;,     c:&#x27;#CBBBD0&#x27;, done:true},
-    {s:1260,e:1320,n:&#x27;给叶隙试纸，第八版&#x27;, c:&#x27;#B6CBC6&#x27;, done:false}
-  ],
-  &#x27;12-15&#x27;:[
-    {s:480, e:600, n:&#x27;数学：圆锥曲线&#x27;,     c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:780, e:900, n:&#x27;英语：一篇完形&#x27;,     c:&#x27;#E3CD9E&#x27;, done:false}
-  ],
-  /* 12-16 是留给尺度的样张：5、10、15、25、30、45、60、90、120 分钟各一块 */
-  &#x27;12-16&#x27;:[
-    {s:390, e:450, n:&#x27;晨读：背五十个单词&#x27;, c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:465, e:470, n:&#x27;喝水&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false},
-    {s:480, e:490, n:&#x27;背单词&#x27;,            c:&#x27;#C9D6BF&#x27;, done:false},
-    {s:500, e:515, n:&#x27;默写古诗&#x27;,          c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:525, e:550, n:&#x27;数学小题&#x27;,          c:&#x27;#E3CD9E&#x27;, done:false},
-    {s:560, e:590, n:&#x27;英语阅读两篇&#x27;,      c:&#x27;#CBBBD0&#x27;, done:false},
-    {s:600, e:645, n:&#x27;物理：最后一道大题&#x27;, c:&#x27;#D9B6A8&#x27;, done:false},
-    {s:660, e:720, n:&#x27;数学：圆锥曲线&#x27;,    c:&#x27;#B6CBC6&#x27;, done:false},
-    {s:810, e:840, n:&#x27;午睡&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false},
-    {s:850, e:940, n:&#x27;化学：平衡&#x27;,        c:&#x27;#C9D6BF&#x27;, done:false},
-    {s:960, e:1080,n:&#x27;理综卷&#x27;,            c:&#x27;#B9C4CE&#x27;, done:false}
-  ],
-  /* 往后几天的样张：周页要看得见&quot;还没显影&quot;的样子 */
-  &#x27;12-17&#x27;:[
-    {s:540, e:660, n:&#x27;数学：一整套卷子&#x27;,  c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:900, e:960, n:&#x27;英语听力，一套&#x27;,    c:&#x27;#E3CD9E&#x27;, done:false},
-    {s:1260,e:1320,n:&#x27;把周页排出来&#x27;,      c:&#x27;#C9D6BF&#x27;, done:false}
-  ],
-  &#x27;12-18&#x27;:[
-    {s:510, e:660, n:&#x27;理综：整套&#x27;,        c:&#x27;#CBBBD0&#x27;, done:false},
-    {s:960, e:1020,n:&#x27;出门走一趟&#x27;,        c:&#x27;#D6D2BC&#x27;, done:false}
-  ],
-  &#x27;12-19&#x27;:[
-    {s:420, e:480, n:&#x27;默写三篇&#x27;,          c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:1200,e:1290,n:&#x27;化学：平衡再一遍&#x27;,  c:&#x27;#C9D6BF&#x27;, done:false}
-  ],
-  &#x27;12-20&#x27;:[
-    {s:600, e:660, n:&#x27;休息&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false}
-  ]
-};
 const SK=&#x27;yexiday_v1&#x27;;
+/* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+var yxParseSaidAt=0;
+function yxSay(m){
+  m=m||&#x27;这次没存上&#x27;;
+  try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+  try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+    d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+}
+function yxFail(e){
+  var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+  if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+  else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+  yxSay(m);
+}
+function yxRead(key,fallback){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw==null) return {ok:true,data:fallback};
+    try{ return {ok:true,data:JSON.parse(raw)}; }
+    catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+  }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+}
+function yxReadText(key,fallback){
+  try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+  catch(e){ yxFail(e); return fallback; }
+}
+function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
+
 const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
 const clamp=(v,a,b)=&gt;Math.max(a,Math.min(b,v));
 const WK=[&#x27;日&#x27;,&#x27;一&#x27;,&#x27;二&#x27;,&#x27;三&#x27;,&#x27;四&#x27;,&#x27;五&#x27;,&#x27;六&#x27;];
 
 function dayBlocks(d){
   const k=pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate());
-  let memo=null;
-  try{ memo=(JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;))[k]; }catch(e){}
-  return (memo||DAYS[k]||[]).map(x=&gt;Object.assign({},x));
+  const r=yxRead(SK,{});
+  const st=(r.ok&amp;&amp;r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{};
+  const memo=st[k];
+  return (Array.isArray(memo)?memo:[]).map(x=&gt;Object.assign({},x));
 }
 /* 这天要画哪几条：今天只画此刻那半天 */
 function planBlocks(d){
@@ -1525,7 +1597,7 @@ function render(){
         cell.appendChild(ln);
 
         const blocks=plans[dayNo]||[];
-        if(blocks.length){ if(!isToday(d)) daysWith++; }
+        /* 计数统一放到下面：按真实记录算，今天也算 */
         if(blocks.length){
           const _now=new Date();
           const halfday=isToday(d)?(_now.getHours()&lt;12?&#x27;am&#x27;:&#x27;pm&#x27;):&#x27;&#x27;;
@@ -1597,16 +1669,22 @@ function render(){
     weeks.appendChild(row);
   }
   const mn=document.getElementById(&#x27;mnote&#x27;);
-  if(mn) mn.textContent = daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;&#x27;;
+  const mr=yxRead(SK,{});
+  const mst=(mr.ok&amp;&amp;mr.data&amp;&amp;typeof mr.data===&#x27;object&#x27;)?mr.data:{};
+  if(mr.ok){
+    daysWith=0;
+    for(let dn=1;dn&lt;=lastDay;dn++){ const a=mst[pad(m+1)+&#x27;-&#x27;+pad(dn)]; if(Array.isArray(a)&amp;&amp;a.length) daysWith++; }
+  }
+  if(mn) mn.textContent = mr.ok ? (daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;这个月还没有落笔&#x27;) : &#x27;记录暂时读不出来&#x27;;
   if(window.__paintRuler) window.__paintRuler();
 /* ===== 拖着一条积木换日子：时间不变，只换日 ===== */
 (function blkDrag(){
   const W=document.getElementById(&#x27;weeks&#x27;);
   let ctx=null, ghost=null, hot=null;
 
-  const loadStore=()=&gt;{ try{ return JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;); }catch(e){ return {}; } };
-  const saveStore=o=&gt;{ try{ localStorage.setItem(SK,JSON.stringify(o)); }catch(e){} };
-  const itemsOf=(st,k)=&gt; (st[k]||DAYS[k]||[]).map(x=&gt;Object.assign({},x));
+  const loadStore=()=>{ const r=yxRead(SK,null); return r.ok?(r.data||{}):null; };
+  const saveStore=o=>yxWrite(SK,o);
+  const itemsOf=(st,k)=> (Array.isArray(st[k])?st[k]:[]).map(x=&gt;Object.assign({},x));
   const addDays=(ds,n)=&gt;{ const a=ds.split(&#x27;-&#x27;).map(Number); const d=new Date(a[0],a[1]-1,a[2]+n);
     return d.getFullYear()+&#x27;-&#x27;+pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate()); };
 
@@ -1626,6 +1704,7 @@ function render(){
       e = s+dur;
     }
     const st=loadStore();
+    if(!st) return false;                       /* 原记录读不出来：不覆盖 */
     const plan=[];
     for(let j=0;j&lt;span;j++){
       const a=addDays(fromDs,j), b=addDays(fromDs,j+delta);
@@ -1648,8 +1727,7 @@ function render(){
       arr.sort((p,q)=&gt;p.s-q.s);
       st[kb]=arr;
     });
-    saveStore(st);
-    return moving.some(Boolean);
+    return saveStore(st)&amp;&amp;moving.some(Boolean);
   }
 
   const clearHot=()=&gt;{ if(hot){ hot.classList.remove(&#x27;drop&#x27;); hot=null; } };
@@ -1888,7 +1966,7 @@ function placeGeo(){
     const one=(v,pos,neg)=&gt;{const h=v&gt;=0?pos:neg,a=Math.abs(v);let dd=Math.floor(a),mm=Math.round((a-dd)*60);if(mm&gt;=60){dd++;mm=0;}return h+&#x27; &#x27;+dd+&#x27;\u00B0&#x27;+String(mm).padStart(2,&#x27;0&#x27;)+&#x27;\u2032&#x27;;};
     const t=one(p.coords.latitude,&#x27;N&#x27;,&#x27;S&#x27;)+&#x27; \u00B7 &#x27;+one(p.coords.longitude,&#x27;E&#x27;,&#x27;W&#x27;);
     el.textContent=t;
-    try{ localStorage.setItem(KEY,t); }catch(e){}
+    yxWriteText(KEY,t);
   },()=&gt;{},{enableHighAccuracy:false,maximumAge:600000,timeout:9000});
 }
 render();
@@ -2484,57 +2562,6 @@ body{
 
 &lt;script&gt;
 /* ============ 一天一张纸：纸上的块按日期存 ============ */
-const DAYS={
-  &#x27;12-13&#x27;:[
-    {s:510, e:585, n:&#x27;语文：默写三篇&#x27;,    c:&#x27;#D8C3AC&#x27;, done:true},
-    {s:690, e:780, n:&#x27;数学：导数专题&#x27;,    c:&#x27;#B9C4CE&#x27;, done:true},
-    {s:1050,e:1110,n:&#x27;把志愿表两栏填掉&#x27;,  c:&#x27;#D6D2BC&#x27;, done:false}
-  ],
-  &#x27;12-14&#x27;:[
-    {s:450, e:465, n:&#x27;晨读：背五十个单词&#x27;, c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:540, e:630, n:&#x27;数学：函数那套卷子&#x27;, c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:630, e:720, n:&#x27;物理：最后一道大题&#x27;, c:&#x27;#C9D6BF&#x27;, done:true},
-    {s:780, e:840, n:&#x27;英语阅读两篇&#x27;,       c:&#x27;#E3CD9E&#x27;, done:true},
-    {s:900, e:990, n:&#x27;理综：化学平衡&#x27;,     c:&#x27;#D9B6A8&#x27;, done:false},
-    {s:1140,e:1200,n:&#x27;英语听力，一套&#x27;,     c:&#x27;#CBBBD0&#x27;, done:true},
-    {s:1260,e:1320,n:&#x27;给叶隙试纸，第八版&#x27;, c:&#x27;#B6CBC6&#x27;, done:false}
-  ],
-  &#x27;12-15&#x27;:[
-    {s:480, e:600, n:&#x27;数学：圆锥曲线&#x27;,     c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:780, e:900, n:&#x27;英语：一篇完形&#x27;,     c:&#x27;#E3CD9E&#x27;, done:false}
-  ],
-  /* 12-16 是留给尺度的样张：5、10、15、25、30、45、60、90、120 分钟各一块 */
-  &#x27;12-16&#x27;:[
-    {s:390, e:450, n:&#x27;晨读：背五十个单词&#x27;, c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:465, e:470, n:&#x27;喝水&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false},
-    {s:480, e:490, n:&#x27;背单词&#x27;,            c:&#x27;#C9D6BF&#x27;, done:false},
-    {s:500, e:515, n:&#x27;默写古诗&#x27;,          c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:525, e:550, n:&#x27;数学小题&#x27;,          c:&#x27;#E3CD9E&#x27;, done:false},
-    {s:560, e:590, n:&#x27;英语阅读两篇&#x27;,      c:&#x27;#CBBBD0&#x27;, done:false},
-    {s:600, e:645, n:&#x27;物理：最后一道大题&#x27;, c:&#x27;#D9B6A8&#x27;, done:false},
-    {s:660, e:720, n:&#x27;数学：圆锥曲线&#x27;,    c:&#x27;#B6CBC6&#x27;, done:false},
-    {s:810, e:840, n:&#x27;午睡&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false},
-    {s:850, e:940, n:&#x27;化学：平衡&#x27;,        c:&#x27;#C9D6BF&#x27;, done:false},
-    {s:960, e:1080,n:&#x27;理综卷&#x27;,            c:&#x27;#B9C4CE&#x27;, done:false}
-  ],
-  /* 往后几天的样张：周页要看得见&quot;还没显影&quot;的样子 */
-  &#x27;12-17&#x27;:[
-    {s:540, e:660, n:&#x27;数学：一整套卷子&#x27;,  c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:900, e:960, n:&#x27;英语听力，一套&#x27;,    c:&#x27;#E3CD9E&#x27;, done:false},
-    {s:1260,e:1320,n:&#x27;把周页排出来&#x27;,      c:&#x27;#C9D6BF&#x27;, done:false}
-  ],
-  &#x27;12-18&#x27;:[
-    {s:510, e:660, n:&#x27;理综：整套&#x27;,        c:&#x27;#CBBBD0&#x27;, done:false},
-    {s:960, e:1020,n:&#x27;出门走一趟&#x27;,        c:&#x27;#D6D2BC&#x27;, done:false}
-  ],
-  &#x27;12-19&#x27;:[
-    {s:420, e:480, n:&#x27;默写三篇&#x27;,          c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:1200,e:1290,n:&#x27;化学：平衡再一遍&#x27;,  c:&#x27;#C9D6BF&#x27;, done:false}
-  ],
-  &#x27;12-20&#x27;:[
-    {s:600, e:660, n:&#x27;休息&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false}
-  ]
-};
 let cur=new Date();
 /* 合并版：外壳喊我去哪一天 */
 window.addEventListener(&#x27;message&#x27;,function(e){
@@ -3174,7 +3201,7 @@ function tearEdge(t,r,wx,wi){
 }
 /* 天气：以后换成真实天气数据，只要往这里塞就行；现在按日子推，同一天永远一样 */
 const WXK=&#x27;yexi.wx.v1&#x27;;
-function wxStore(){ try{ return JSON.parse(localStorage.getItem(WXK)||&#x27;{}&#x27;); }catch(e){ return {}; } }
+function wxStore(){ const r=yxRead(WXK,{}); return (r.ok&amp;&amp;r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{}; }
 function wxOf(d){
   const k=d.getFullYear()+&#x27;-&#x27;+pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate());
   const v=wxStore()[k];
@@ -3282,7 +3309,7 @@ function placeGeo(){
   navigator.geolocation.getCurrentPosition(p=&gt;{
     const t=fmtLatLon(p.coords.latitude,p.coords.longitude);
     el.textContent=t;
-    try{ localStorage.setItem(KEY,t); }catch(e){}
+    yxWriteText(KEY,t);
   },()=&gt;{}, {enableHighAccuracy:false,maximumAge:600000,timeout:9000});
 }
 const EN=[&#x27;Sunday&#x27;,&#x27;Monday&#x27;,&#x27;Tuesday&#x27;,&#x27;Wednesday&#x27;,&#x27;Thursday&#x27;,&#x27;Friday&#x27;,&#x27;Saturday&#x27;];
@@ -3312,12 +3339,43 @@ function doy(d){
   return Math.round((d-a)/86400000)+1;
 }
 const SK=&#x27;yexiday_v1&#x27;;
-function saveDay(){
+/* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+var yxParseSaidAt=0;
+function yxSay(m){
+  m=m||&#x27;这次没存上&#x27;;
+  try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+  try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+    d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+}
+function yxFail(e){
+  var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+  if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+  else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+  yxSay(m);
+}
+function yxRead(key,fallback){
   try{
-    const o=JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;);
-    o[pad(cur.getMonth()+1)+&#x27;-&#x27;+pad(cur.getDate())]=blocks.map(b=&gt;({s:b.s,e:b.e,n:b.n,c:b.c,done:!!b.done}));
-    localStorage.setItem(SK,JSON.stringify(o));
-  }catch(e){}
+    var raw=localStorage.getItem(key);
+    if(raw==null) return {ok:true,data:fallback};
+    try{ return {ok:true,data:JSON.parse(raw)}; }
+    catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+  }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+}
+function yxReadText(key,fallback){
+  try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+  catch(e){ yxFail(e); return fallback; }
+}
+function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
+
+function saveDay(){
+  const r=yxRead(SK,{});
+  if(!r.ok) return;                         /* 原记录读不出来：不拿空数据盖掉它 */
+  const o=(r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{};
+  o[pad(cur.getMonth()+1)+&#x27;-&#x27;+pad(cur.getDate())]=blocks.map(b=&gt;({s:b.s,e:b.e,n:b.n,c:b.c,done:!!b.done}));
+  yxWrite(SK,o);
 }
 let AX0=0, AX1=1440, FULLAX=false;
 function calcRange(){
@@ -3366,9 +3424,12 @@ function renderDate(){
     sheet.style.setProperty(&#x27;--gy&#x27;,gy.toFixed(2)+&#x27;%&#x27;);
   })();
   const k=pad(cur.getMonth()+1)+&#x27;-&#x27;+pad(cur.getDate());
-  let memo=null;
-  try{ memo=(JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;))[k]; }catch(e){}
-  blocks=(memo||DAYS[k]||[]).map(x=&gt;Object.assign({},x));
+  const kr=yxRead(SK,{});
+  const kst=(kr.ok&amp;&amp;kr.data&amp;&amp;typeof kr.data===&#x27;object&#x27;)?kr.data:{};
+  const memo=kst[k];
+  blocks=(Array.isArray(memo)?memo:[]).map(x=&gt;Object.assign({},x));
+  const em=document.getElementById(&#x27;empty&#x27;);
+  if(em) em.textContent=kr.ok?&#x27;这一天还是空的&#x27;:&#x27;记录暂时读不出来&#x27;;
   calcRange();
   buildBlocks();
   H=axis.clientHeight;
@@ -4011,57 +4072,54 @@ body{
 &lt;script&gt;
 /* ============ 一年：十二个月摊在一张纸上，哪天写过字，哪天就有一点墨 ============ */
 const SK=&#x27;yexiday_v1&#x27;;
-const MN=[&#x27;一月&#x27;,&#x27;二月&#x27;,&#x27;三月&#x27;,&#x27;四月&#x27;,&#x27;五月&#x27;,&#x27;六月&#x27;,&#x27;七月&#x27;,&#x27;八月&#x27;,&#x27;九月&#x27;,&#x27;十月&#x27;,&#x27;十一月&#x27;,&#x27;十二月&#x27;];
+/* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+var yxParseSaidAt=0;
+function yxSay(m){
+  m=m||&#x27;这次没存上&#x27;;
+  try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+  try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+    d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+}
+function yxFail(e){
+  var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+  if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+  else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+  yxSay(m);
+}
+function yxRead(key,fallback){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw==null) return {ok:true,data:fallback};
+    try{ return {ok:true,data:JSON.parse(raw)}; }
+    catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+  }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+}
+function yxReadText(key,fallback){
+  try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+  catch(e){ yxFail(e); return fallback; }
+}
+function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
 
-/* 样张数据（原型演示用；真实记录存在 localStorage，优先） */
-const SAMPLE={
- &#x27;1-6&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:true}],
- &#x27;1-19&#x27;:[{s:480,e:600,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;,done:true},{s:780,e:900,n:&#x27;物理&#x27;,c:&#x27;#C9D6BF&#x27;,done:true}],
- &#x27;1-27&#x27;:[{s:600,e:720,n:&#x27;语文&#x27;,c:&#x27;#D8C3AC&#x27;,done:true}],
- &#x27;2-11&#x27;:[{s:540,e:690,n:&#x27;理综&#x27;,c:&#x27;#CBBBD0&#x27;,done:true},{s:840,e:960,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:1020,e:1080,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;,done:true}],
- &#x27;2-23&#x27;:[{s:600,e:660,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;,done:true}],
- &#x27;3-3&#x27;:[{s:480,e:600,n:&#x27;函数&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:720,e:840,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;3-14&#x27;:[{s:540,e:720,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;,done:true}],
- &#x27;3-22&#x27;:[{s:600,e:780,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;,done:true},{s:900,e:960,n:&#x27;听力&#x27;,c:&#x27;#CBBBD0&#x27;,done:true}],
- &#x27;4-8&#x27;:[{s:540,e:660,n:&#x27;导数&#x27;,c:&#x27;#B9C4CE&#x27;,done:true}],
- &#x27;4-17&#x27;:[{s:480,e:600,n:&#x27;完形&#x27;,c:&#x27;#E3CD9E&#x27;,done:true},{s:660,e:780,n:&#x27;实验题&#x27;,c:&#x27;#C9D6BF&#x27;,done:true},{s:900,e:1020,n:&#x27;错题&#x27;,c:&#x27;#D6D2BC&#x27;,done:true}],
- &#x27;5-5&#x27;:[{s:600,e:720,n:&#x27;圆锥曲线&#x27;,c:&#x27;#B9C4CE&#x27;,done:true}],
- &#x27;5-12&#x27;:[{s:540,e:600,n:&#x27;词组&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;5-24&#x27;:[{s:480,e:660,n:&#x27;理综&#x27;,c:&#x27;#D9B6A8&#x27;,done:true},{s:780,e:900,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;,done:true}],
- &#x27;6-7&#x27;:[{s:540,e:780,n:&#x27;真题&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:840,e:960,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;6-18&#x27;:[{s:600,e:720,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;,done:true}],
- &#x27;7-2&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:720,e:840,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;7-15&#x27;:[{s:480,e:600,n:&#x27;整理错题&#x27;,c:&#x27;#D6D2BC&#x27;,done:true}],
- &#x27;8-3&#x27;:[{s:600,e:720,n:&#x27;函数&#x27;,c:&#x27;#B9C4CE&#x27;,done:true}],
- &#x27;8-21&#x27;:[{s:540,e:660,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;,done:true},{s:780,e:900,n:&#x27;物理&#x27;,c:&#x27;#D9B6A8&#x27;,done:true},{s:960,e:1080,n:&#x27;单词&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;9-1&#x27;:[{s:480,e:600,n:&#x27;开学&#x27;,c:&#x27;#D6D2BC&#x27;,done:true}],
- &#x27;9-16&#x27;:[{s:540,e:720,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:840,e:960,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;10-6&#x27;:[{s:600,e:780,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;,done:true}],
- &#x27;10-25&#x27;:[{s:480,e:600,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;,done:true},{s:660,e:780,n:&#x27;听力&#x27;,c:&#x27;#CBBBD0&#x27;,done:true}],
- &#x27;11-9&#x27;:[{s:540,e:660,n:&#x27;导数&#x27;,c:&#x27;#B9C4CE&#x27;,done:true}],
- &#x27;11-20&#x27;:[{s:480,e:660,n:&#x27;理综&#x27;,c:&#x27;#D9B6A8&#x27;,done:true},{s:780,e:900,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;,done:true},{s:960,e:1080,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;12-13&#x27;:[{s:510,e:585,n:&#x27;语文&#x27;,c:&#x27;#D8C3AC&#x27;,done:true},{s:690,e:780,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:1050,e:1110,n:&#x27;志愿表&#x27;,c:&#x27;#D6D2BC&#x27;,done:false}],
- &#x27;12-14&#x27;:[{s:450,e:465,n:&#x27;晨读&#x27;,c:&#x27;#D8C3AC&#x27;,done:false},{s:540,e:630,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:false},{s:630,e:720,n:&#x27;物理&#x27;,c:&#x27;#C9D6BF&#x27;,done:true},{s:780,e:840,n:&#x27;英语阅读&#x27;,c:&#x27;#E3CD9E&#x27;,done:true},{s:900,e:990,n:&#x27;化学&#x27;,c:&#x27;#D9B6A8&#x27;,done:false}],
- &#x27;12-15&#x27;:[{s:480,e:600,n:&#x27;圆锥曲线&#x27;,c:&#x27;#B9C4CE&#x27;,done:false},{s:780,e:900,n:&#x27;完形&#x27;,c:&#x27;#E3CD9E&#x27;,done:false}],
- &#x27;12-16&#x27;:[{s:390,e:450,n:&#x27;晨读&#x27;,c:&#x27;#D8C3AC&#x27;,done:false},{s:810,e:840,n:&#x27;午睡&#x27;,c:&#x27;#D6D2BC&#x27;,done:false},{s:850,e:940,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;,done:false},{s:960,e:1080,n:&#x27;理综卷&#x27;,c:&#x27;#B9C4CE&#x27;,done:false}],
- &#x27;12-17&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:false},{s:900,e:960,n:&#x27;英语听力&#x27;,c:&#x27;#E3CD9E&#x27;,done:false},{s:1260,e:1320,n:&#x27;周页&#x27;,c:&#x27;#C9D6BF&#x27;,done:false}],
- &#x27;12-18&#x27;:[{s:510,e:660,n:&#x27;理综&#x27;,c:&#x27;#CBBBD0&#x27;,done:false},{s:960,e:1020,n:&#x27;出门&#x27;,c:&#x27;#D6D2BC&#x27;,done:false}],
- &#x27;12-19&#x27;:[{s:420,e:480,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;,done:false},{s:1200,e:1290,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;,done:false}],
- &#x27;12-20&#x27;:[{s:600,e:660,n:&#x27;休息&#x27;,c:&#x27;#D6D2BC&#x27;,done:false}]
-};
+const MN=[&#x27;一月&#x27;,&#x27;二月&#x27;,&#x27;三月&#x27;,&#x27;四月&#x27;,&#x27;五月&#x27;,&#x27;六月&#x27;,&#x27;七月&#x27;,&#x27;八月&#x27;,&#x27;九月&#x27;,&#x27;十月&#x27;,&#x27;十一月&#x27;,&#x27;十二月&#x27;];
 
 const FEST={ &#x27;1-1&#x27;:&#x27;元旦&#x27;,&#x27;2-17&#x27;:&#x27;春节&#x27;,&#x27;4-5&#x27;:&#x27;清明&#x27;,&#x27;5-1&#x27;:&#x27;劳动&#x27;,&#x27;6-19&#x27;:&#x27;端午&#x27;,&#x27;9-25&#x27;:&#x27;中秋&#x27;,&#x27;10-1&#x27;:&#x27;国庆&#x27; };
 const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
 let curY=new Date().getFullYear();
-let store={};
-try{ store=JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;); }catch(e){ store={}; }
+let store={}, storeBroken=false;
+function refreshStore(){
+  const r=yxRead(SK,{});
+  storeBroken=!r.ok;
+  store=(r.ok&amp;&amp;r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{};
+}
+refreshStore();
 
 function blocksOf(mo,doy){
-  const k=mo+&#x27;-&#x27;+doy;
+  const k=mo+&#x27;-&#x27;+pad(doy);
   const memo=store[k];
-  if(memo &amp;&amp; memo.length) return memo;
-  /* 样张只属于 2026 这一年，别的年份是干净的空纸 */
-  return curY===2026?(SAMPLE[k]||[]):[];
+  return Array.isArray(memo)?memo:[];
 }
 function mixColor(bs){
   const w={}; let total=0;
@@ -4096,6 +4154,7 @@ function shiftYear(dirn){
 }
 
 function render(dir){
+  refreshStore();
   const y=curY;
   const t=new Date(); const td={y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()};
   if(!dragging) buildStack(y);
@@ -4156,7 +4215,8 @@ function render(dir){
     g.appendChild(mo);
   }
 
-  document.getElementById(&#x27;ynote&#x27;).textContent=daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;&#x27;;
+  const yn=document.getElementById(&#x27;ynote&#x27;);
+  if(yn) yn.textContent = storeBroken ? &#x27;记录暂时读不出来&#x27; : (daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;这一年还没有落笔&#x27;);
 
   if(dir){ g.classList.remove(&#x27;in&#x27;,&#x27;inR&#x27;); void g.offsetWidth; g.classList.add(dir&gt;0?&#x27;inR&#x27;:&#x27;in&#x27;); }
 }
@@ -4555,6 +4615,36 @@ body{
 (function(){
   &#x27;use strict&#x27;;
   var SK=&#x27;yexike_v1&#x27;;
+  /* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+  var yxParseSaidAt=0;
+  function yxSay(m){
+    m=m||&#x27;这次没存上&#x27;;
+    try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+    try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+      d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+      document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+  }
+  function yxFail(e){
+    var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+    if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+    else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+    yxSay(m);
+  }
+  function yxRead(key,fallback){
+    try{
+      var raw=localStorage.getItem(key);
+      if(raw==null) return {ok:true,data:fallback};
+      try{ return {ok:true,data:JSON.parse(raw)}; }
+      catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+    }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+  }
+  function yxReadText(key,fallback){
+    try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+    catch(e){ yxFail(e); return fallback; }
+  }
+  function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
   var el=function(id){ return document.getElementById(id); };
   var num=el(&#x27;num&#x27;), unit=el(&#x27;unit&#x27;), arc=el(&#x27;arc&#x27;), opts=el(&#x27;opts&#x27;), log=el(&#x27;log&#x27;), foot=el(&#x27;foot&#x27;);
   var goBtn=el(&#x27;go&#x27;), stopBtn=el(&#x27;stop&#x27;), mid=el(&#x27;mid&#x27;);
@@ -4572,15 +4662,16 @@ body{
   })();
 
   /* ---------- 数据 ---------- */
-  var recs=[];
-  try{
-    var o=JSON.parse(localStorage.getItem(SK)||&#x27;null&#x27;);
+  var recs=[], loadBroken=false;
+  var rr=yxRead(SK,null);
+  if(rr.ok){
+    var o=rr.data;
     if(o&amp;&amp;o.r) recs=o.r.map(function(r){
       if(r.d&amp;&amp;r.d.length===5) r.d=(new Date().getFullYear())+&#x27;-&#x27;+r.d;
       return r;
     });
-  }catch(e){}
-  function save(){ try{ localStorage.setItem(SK,JSON.stringify({r:recs})); }catch(e){} }
+  }else loadBroken=true;
+  function save(){ if(loadBroken){ yxFail(); return; } yxWrite(SK,{r:recs}); }
 
   function paintLog(){
     var k=dayKey(), mine=recs.filter(function(r){ return r.d===k; });
@@ -5044,6 +5135,36 @@ body{
 (function(){
   &#x27;use strict&#x27;;
   var SK=&#x27;yexibei_v1&#x27;;
+  /* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+  var yxParseSaidAt=0;
+  function yxSay(m){
+    m=m||&#x27;这次没存上&#x27;;
+    try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+    try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+      d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+      document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+  }
+  function yxFail(e){
+    var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+    if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+    else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+    yxSay(m);
+  }
+  function yxRead(key,fallback){
+    try{
+      var raw=localStorage.getItem(key);
+      if(raw==null) return {ok:true,data:fallback};
+      try{ return {ok:true,data:JSON.parse(raw)}; }
+      catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+    }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+  }
+  function yxReadText(key,fallback){
+    try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+    catch(e){ yxFail(e); return fallback; }
+  }
+  function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
   var el=function(id){ return document.getElementById(id); };
   var sheet=el(&#x27;sheet&#x27;), list=el(&#x27;list&#x27;), big=el(&#x27;big&#x27;), rundown=el(&#x27;rundown&#x27;);
   var foot=el(&#x27;footsum&#x27;);
@@ -5060,18 +5181,19 @@ body{
   function money(v){ return (v&lt;0?&#x27;+&#x27;:&#x27;−&#x27;)+fmt(Math.abs(v)); }
 
   var budget=0;   /* 0 = 还没设过，纸脚不显示／500 */
-  try{ var bv=parseFloat(localStorage.getItem(&#x27;yexibei_budget&#x27;)); if(bv&gt;0) budget=bv; }catch(e){}
+  var bv=parseFloat(yxReadText(&#x27;yexibei_budget&#x27;,&#x27;&#x27;)); if(bv&gt;0) budget=bv;
 
-  var items=[];
-  try{
-    var o=JSON.parse(localStorage.getItem(SK)||&#x27;null&#x27;);
+  var items=[], loadBroken=false;
+  var rr=yxRead(SK,null);
+  if(rr.ok){
+    var o=rr.data;
     if(o&amp;&amp;o.i) items=o.i.map(function(x,i){
       if(x.d&amp;&amp;x.d.length===5) x.d=(new Date()).getFullYear()+&#x27;-&#x27;+x.d;
       if(!x.id) x.id=&#x27;o&#x27;+i+x.d+x.t;
       return x;
     });
-  }catch(e){}
-  function save(){ try{ localStorage.setItem(SK,JSON.stringify({i:items})); }catch(e){} }
+  }else loadBroken=true;
+  function save(){ if(loadBroken){ yxFail(); return; } yxWrite(SK,{i:items}); }
 
   function selKey(){ return curY+&#x27;-&#x27;+two(curM)+&#x27;-&#x27;+two(curD); }
 
@@ -5484,8 +5606,8 @@ body{
   function commit(){
     var v=parseFloat(String(amt.value).replace(/[^\d.]/g,&#x27;&#x27;));
     if(padMode===&#x27;budget&#x27;){
-      if(v&gt;0){ budget=v; try{ localStorage.setItem(&#x27;yexibei_budget&#x27;,String(v)); }catch(e){} }
-      else if(String(amt.value).trim()===&#x27;0&#x27;){ budget=0; try{ localStorage.removeItem(&#x27;yexibei_budget&#x27;); }catch(e){} }
+      if(v&gt;0){ budget=v; yxWriteText(&#x27;yexibei_budget&#x27;,v); }
+      else if(String(amt.value).trim()===&#x27;0&#x27;){ budget=0; yxRemove(&#x27;yexibei_budget&#x27;); }
       paint(); close(); return;
     }
     if(!v||v&lt;=0){ close(); return; }
@@ -5744,7 +5866,7 @@ body{
       if(items.length &amp;&amp; !confirm(&#x27;会用这 &#x27;+clean.length+&#x27; 笔替换掉现有的 &#x27;+items.length+&#x27; 笔，确定？&#x27;)) return;
       items=clean; lastDel=null;
       var b=parseFloat(o.budget);
-      if(isFinite(b)&amp;&amp;b&gt;0){ budget=b; try{ localStorage.setItem(&#x27;yexibei_budget&#x27;,String(b)); }catch(e){} }
+      if(isFinite(b)&amp;&amp;b&gt;0){ budget=b; yxWriteText(&#x27;yexibei_budget&#x27;,b); }
       save(); paint(); shut();
       toast(&#x27;已恢复 &#x27;+clean.length+&#x27; 笔&#x27;);
     }
@@ -5931,6 +6053,11 @@ body{
 .mnote{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
   font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
   color:rgba(58,52,42,.52);white-space:nowrap}
+/* 右下角的「备份」：两个字，点击区撑到约 44×44 */
+.bnote{position:absolute;right:8.5%;bottom:2.2%;z-index:8;line-height:1;cursor:pointer;
+  font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
+  color:rgba(58,52,42,.52);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.bnote::before{content:&quot;&quot;;position:absolute;left:-18px;right:-18px;top:-22px;bottom:-22px}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -5941,6 +6068,7 @@ body{
     &lt;div class=&quot;brand&quot; id=&quot;brand&quot;&gt;&lt;span&gt;叶&lt;br&gt;隙&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;stack&quot; id=&quot;stack&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;mnote&quot; id=&quot;mnote&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;bnote&quot; id=&quot;bnote&quot;&gt;备份&lt;/div&gt;
   &lt;/div&gt;
  &lt;/div&gt;
 &lt;/div&gt;
@@ -5948,76 +6076,52 @@ body{
 &lt;script&gt;
 /* ============ 我：把写过的那一叠纸缩小，摊在面前 ============ */
 const SK=&#x27;yexiday_v1&#x27;;
+/* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+var yxParseSaidAt=0;
+function yxSay(m){
+  m=m||&#x27;这次没存上&#x27;;
+  try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+  try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+    d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+}
+function yxFail(e){
+  var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+  if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+  else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+  yxSay(m);
+}
+function yxRead(key,fallback){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw==null) return {ok:true,data:fallback};
+    try{ return {ok:true,data:JSON.parse(raw)}; }
+    catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+  }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+}
+function yxReadText(key,fallback){
+  try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+  catch(e){ yxFail(e); return fallback; }
+}
+function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
+
 const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
 let curY=new Date().getFullYear();
-let store={};
-try{ store=JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;); }catch(e){ store={}; }
+let store={}, storeBroken=false;
+function refreshStore(){
+  const r=yxRead(SK,{});
+  storeBroken=!r.ok;
+  store=(r.ok&amp;&amp;r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{};
+}
+refreshStore();
 
-const SAMPLE={
- &#x27;1-6&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;1-7&#x27;:[{s:480,e:600,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;1-12&#x27;:[{s:600,e:720,n:&#x27;语文&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;1-19&#x27;:[{s:480,e:600,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;},{s:780,e:900,n:&#x27;物理&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;1-23&#x27;:[{s:540,e:660,n:&#x27;理综&#x27;,c:&#x27;#CBBBD0&#x27;}],
- &#x27;2-3&#x27;:[{s:600,e:720,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;2-11&#x27;:[{s:540,e:690,n:&#x27;理综&#x27;,c:&#x27;#CBBBD0&#x27;},{s:840,e:960,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;2-17&#x27;:[{s:480,e:600,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;2-24&#x27;:[{s:600,e:780,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;3-3&#x27;:[{s:480,e:600,n:&#x27;函数&#x27;,c:&#x27;#B9C4CE&#x27;},{s:720,e:840,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;3-9&#x27;:[{s:540,e:660,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;3-14&#x27;:[{s:540,e:720,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;3-22&#x27;:[{s:600,e:780,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;},{s:900,e:960,n:&#x27;听力&#x27;,c:&#x27;#CBBBD0&#x27;}],
- &#x27;4-8&#x27;:[{s:540,e:660,n:&#x27;导数&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;4-17&#x27;:[{s:480,e:600,n:&#x27;完形&#x27;,c:&#x27;#E3CD9E&#x27;},{s:660,e:780,n:&#x27;实验题&#x27;,c:&#x27;#C9D6BF&#x27;},{s:900,e:1020,n:&#x27;错题&#x27;,c:&#x27;#D6D2BC&#x27;}],
- &#x27;4-26&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;5-5&#x27;:[{s:600,e:720,n:&#x27;圆锥曲线&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;5-12&#x27;:[{s:540,e:600,n:&#x27;词组&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;5-19&#x27;:[{s:480,e:600,n:&#x27;真题&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;5-24&#x27;:[{s:480,e:660,n:&#x27;理综&#x27;,c:&#x27;#D9B6A8&#x27;},{s:780,e:900,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;}],
- &#x27;6-7&#x27;:[{s:540,e:780,n:&#x27;真题&#x27;,c:&#x27;#B9C4CE&#x27;},{s:840,e:960,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;6-12&#x27;:[{s:600,e:720,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;6-18&#x27;:[{s:600,e:720,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;7-2&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;},{s:720,e:840,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;7-15&#x27;:[{s:480,e:600,n:&#x27;整理错题&#x27;,c:&#x27;#D6D2BC&#x27;}],
- &#x27;8-3&#x27;:[{s:600,e:720,n:&#x27;函数&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;8-9&#x27;:[{s:540,e:660,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;8-21&#x27;:[{s:540,e:660,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;},{s:780,e:900,n:&#x27;物理&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;9-1&#x27;:[{s:480,e:600,n:&#x27;开学&#x27;,c:&#x27;#D6D2BC&#x27;}],
- &#x27;9-8&#x27;:[{s:540,e:720,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;},{s:840,e:960,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;9-16&#x27;:[{s:540,e:720,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;},{s:840,e:960,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;9-23&#x27;:[{s:480,e:600,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;9-28&#x27;:[{s:600,e:780,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;10-6&#x27;:[{s:600,e:780,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;10-12&#x27;:[{s:540,e:660,n:&#x27;导数&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;10-18&#x27;:[{s:480,e:600,n:&#x27;完形&#x27;,c:&#x27;#E3CD9E&#x27;},{s:660,e:780,n:&#x27;实验题&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;10-25&#x27;:[{s:480,e:600,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;},{s:660,e:780,n:&#x27;听力&#x27;,c:&#x27;#CBBBD0&#x27;}],
- &#x27;10-30&#x27;:[{s:540,e:720,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;11-5&#x27;:[{s:480,e:600,n:&#x27;真题&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;11-9&#x27;:[{s:540,e:660,n:&#x27;导数&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;11-14&#x27;:[{s:600,e:720,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;11-20&#x27;:[{s:480,e:660,n:&#x27;理综&#x27;,c:&#x27;#D9B6A8&#x27;},{s:780,e:900,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;},{s:960,e:1080,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;11-27&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-13&#x27;:[{s:510,e:585,n:&#x27;语文&#x27;,c:&#x27;#D8C3AC&#x27;},{s:690,e:780,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-14&#x27;:[{s:450,e:465,n:&#x27;晨读&#x27;,c:&#x27;#D8C3AC&#x27;},{s:540,e:630,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;},{s:900,e:990,n:&#x27;化学&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;12-15&#x27;:[{s:480,e:600,n:&#x27;圆锥曲线&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-16&#x27;:[{s:390,e:450,n:&#x27;晨读&#x27;,c:&#x27;#D8C3AC&#x27;},{s:850,e:940,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;},{s:960,e:1080,n:&#x27;理综卷&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-1&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-2&#x27;:[{s:600,e:720,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;12-4&#x27;:[{s:480,e:600,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;},{s:840,e:960,n:&#x27;物理&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;12-5&#x27;:[{s:540,e:720,n:&#x27;真题&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;12-7&#x27;:[{s:600,e:720,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;12-8&#x27;:[{s:480,e:600,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;},{s:780,e:900,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;12-9&#x27;:[{s:540,e:660,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;12-10&#x27;:[{s:600,e:780,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;12-11&#x27;:[{s:480,e:600,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;},{s:660,e:780,n:&#x27;错题&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-12&#x27;:[{s:540,e:720,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}]
-};
 
 function blocksOf(mo,doy){
-  const k=mo+&#x27;-&#x27;+doy;
+  const k=mo+&#x27;-&#x27;+pad(doy);
   const memo=store[k];
-  if(memo &amp;&amp; memo.length) return memo;
-  return curY===2026?(SAMPLE[k]||[]):[];
+  return Array.isArray(memo)?memo:[];
 }
 function mixColor(bs){
   const w={};
@@ -6033,6 +6137,7 @@ function hex2rgb(h){
 const ROTS=[-1.5,.9,.5,-.8,1.3,-.6,1.0,-1.2,.7,-.7,1.4,-1.0];
 
 function render(){
+  refreshStore();
   const y=curY;
   const t=new Date(); const td={y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()};
   const stack=document.getElementById(&#x27;stack&#x27;);
@@ -6079,7 +6184,7 @@ function render(){
   }
 
   const mn=document.getElementById(&#x27;mnote&#x27;);
-  if(mn) mn.textContent = daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;&#x27;;
+  if(mn) mn.textContent = storeBroken ? &#x27;记录暂时读不出来&#x27; : (daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;还没有落笔&#x27;);
 }
 
 /* 点一张纸：掀起来一下，再进那个月 */
@@ -6089,8 +6194,17 @@ document.getElementById(&#x27;stack&#x27;).addEventListener(&#x27;click&#x27;,fu
   leaf.classList.add(&#x27;push&#x27;);
   setTimeout(function(){
     leaf.classList.remove(&#x27;push&#x27;);
-    location.href=&#x27;paper-month.html?d=&#x27;+curY+&#x27;-&#x27;+pad(+leaf.dataset.m)+&#x27;-01&#x27;;
+    var ym=curY+&#x27;-&#x27;+pad(+leaf.dataset.m);
+    if(window.parent!==window){ try{ parent.postMessage({t:&#x27;openMonth&#x27;,ym:ym},&#x27;*&#x27;); }catch(e){} return; }
+    location.href=&#x27;paper-month.html?d=&#x27;+ym+&#x27;-01&#x27;;
   },200);
+});
+
+/* 右下角的「备份」：交给外面开抽屉 */
+document.getElementById(&#x27;bnote&#x27;).addEventListener(&#x27;click&#x27;,function(e){
+  e.stopPropagation();
+  if(window.parent===window) return;
+  try{ parent.postMessage({t:&#x27;openBackup&#x27;},&#x27;*&#x27;); }catch(err){}
 });
 
 render();
@@ -6147,6 +6261,7 @@ render();
   function paint(){ [].forEach.call(nav.children,function(b){ b.className = (b.dataset.go===cur?'on':''); }); }
   var cur='jian';
   function go(p){
+    if(window.__bkClose) window.__bkClose();
     cur=p; hideAll();
     if(p!=='jian'){ document.body.dataset.dark='0'; }
     try{ pages[p].contentWindow.postMessage({t:'askTone'},'*'); }catch(err){}
@@ -6162,8 +6277,17 @@ render();
     go(b.dataset.go);
   });
   var TONE0='#F3EFE6';
+  var toastEl=document.getElementById('toast'), toastT=0;
+  function say(msg){
+    if(!toastEl) return;
+    toastEl.textContent=msg||'这次没存上';
+    toastEl.classList.add('on');
+    clearTimeout(toastT);
+    toastT=setTimeout(function(){ toastEl.classList.remove('on'); },2800);
+  }
   window.addEventListener('message',function(e){
     var m=e.data||{};
+    if(m.t==='saveFail'){ say(m.m||'这次没存上'); return; }
     if(m.t==='tone'){
       if(!pages[cur]||e.source!==pages[cur].contentWindow) return;
       var c2=m.c||[243,239,230];
@@ -6184,6 +6308,576 @@ render();
       try{ fy.contentWindow.postMessage({t:'setYear',y:m.y},'*'); }catch(err){} }
     else if(m.t==='jianDark'){ document.body.dataset.dark = m.v?'1':'0'; }
   });
+  /* ============ 整本：把四样收进一个文件，也能从文件还回来 ============ */
+  (function(){
+    var K={jian:'yejian_v3',mai:'yexiday_v1',ke:'yexike_v1',bei:'yexibei_v1',budget:'yexibei_budget'};
+    var LBL={jian:'笺',mai:'脉',ke:'刻',bei:'贝'};
+    var UNIT={jian:'张',mai:'天',ke:'条',bei:'笔'};
+    var ALL=['jian','mai','ke','bei','budget'];
+    var bkEl=document.getElementById('bk'), bkV=document.getElementById('bkV'),
+        bkIn=document.getElementById('bkIn'), bkFile=document.getElementById('bkFile');
+    var isOpen=false, parsed=null, armedBtn=null, armT=0, bkFlushCb=null;
+    var srcdocOf={};
+    [fj,fm,fd,fy,fk,fb,fi].forEach(function(f){ try{ srcdocOf[f.id]=f.getAttribute('srcdoc'); }catch(e){} });
+
+    function mk(tag,cls,text){ var d=document.createElement(tag); if(cls)d.className=cls; if(text!=null)d.textContent=text; return d; }
+    function sep(){ return mk('div','bk-sep'); }
+    function act(text,fn){ var b=mk('button','bk-act',text); b.type='button';
+      b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); fn(); }); return b; }
+    function row(k,val){ var r=mk('div','bk-line'); r.appendChild(mk('span',null,LBL[k])); r.appendChild(mk('em',null,val)); return r; }
+    function pad2(n){ return (n<10?'0':'')+n; }
+    function fmtTime(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+
+    /* ---------- 读现在的：读不出来就是读不出来，不当空 ---------- */
+    function raw(key){ try{ return {ok:true,v:localStorage.getItem(key)}; }catch(e){ return {ok:false,e:e}; } }
+    function readParsed(key){
+      var r=raw(key);
+      if(!r.ok) return {ok:false};
+      if(r.v==null) return {ok:true,empty:true};
+      try{ return {ok:true,data:JSON.parse(r.v)}; }catch(e){ return {ok:false}; }
+    }
+    function cleanJian(d){
+      if(!d||typeof d!=='object'||Array.isArray(d)) return {bad:true};
+      var out={n:[],s:[]}, skip=0;
+      (Array.isArray(d.n)?d.n:[]).forEach(function(x){
+        if(x&&typeof x==='object'&&x.id!=null&&isFinite(+x.x)&&isFinite(+x.y)) out.n.push(x); else skip++;
+      });
+      (Array.isArray(d.s)?d.s:[]).forEach(function(x){
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d) out.s.push(x); else skip++;
+      });
+      return {data:out,skip:skip};
+    }
+    function cleanMai(d){
+      if(!d||typeof d!=='object'||Array.isArray(d)) return {bad:true};
+      var out={}, skip=0;
+      Object.keys(d).forEach(function(k){
+        if(!/^\d{2}-\d{2}$/.test(k)){ skip++; return; }
+        var a=d[k];
+        if(!Array.isArray(a)){ skip++; return; }
+        var list=[];
+        a.forEach(function(b){
+          if(b&&typeof b==='object'&&isFinite(+b.s)&&isFinite(+b.e)&&typeof b.n==='string'&&b.n)
+            list.push({s:+b.s,e:+b.e,n:b.n,c:(typeof b.c==='string'?b.c:'#B9C4CE'),done:!!b.done});
+          else skip++;
+        });
+        if(list.length) out[k]=list;
+      });
+      return {data:out,skip:skip};
+    }
+    function cleanKe(d){
+      if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.r)) return {bad:true};
+      var out=[], skip=0;
+      d.r.forEach(function(x){
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d&&isFinite(+x.s)&&isFinite(+x.e))
+          out.push({d:x.d,s:+x.s,e:+x.e,m:(isFinite(+x.m)?+x.m:Math.max(0,+x.e-+x.s))});
+        else skip++;
+      });
+      return {data:out,skip:skip};
+    }
+    function cleanBei(d){
+      var arr=Array.isArray(d)?d:(d&&typeof d==='object'&&Array.isArray(d.i)?d.i:null);
+      if(!arr) return {bad:true};
+      var out=[], skip=0;
+      arr.forEach(function(x){
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d&&isFinite(+x.a))
+          out.push({id:(x.id!=null?x.id:null),d:x.d,t:String(x.t==null?'':x.t),w:String(x.w==null?'':x.w),
+                    a:+x.a,g:(x.g==null?undefined:x.g)});
+        else skip++;
+      });
+      return {data:out,skip:skip};
+    }
+    function countOf(data){
+      return {
+        jian:(data.jian&&Array.isArray(data.jian.n))?data.jian.n.length:0,
+        mai:(data.mai&&typeof data.mai==='object')?Object.keys(data.mai).length:0,
+        ke:(data.ke&&Array.isArray(data.ke.r))?data.ke.r.length:0,
+        bei:(data.bei&&Array.isArray(data.bei.i))?data.bei.i.length:0
+      };
+    }
+    function bkReadAll(){
+      var fail=[], skip=0;
+      var jr=readParsed(K.jian), jc;
+      if(!jr.ok) fail.push('jian');
+      else if(jr.empty) jc={data:{n:[],s:[]},skip:0};
+      else { jc=cleanJian(jr.data); if(jc.bad) fail.push('jian'); else skip+=jc.skip; }
+      var mr=readParsed(K.mai), mc;
+      if(!mr.ok) fail.push('mai');
+      else if(mr.empty) mc={data:{},skip:0};
+      else { mc=cleanMai(mr.data); if(mc.bad) fail.push('mai'); else skip+=mc.skip; }
+      var kr=readParsed(K.ke), kc;
+      if(!kr.ok) fail.push('ke');
+      else if(kr.empty) kc={data:[],skip:0};
+      else { kc=cleanKe(kr.data); if(kc.bad) fail.push('ke'); else skip+=kc.skip; }
+      var br=readParsed(K.bei), bc;
+      if(!br.ok) fail.push('bei');
+      else if(br.empty) bc={data:[],skip:0};
+      else { bc=cleanBei(br.data); if(bc.bad) fail.push('bei'); else skip+=bc.skip; }
+      var tr=raw(K.budget), budget=null;
+      if(!tr.ok) fail.push('budget');
+      else if(tr.v!=null){ var bv=parseFloat(tr.v); if(isFinite(bv)&&bv>0) budget=bv; }
+      var data={
+        jian:(jc?jc.data:{n:[],s:[]}),
+        mai:(mc?mc.data:{}),
+        ke:{r:(kc?kc.data:[])},
+        bei:{i:(bc?bc.data:[]),budget:budget}
+      };
+      var counts={
+        jian:data.jian.n.length,
+        mai:Object.keys(data.mai).length,
+        ke:data.ke.r.length,
+        bei:data.bei.i.length
+      };
+      return {ok:!fail.length,fail:fail,data:data,counts:counts,skipped:skip};
+    }
+
+    /* ---------- 认备份 ---------- */
+    function bkParse(text){
+      var o;
+      try{ o=JSON.parse(text); }catch(e){ return {err:'认不出这份备份'}; }
+      if(o&&typeof o==='object'&&!Array.isArray(o)&&o.format!==undefined){
+        if(o.format!=='periglimmen.backup') return {err:'认不出这份备份'};
+        var v=Number(o.v==null?1:o.v);
+        if(isFinite(v)&&v>1) return {err:'来自更新版本，现在读不了'};
+        var d=o.data;
+        if(!d||typeof d!=='object') return {err:'认不出这份备份'};
+        var j=cleanJian(d.jian), m=cleanMai(d.mai), k=cleanKe(d.ke), b=cleanBei(d.bei);
+        if(j.bad||m.bad||k.bad||b.bad) return {err:'认不出这份备份'};
+        var budget=null;
+        if(d.bei&&d.bei.budget!=null){ var bv=parseFloat(d.bei.budget); if(isFinite(bv)&&bv>0) budget=bv; }
+        var data={jian:j.data,mai:m.data,ke:{r:k.data},bei:{i:b.data,budget:budget}};
+        var counts=countOf(data);
+        if(!counts.jian&&!counts.mai&&!counts.ke&&!counts.bei&&!(budget>0)) return {err:'这份备份是空的'};
+        return {kind:'new',at:o.exportedAt,data:data,counts:counts,skip:j.skip+m.skip+k.skip+b.skip};
+      }
+      var arr=null;
+      if(Array.isArray(o)) arr=o;
+      else if(o&&typeof o==='object'&&Array.isArray(o.i)) arr=o.i;
+      if(arr){
+        var bb=cleanBei(arr);
+        if(bb.bad) return {err:'认不出这份备份'};
+        if(!bb.data.length) return {err:'这份备份是空的'};
+        return {kind:'legacy',data:{jian:{n:[],s:[]},mai:{},ke:{r:[]},bei:{i:bb.data,budget:null}},
+                counts:{jian:0,mai:0,ke:0,bei:bb.data.length},skip:bb.skip};
+      }
+      return {err:'认不出这份备份'};
+    }
+
+    /* ---------- 合并：只补不改 ---------- */
+    function nearNote(x,y,arr){
+      for(var i=0;i<arr.length;i++){
+        if(Math.abs(+arr[i].x-x)<344 && Math.abs(+arr[i].y-y)<270) return true;
+      }
+      return false;
+    }
+    function bkMerge(cur,inc,incSkip){
+      var changed=[], add={jian:0,mai:0,ke:0,bei:0}, skip=(incSkip||0);
+      var notes=(cur.jian.n||[]).slice(), strokes=(cur.jian.s||[]).slice();
+      var seenN={}, seenS={};
+      notes.forEach(function(n){ seenN['i'+n.id]=1; });
+      strokes.forEach(function(s){ seenS[s.d]=1; });
+      (inc.jian.n||[]).forEach(function(n){
+        var key='i'+n.id;
+        if(seenN[key]) return;
+        var px=+n.x, py=+n.y, t=0;
+        while(t<12 && nearNote(px,py,notes)){ px+=28; py+=28; t++; }   /* 只挪新来的，挪不动就叠着 */
+        var c={}; Object.keys(n).forEach(function(k){ c[k]=n[k]; }); c.x=px; c.y=py;
+        notes.push(c); seenN[key]=1; add.jian++;
+      });
+      (inc.jian.s||[]).forEach(function(s){ if(!seenS[s.d]){ seenS[s.d]=1; strokes.push(s); } });
+      if(add.jian) changed.push('jian');
+
+      var outM={}, daysAdd=0;
+      Object.keys(cur.mai||{}).forEach(function(k){ outM[k]=(cur.mai[k]||[]).slice(); });
+      Object.keys(inc.mai||{}).forEach(function(k){
+        var base=outM[k]||[], seen={}, got=false;
+        base.forEach(function(b){ seen[b.s+'|'+b.e+'|'+b.n]=1; });
+        (inc.mai[k]||[]).forEach(function(b){
+          var key=b.s+'|'+b.e+'|'+b.n;
+          if(seen[key]) return;
+          base.push(b); seen[key]=1; got=true;
+        });
+        if(got){ base.sort(function(a,b){ return a.s-b.s; }); daysAdd++; }
+        if(base.length) outM[k]=base;
+      });
+      if(daysAdd){ changed.push('mai'); add.mai=daysAdd; }
+
+      var outK=(cur.ke.r||[]).slice(), seenK={};
+      outK.forEach(function(x){ seenK[x.d+'|'+x.s+'|'+x.e]=1; });
+      (inc.ke.r||[]).forEach(function(x){
+        var key=x.d+'|'+x.s+'|'+x.e;
+        if(seenK[key]) return;
+        seenK[key]=1; outK.push(x); add.ke++;
+      });
+      if(add.ke) changed.push('ke');
+
+      var outB=(cur.bei.i||[]).slice(), seenB={};
+      function ident(x){ return x.d+'|'+x.t+'|'+(x.w||'')+'|'+x.a; }
+      outB.forEach(function(x){ seenB[ident(x)]=1; if(x.id!=null) seenB['i'+x.id]=1; });
+      (inc.bei.i||[]).forEach(function(x){
+        var id=ident(x);
+        if(seenB[id]||(x.id!=null&&seenB['i'+x.id])) return;
+        var c={}; Object.keys(x).forEach(function(k){ c[k]=x[k]; });
+        if(c.id==null) c.id='m'+Date.now()+Math.floor(Math.random()*9000+1000);
+        outB.push(c); seenB[id]=1; seenB['i'+c.id]=1; add.bei++;
+      });
+      if(add.bei) changed.push('bei');
+
+      var budget=cur.bei.budget;
+      if(!(budget>0) && inc.bei.budget>0){ budget=inc.bei.budget; changed.push('budget'); }
+
+      return {data:{jian:{n:notes,s:strokes},mai:outM,ke:{r:outK},bei:{i:outB,budget:budget}},
+              changed:changed,added:add,skip:skip};
+    }
+
+    /* ---------- 写：先拍快照，写一个读回一个，失败整本退 ---------- */
+    function isQuota(e){
+      var n=(e&&e.name)||'';
+      return n==='QuotaExceededError'||n==='NS_ERROR_DOM_QUOTA_REACHED'||(e&&e.code===22)||(e&&e.code===1014);
+    }
+    function bkEntries(data,set){
+      var arr=[];
+      if(set.jian) arr.push({key:K.jian,cls:'jian',value:JSON.stringify({n:data.jian.n,s:data.jian.s})});
+      if(set.mai) arr.push({key:K.mai,cls:'mai',value:JSON.stringify(data.mai)});
+      if(set.ke) arr.push({key:K.ke,cls:'ke',value:JSON.stringify({r:data.ke.r})});
+      if(set.bei) arr.push({key:K.bei,cls:'bei',value:JSON.stringify({i:data.bei.i})});
+      if(set.budget) arr.push({key:K.budget,cls:'budget',value:(data.bei.budget==null?null:String(data.bei.budget))});
+      return arr;
+    }
+    function bkRollback(done,snap){
+      var bad=[];
+      for(var i=done.length-1;i>=0;i--){
+        var e=done[i], orig=snap[e.key], ok=false;
+        try{
+          if(orig===null) localStorage.removeItem(e.key); else localStorage.setItem(e.key,orig);
+          ok=(localStorage.getItem(e.key)===orig);
+        }catch(err){ ok=false; }
+        if(!ok) bad.push(e.cls||e.key);
+      }
+      return bad;
+    }
+    function bkWritePlan(entries,changed,mode,added,skipped){
+      var snap={}, i, r;
+      for(i=0;i<ALL.length;i++){
+        r=raw(K[ALL[i]]);
+        if(!r.ok){ bkResult('读不到现在的记录，先不恢复。'); return; }
+        snap[K[ALL[i]]]=r.v;
+      }
+      var done=[], failErr=null, mismatch=false;
+      for(i=0;i<entries.length;i++){
+        var e=entries[i], wrote=false, back;
+        try{
+          if(e.value===null) localStorage.removeItem(e.key); else localStorage.setItem(e.key,e.value);
+          wrote=true;
+        }catch(err){ failErr=err; }
+        if(!wrote) break;
+        done.push(e);
+        try{ back=localStorage.getItem(e.key); }catch(err){ back=undefined; }
+        if(back!==(e.value===null?null:e.value)){ mismatch=true; break; }
+      }
+      if(!failErr&&!mismatch){ bkAfterWrite(changed,mode,added,skipped); return; }
+      var rb=bkRollback(done,snap);
+      if(!rb.length){
+        bkResult(isQuota(failErr)
+          ? '没写进去（空间不够）。已经整本退回原样，什么都没丢。'
+          : '没写进去，已经整本退回原样，什么都没丢。');
+      }else{
+        var names=rb.map(function(k){ return k==='budget'?'预算':LBL[k]; });
+        bkResult('没退干净：'+names.join('、')+'已经变了，其余没变。先把现在的抄下来。');
+      }
+    }
+    function bkAfterWrite(changed,mode,added,skipped){
+      var pages=[];
+      changed.forEach(function(k){
+        if(k==='jian') pages.push('fj');
+        else if(k==='mai') pages.push('fm','fd','fy','fi');
+        else if(k==='ke') pages.push('fk');
+        else pages.push('fb');
+      });
+      var msg;
+      if(mode==='overwrite'){
+        msg='换好了：笺 '+added.jian+' 张、脉 '+added.mai+' 天、刻 '+added.ke+' 条、贝 '+added.bei+' 笔。';
+      }else{
+        msg='补进来：笺 '+added.jian+' 张、脉 '+added.mai+' 天、刻 '+added.ke+' 条、贝 '+added.bei+' 笔。';
+        if(changed.indexOf('budget')>=0) msg+='\n预算用的是备份里的。';
+      }
+      if(skipped>0) msg+='\n跳过 '+skipped+' 条读不懂的。';
+      bkResult(msg);
+      bkReload(pages);
+    }
+    function bkReload(ids){
+      var seen={};
+      ids.forEach(function(id){
+        if(seen[id]) return; seen[id]=1;
+        var f=document.getElementById(id); if(!f) return;
+        try{ f.contentWindow.location.reload(); return; }catch(e){}
+        try{ if(srcdocOf[id]!=null){ f.srcdoc=srcdocOf[id]; return; } }catch(e){}
+        try{ location.reload(); }catch(e){}
+      });
+    }
+
+    /* ---------- 导出 ---------- */
+    function bkFlush(){
+      return new Promise(function(resolve){
+        var done=false;
+        function fin(ok){ if(done) return; done=true; if(bkFlushCb===fin) bkFlushCb=null; resolve(ok!==false); }
+        bkFlushCb=fin;
+        try{ fj.contentWindow.postMessage({t:'flush'},'*'); }catch(e){ fin(true); return; }
+        setTimeout(function(){ fin(true); },1500);
+      });
+    }
+    function bkExport(){
+      bkFlush().then(function(ok){
+        if(!ok){ bkResult('刚写的那张没存下来，先别备份。'); return; }
+        var cur=bkReadAll();
+        if(!cur.ok){
+          var names=cur.fail.map(function(k){ return k==='budget'?'预算':LBL[k]; });
+          bkResult('有记录读不出来（'+names.join('、')+'），先不导出。');
+          return;
+        }
+        var counts=cur.counts;
+        if(!counts.jian&&!counts.mai&&!counts.ke&&!counts.bei&&!(cur.data.bei.budget>0)){
+          bkResult('现在还没有可备份的内容。');
+          return;
+        }
+        var now=new Date();
+        var name='periglimmen-'+now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(now.getDate())+
+                 '-'+pad2(now.getHours())+pad2(now.getMinutes())+'.json';
+        var text=JSON.stringify({
+          format:'periglimmen.backup',v:1,exportedAt:now.toISOString(),
+          counts:{jian:counts.jian,mai:counts.mai,ke:counts.ke,bei:counts.bei},
+          data:{jian:{n:cur.data.jian.n,s:cur.data.jian.s},mai:cur.data.mai,ke:{r:cur.data.ke.r},
+                bei:{i:cur.data.bei.i,budget:(cur.data.bei.budget==null?null:cur.data.bei.budget)}}
+        });
+        bkSaveFile(text,name,cur.skipped);
+      });
+    }
+    function bkSaveFile(text,name,skipped){
+      var f=null;
+      try{ f=new File([text],name,{type:'application/json'}); }catch(e){ f=null; }
+      if(f&&navigator.canShare&&navigator.share){
+        var can=false;
+        try{ can=navigator.canShare({files:[f]}); }catch(e){ can=false; }
+        if(can){
+          var p=null;
+          try{ p=navigator.share({files:[f],title:'叶隙备份'}); }catch(e){ p=null; }
+          if(p&&p.then){
+            p.then(function(){ bkResult('已经存出去了。',{skip:skipped}); })
+             .catch(function(err){
+               if(err&&err.name==='AbortError') bkResult('没存，还在。',{skip:skipped});
+               else bkDownload(text,name,skipped);
+             });
+            return;
+          }
+        }
+      }
+      bkDownload(text,name,skipped);
+    }
+    function bkDownload(text,name,skipped){
+      try{
+        var blob=new Blob([text],{type:'application/json'});
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=url; a.download=name; a.style.display='none';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} },10000);
+        bkResult('已经存出去了。',{skip:skipped});
+      }catch(e){ bkCopy(text,skipped); }
+    }
+    function bkCopy(text,skipped){
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){
+            bkResult('已经复制备份文字，粘到能存的地方就行。',{skip:skipped,json:text});
+          }).catch(function(){
+            bkResult('没法直接存文件，这段文字可以全选复制。',{skip:skipped,json:text});
+          });
+          return;
+        }
+      }catch(e){}
+      bkResult('没法直接存文件，这段文字可以全选复制。',{skip:skipped,json:text});
+    }
+
+    /* ---------- 恢复 ---------- */
+    function bkSpaceEnough(bytes){
+      return new Promise(function(res){
+        var p;
+        try{ p=navigator.storage&&navigator.storage.estimate?navigator.storage.estimate():null; }catch(e){ p=null; }
+        if(!p||!p.then){ res(true); return; }
+        p.then(function(est){
+          var q=+((est&&est.quota)||0), u=+((est&&est.usage)||0);
+          res(!q||(q-u)>bytes*1.5);
+        }).catch(function(){ res(true); });
+      });
+    }
+    function bkApply(mode){
+      if(!parsed) return;
+      bkFlush().then(function(ok){
+        if(!ok){ bkResult('刚写的那张没存下来，先别恢复。'); return; }
+        var cur=bkReadAll();
+        if(!cur.ok){ bkResult('现在有记录读不出来，先不恢复。'); return; }
+        var entries, changed, added, skipped=(parsed.skip||0);
+        if(mode==='overwrite'&&parsed.kind==='new'){
+          entries=bkEntries(parsed.data,{jian:1,mai:1,ke:1,bei:1,budget:1});
+          changed=['jian','mai','ke','bei','budget'];
+          added=parsed.counts;
+        }else{
+          var m=bkMerge(cur.data,parsed.data,parsed.skip);
+          skipped+=(cur.skipped||0);
+          if(!m.changed.length){ bkResult('没有新的，都是重复的。',{skip:skipped}); return; }
+          var set={}; m.changed.forEach(function(k){ set[k]=1; });
+          entries=bkEntries(m.data,set);
+          changed=m.changed;
+          added=m.added;
+        }
+        var bytes=0;
+        entries.forEach(function(e){ bytes+=(e.value?e.value.length:0)*2+96; });
+        bkSpaceEnough(bytes).then(function(enough){
+          if(!enough){ bkAskSpace(function(){ bkWritePlan(entries,changed,mode,added,skipped); }); return; }
+          bkWritePlan(entries,changed,mode,added,skipped);
+        });
+      });
+    }
+
+    /* ---------- 抽屉 ---------- */
+    function bkOverview(){
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      var r=bkReadAll(), fail={};
+      if(!r.ok) r.fail.forEach(function(k){ fail[k]=1; });
+      ['jian','mai','ke','bei'].forEach(function(k){
+        bkIn.appendChild(row(k, fail[k]?'读不出来':((r.counts[k]||0)+' '+UNIT[k])));
+      });
+      if(!r.ok) bkIn.appendChild(mk('p','bk-note','有记录读不出来，先别备份。'));
+      bkIn.appendChild(mk('p','bk-note','备份是明文，存到哪儿由你决定。'));
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('存一份到文件',bkExport));
+      bkIn.appendChild(act('从文件恢复',function(){ try{ bkFile.click(); }catch(e){ bkResult('这份文件读不出来。'); } }));
+      bkIn.appendChild(act('取消',bkClose));
+      bkIn.appendChild(sep());
+      var ta=mk('textarea','bk-ta');
+      ta.placeholder='把备份文字粘进来'; ta.setAttribute('spellcheck','false');
+      ta.addEventListener('focus',function(){ setTimeout(kbSync,300); });
+      ta.addEventListener('blur',function(){ setTimeout(kbSync,140); });
+      bkIn.appendChild(ta);
+      bkIn.appendChild(act('读这段文字',function(){ bkTakeText(ta.value); }));
+      bkIn.appendChild(mk('p','bk-note','也可以把备份文字直接粘在上面。'));
+    }
+    function bkView(){
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      if(parsed.kind==='new'&&parsed.at){
+        var d=new Date(parsed.at);
+        bkIn.appendChild(mk('p','bk-time','备份于 '+(isNaN(d.getTime())?String(parsed.at):fmtTime(d))));
+      }
+      var c=parsed.counts;
+      ['jian','mai','ke','bei'].forEach(function(k){ bkIn.appendChild(row(k,c[k]+' '+UNIT[k])); });
+      if(parsed.kind==='legacy') bkIn.appendChild(mk('p','bk-note','这是旧版的账本备份，只有贝。'));
+      if(parsed.skip>0) bkIn.appendChild(mk('p','bk-note','跳过 '+parsed.skip+' 条读不懂的。'));
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('并进来',function(){ bkApply('merge'); }));
+      bkIn.appendChild(mk('p','bk-note','现在的都留着，缺的补上，重复的跳过。'));
+      if(parsed.kind==='new'){
+        var b=mk('button','bk-act red','整本换掉'); b.type='button';
+        b.addEventListener('click',function(e){
+          e.preventDefault(); e.stopPropagation();
+          if(armedBtn===b){ armedBtn=null; clearTimeout(armT); bkApply('overwrite'); return; }
+          armedBtn=b; b.textContent='再点一下，换掉';
+          clearTimeout(armT);
+          armT=setTimeout(function(){ if(armedBtn===b){ armedBtn=null; b.textContent='整本换掉'; } },4000);
+        });
+        bkIn.appendChild(b);
+        bkIn.appendChild(mk('p','bk-note','用备份替换现在的四样，现在会被清掉。'));
+      }
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('返回',bkOverview));
+    }
+    function bkResult(msg,opt){
+      opt=opt||{};
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      bkIn.appendChild(mk('p','bk-msg',msg));
+      if(opt.skip>0) bkIn.appendChild(mk('p','bk-note','跳过 '+opt.skip+' 条读不懂的。'));
+      if(opt.json){
+        var ta=mk('textarea','bk-ta'); ta.value=opt.json; ta.readOnly=true;
+        bkIn.appendChild(ta);
+        var sel=mk('button','bk-act','全选这段'); sel.type='button';
+        sel.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation();
+          try{ ta.focus(); ta.select(); }catch(err){} });
+        bkIn.appendChild(sel);
+      }
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('好',bkClose));
+    }
+    function bkAskSpace(retry){
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      bkIn.appendChild(mk('p','bk-msg','空间可能不够，要试吗？'));
+      bkIn.appendChild(act('要试',retry));
+      bkIn.appendChild(act('算了',bkView));
+    }
+    function bkTakeText(text){
+      text=String(text==null?'':text).replace(/^\uFEFF/,'').trim();
+      parsed=null;
+      if(!text){ bkResult('这份备份是空的。'); return; }
+      var p=bkParse(text);
+      if(p.err){ bkResult(p.err); return; }
+      parsed=p; bkView();
+    }
+    function bkFileRead(f){
+      var fr=new FileReader();
+      fr.onload=function(){ bkTakeText(String(fr.result||'')); };
+      fr.onerror=function(){ bkResult('这份文件读不出来。'); };
+      try{ fr.readAsText(f,'utf-8'); }catch(e){ bkResult('这份文件读不出来。'); }
+    }
+
+    function kbSync(){
+      if(!isOpen) return;
+      var vv=window.visualViewport;
+      if(!vv) return;
+      var covered=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+      if(covered>80){
+        var st=document.getElementById('stage').getBoundingClientRect().top;
+        bkEl.classList.add('kb');
+        bkEl.style.top=Math.max(0,Math.round(vv.offsetTop-st))+'px';
+        bkEl.style.maxHeight=Math.round(vv.height-10)+'px';
+      }else{
+        bkEl.classList.remove('kb');
+        bkEl.style.top=''; bkEl.style.maxHeight='';
+      }
+    }
+    function bkOpen(){
+      isOpen=true;
+      bkEl.classList.add('on'); bkV.classList.add('on');
+      bkEl.setAttribute('aria-hidden','false');
+      bkOverview(); kbSync();
+    }
+    function bkClose(){
+      isOpen=false;
+      bkEl.classList.remove('on','kb'); bkV.classList.remove('on');
+      bkEl.setAttribute('aria-hidden','true');
+      bkEl.style.top=''; bkEl.style.maxHeight='';
+      parsed=null; armedBtn=null; clearTimeout(armT);
+    }
+    window.__bkClose=bkClose;
+
+    bkV.addEventListener('click',bkClose);
+    bkFile.addEventListener('change',function(){
+      var f=bkFile.files&&bkFile.files[0];
+      try{ bkFile.value=''; }catch(e){}
+      if(f) bkFileRead(f);
+    });
+    window.addEventListener('message',function(e){
+      var m=e.data||{};
+      if(m.t==='openBackup'){ bkOpen(); return; }
+      if(m.t==='flushed'){ if(bkFlushCb) bkFlushCb(!!m.ok); return; }
+    });
+    if(window.visualViewport){
+      window.visualViewport.addEventListener('resize',kbSync);
+      window.visualViewport.addEventListener('scroll',kbSync);
+    }
+    window.addEventListener('resize',kbSync);
+  })();
+
   /* 键盘高度：告诉笺页，好把正在写的那张纸抬上去 */
   function kbReport(){
     var vv=window.visualViewport;
