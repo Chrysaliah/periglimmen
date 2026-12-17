@@ -6801,7 +6801,7 @@ render();
         var j=pick('jian',cleanJian,d&&d.jian?d.jian:null,{n:[],s:[]});
         var m=pick('mai',cleanMai,d&&d.mai?d.mai:null,{});
         var k=pick('ke',cleanKe,d&&d.ke?d.ke:null,{r:[]});
-        var b=pick('bei',cleanBei,d&&d.bei?d.bei:null,{i:[],budget:null});
+        var b=pick('bei',cleanBei,d&&d.bei?d.bei:null,[]);   /* 贝的空位是数组，不是 {i:[]}，否则合并时取不到 .i */
         if(j.bad||m.bad||k.bad||b.bad) return {err:'认不出这份备份'};
         var budget=null, budgetText=null;
         if(rawIn&&Object.prototype.hasOwnProperty.call(rawIn,'budget')){
@@ -6874,16 +6874,23 @@ render();
       });
       if(daysAdd){ changed.push('mai'); add.mai=daysAdd; }
 
-      var outK=(cur.ke.r||[]).slice(), seenKId={}, seenKSpan={};
+      var outK=(cur.ke.r||[]).slice(), seenKId={}, seenKOld={}, spanN={}, inN={};
       function kSpan(x){ return x.d+'|'+x.s+'|'+x.e; }
-      outK.forEach(function(x){ if(x.id!=null) seenKId['i'+x.id]=1; seenKSpan[kSpan(x)]=1; });
+      /* 有 id 认 id；没有 id 的老记录按「同起止里出现的第几条」编号，
+         这样同一天同一时段的两条各算一条，重复导入同一份也不会越并越多 */
+      outK.forEach(function(x){
+        if(x.id!=null){ seenKId['i'+x.id]=1; return; }
+        var key=kSpan(x), n=spanN[key]||0; spanN[key]=n+1;
+        seenKOld[key+'#'+n]=1;
+      });
       (inc.ke.r||[]).forEach(function(x){
-        var key=kSpan(x);
-        var dup=(x.id!=null)?!!seenKId['i'+x.id]:!!seenKSpan[key];
-        if(dup) return;
-        outK.push(x);
-        if(x.id!=null) seenKId['i'+x.id]=1;
-        seenKSpan[key]=1; add.ke++;
+        if(x.id!=null){
+          if(seenKId['i'+x.id]) return;
+          seenKId['i'+x.id]=1; outK.push(x); add.ke++; return;
+        }
+        var key=kSpan(x), n=inN[key]||0; inN[key]=n+1;
+        if(seenKOld[key+'#'+n]) return;
+        seenKOld[key+'#'+n]=1; outK.push(x); add.ke++;
       });
       if(add.ke) changed.push('ke');
 
