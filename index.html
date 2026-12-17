@@ -36,10 +36,18 @@
   #nav b svg{width:23px;height:23px;display:block}
   #nav b.on{color:var(--on,rgba(58,52,42,.90))}
     body[data-dark="1"] #nav{--c:rgba(246,240,228,.46);--on:rgba(252,247,236,.94)}
+  /* 存不上时，纸上说一声；只有纸色和墨色 */
+  #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) translateY(6px);
+    z-index:950;max-width:84%;padding:8px 14px;background:rgba(246,240,228,.97);
+    border:1px solid rgba(58,52,42,.22);color:rgba(58,52,42,.88);
+    font-family:"Noto Serif SC",Georgia,serif;font-size:12px;line-height:1.5;letter-spacing:.06em;
+    text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
 </style>
 </head>
 <body data-p="jian">
 <div id="stage">
+<div id="toast" role="status" aria-live="polite"></div>
 <iframe id="fj" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;zh-CN&quot;&gt;
 &lt;head&gt;
@@ -275,6 +283,37 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
       wall=document.getElementById(&#x27;wall&#x27;);
   var SK=&#x27;yejian_v3&#x27;, HK=&#x27;yejian_hint_v3&#x27;;
 
+  /* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+  var yxParseSaidAt=0;
+  function yxSay(m){
+    m=m||&#x27;这次没存上&#x27;;
+    try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+    try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+      d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+      document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+  }
+  function yxFail(e){
+    var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+    if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+    else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+    yxSay(m);
+  }
+  function yxRead(key,fallback){
+    try{
+      var raw=localStorage.getItem(key);
+      if(raw==null) return {ok:true,data:fallback};
+      try{ return {ok:true,data:JSON.parse(raw)}; }
+      catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+    }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+  }
+  function yxReadText(key,fallback){
+    try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+    catch(e){ yxFail(e); return fallback; }
+  }
+  function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
+
   var vx=0,vy=0,vs=1;
   try{ var _v=new URLSearchParams(location.search).get(&#x27;v&#x27;);
        if(_v &amp;&amp; +_v&gt;0) vs=Math.max(.12,Math.min(2,+_v)); }catch(e){}
@@ -384,19 +423,19 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   })();
 
   /* ---------- 数据 ---------- */
-  var notes=[], strokes=[];
+  var notes=[], strokes=[], loadBroken=false;
   function load(){
-    try{
-      var o=JSON.parse(localStorage.getItem(SK)||&#x27;null&#x27;);
-      if(o){ notes=o.n||[]; strokes=o.s||[]; }
-    }catch(e){}
+    var r=yxRead(SK,null);
+    if(r.ok){ if(r.data){ notes=r.data.n||[]; strokes=r.data.s||[]; } }
+    else loadBroken=true;
   }
   var st=null;
   function save(){
     if(st) return;
     st=setTimeout(function(){
       st=null;
-      try{ localStorage.setItem(SK,JSON.stringify({n:notes,s:strokes})); }catch(e){}
+      if(loadBroken){ yxFail(); return; }   /* 原记录读不出来：不拿空数据盖掉它 */
+      yxWrite(SK,{n:notes,s:strokes});
     },240);
   }
 
@@ -439,10 +478,10 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   /* ---------- 纸样与翻页 ---------- */
   var PAPERK=&#x27;yejian_paper_v1&#x27;, PAPERS=[&#x27;plain&#x27;,&#x27;line&#x27;,&#x27;grid&#x27;,&#x27;quad&#x27;];
   function lastPaper(){
-    try{ var p=localStorage.getItem(PAPERK); if(PAPERS.indexOf(p)&gt;=0) return p; }catch(e){}
+    var p=yxReadText(PAPERK,null); if(PAPERS.indexOf(p)&gt;=0) return p;
     return &#x27;line&#x27;;
   }
-  function rememberPaper(p){ try{ localStorage.setItem(PAPERK,p); }catch(e){} }
+  function rememberPaper(p){ yxWriteText(PAPERK,p); }
   function pageOf(n){
     if(!n.pgs||!n.pgs.length){ n.pgs=[{v:n.v||&#x27;&#x27;,p:n.p||lastPaper()}]; n.pi=0; }
     if(n.pi==null||n.pi&lt;0||n.pi&gt;=n.pgs.length) n.pi=0;
@@ -1074,10 +1113,10 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
     s.classList.add(&#x27;tw&#x27;);
     setTimeout(function(){ s.classList.remove(&#x27;tw&#x27;); },900);
   });
-  if(!localStorage.getItem(HK)){
+  if(!yxReadText(HK,null)){
     hint.classList.add(&#x27;on&#x27;);
     setTimeout(function(){ hint.classList.remove(&#x27;on&#x27;); },6000);
-    try{ localStorage.setItem(HK,&#x27;1&#x27;); }catch(e){}
+    yxWriteText(HK,&#x27;1&#x27;);
   }
 })();
 &lt;/script&gt;
@@ -1252,67 +1291,48 @@ body{
 &lt;/script&gt;
 &lt;script&gt;
 /* ============ 一月：一叠纸摊开，每天一个日期 + 一团那天写下的色 ============ */
-const DAYS={
-  &#x27;12-13&#x27;:[
-    {s:510, e:585, n:&#x27;语文：默写三篇&#x27;,    c:&#x27;#D8C3AC&#x27;, done:true},
-    {s:690, e:780, n:&#x27;数学：导数专题&#x27;,    c:&#x27;#B9C4CE&#x27;, done:true},
-    {s:1050,e:1110,n:&#x27;把志愿表两栏填掉&#x27;,  c:&#x27;#D6D2BC&#x27;, done:false}
-  ],
-  &#x27;12-14&#x27;:[
-    {s:450, e:465, n:&#x27;晨读：背五十个单词&#x27;, c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:540, e:630, n:&#x27;数学：函数那套卷子&#x27;, c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:630, e:720, n:&#x27;物理：最后一道大题&#x27;, c:&#x27;#C9D6BF&#x27;, done:true},
-    {s:780, e:840, n:&#x27;英语阅读两篇&#x27;,       c:&#x27;#E3CD9E&#x27;, done:true},
-    {s:900, e:990, n:&#x27;理综：化学平衡&#x27;,     c:&#x27;#D9B6A8&#x27;, done:false},
-    {s:1140,e:1200,n:&#x27;英语听力，一套&#x27;,     c:&#x27;#CBBBD0&#x27;, done:true},
-    {s:1260,e:1320,n:&#x27;给叶隙试纸，第八版&#x27;, c:&#x27;#B6CBC6&#x27;, done:false}
-  ],
-  &#x27;12-15&#x27;:[
-    {s:480, e:600, n:&#x27;数学：圆锥曲线&#x27;,     c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:780, e:900, n:&#x27;英语：一篇完形&#x27;,     c:&#x27;#E3CD9E&#x27;, done:false}
-  ],
-  /* 12-16 是留给尺度的样张：5、10、15、25、30、45、60、90、120 分钟各一块 */
-  &#x27;12-16&#x27;:[
-    {s:390, e:450, n:&#x27;晨读：背五十个单词&#x27;, c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:465, e:470, n:&#x27;喝水&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false},
-    {s:480, e:490, n:&#x27;背单词&#x27;,            c:&#x27;#C9D6BF&#x27;, done:false},
-    {s:500, e:515, n:&#x27;默写古诗&#x27;,          c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:525, e:550, n:&#x27;数学小题&#x27;,          c:&#x27;#E3CD9E&#x27;, done:false},
-    {s:560, e:590, n:&#x27;英语阅读两篇&#x27;,      c:&#x27;#CBBBD0&#x27;, done:false},
-    {s:600, e:645, n:&#x27;物理：最后一道大题&#x27;, c:&#x27;#D9B6A8&#x27;, done:false},
-    {s:660, e:720, n:&#x27;数学：圆锥曲线&#x27;,    c:&#x27;#B6CBC6&#x27;, done:false},
-    {s:810, e:840, n:&#x27;午睡&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false},
-    {s:850, e:940, n:&#x27;化学：平衡&#x27;,        c:&#x27;#C9D6BF&#x27;, done:false},
-    {s:960, e:1080,n:&#x27;理综卷&#x27;,            c:&#x27;#B9C4CE&#x27;, done:false}
-  ],
-  /* 往后几天的样张：周页要看得见&quot;还没显影&quot;的样子 */
-  &#x27;12-17&#x27;:[
-    {s:540, e:660, n:&#x27;数学：一整套卷子&#x27;,  c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:900, e:960, n:&#x27;英语听力，一套&#x27;,    c:&#x27;#E3CD9E&#x27;, done:false},
-    {s:1260,e:1320,n:&#x27;把周页排出来&#x27;,      c:&#x27;#C9D6BF&#x27;, done:false}
-  ],
-  &#x27;12-18&#x27;:[
-    {s:510, e:660, n:&#x27;理综：整套&#x27;,        c:&#x27;#CBBBD0&#x27;, done:false},
-    {s:960, e:1020,n:&#x27;出门走一趟&#x27;,        c:&#x27;#D6D2BC&#x27;, done:false}
-  ],
-  &#x27;12-19&#x27;:[
-    {s:420, e:480, n:&#x27;默写三篇&#x27;,          c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:1200,e:1290,n:&#x27;化学：平衡再一遍&#x27;,  c:&#x27;#C9D6BF&#x27;, done:false}
-  ],
-  &#x27;12-20&#x27;:[
-    {s:600, e:660, n:&#x27;休息&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false}
-  ]
-};
 const SK=&#x27;yexiday_v1&#x27;;
+/* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+var yxParseSaidAt=0;
+function yxSay(m){
+  m=m||&#x27;这次没存上&#x27;;
+  try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+  try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+    d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+}
+function yxFail(e){
+  var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+  if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+  else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+  yxSay(m);
+}
+function yxRead(key,fallback){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw==null) return {ok:true,data:fallback};
+    try{ return {ok:true,data:JSON.parse(raw)}; }
+    catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+  }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+}
+function yxReadText(key,fallback){
+  try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+  catch(e){ yxFail(e); return fallback; }
+}
+function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
+
 const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
 const clamp=(v,a,b)=&gt;Math.max(a,Math.min(b,v));
 const WK=[&#x27;日&#x27;,&#x27;一&#x27;,&#x27;二&#x27;,&#x27;三&#x27;,&#x27;四&#x27;,&#x27;五&#x27;,&#x27;六&#x27;];
 
 function dayBlocks(d){
   const k=pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate());
-  let memo=null;
-  try{ memo=(JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;))[k]; }catch(e){}
-  return (memo||DAYS[k]||[]).map(x=&gt;Object.assign({},x));
+  const r=yxRead(SK,{});
+  const st=(r.ok&amp;&amp;r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{};
+  const memo=st[k];
+  return (Array.isArray(memo)?memo:[]).map(x=&gt;Object.assign({},x));
 }
 /* 这天要画哪几条：今天只画此刻那半天 */
 function planBlocks(d){
@@ -1525,7 +1545,7 @@ function render(){
         cell.appendChild(ln);
 
         const blocks=plans[dayNo]||[];
-        if(blocks.length){ if(!isToday(d)) daysWith++; }
+        /* 计数统一放到下面：按真实记录算，今天也算 */
         if(blocks.length){
           const _now=new Date();
           const halfday=isToday(d)?(_now.getHours()&lt;12?&#x27;am&#x27;:&#x27;pm&#x27;):&#x27;&#x27;;
@@ -1597,16 +1617,22 @@ function render(){
     weeks.appendChild(row);
   }
   const mn=document.getElementById(&#x27;mnote&#x27;);
-  if(mn) mn.textContent = daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;&#x27;;
+  const mr=yxRead(SK,{});
+  const mst=(mr.ok&amp;&amp;mr.data&amp;&amp;typeof mr.data===&#x27;object&#x27;)?mr.data:{};
+  if(mr.ok){
+    daysWith=0;
+    for(let dn=1;dn&lt;=lastDay;dn++){ const a=mst[pad(m+1)+&#x27;-&#x27;+pad(dn)]; if(Array.isArray(a)&amp;&amp;a.length) daysWith++; }
+  }
+  if(mn) mn.textContent = mr.ok ? (daysWith? (&#x27;写了 &#x27;+daysWith+&#x27; 天&#x27;) : &#x27;这个月还没有落笔&#x27;) : &#x27;记录暂时读不出来&#x27;;
   if(window.__paintRuler) window.__paintRuler();
 /* ===== 拖着一条积木换日子：时间不变，只换日 ===== */
 (function blkDrag(){
   const W=document.getElementById(&#x27;weeks&#x27;);
   let ctx=null, ghost=null, hot=null;
 
-  const loadStore=()=&gt;{ try{ return JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;); }catch(e){ return {}; } };
-  const saveStore=o=&gt;{ try{ localStorage.setItem(SK,JSON.stringify(o)); }catch(e){} };
-  const itemsOf=(st,k)=&gt; (st[k]||DAYS[k]||[]).map(x=&gt;Object.assign({},x));
+  const loadStore=()=>{ const r=yxRead(SK,null); return r.ok?(r.data||{}):null; };
+  const saveStore=o=>yxWrite(SK,o);
+  const itemsOf=(st,k)=> (Array.isArray(st[k])?st[k]:[]).map(x=&gt;Object.assign({},x));
   const addDays=(ds,n)=&gt;{ const a=ds.split(&#x27;-&#x27;).map(Number); const d=new Date(a[0],a[1]-1,a[2]+n);
     return d.getFullYear()+&#x27;-&#x27;+pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate()); };
 
@@ -1626,6 +1652,7 @@ function render(){
       e = s+dur;
     }
     const st=loadStore();
+    if(!st) return false;                       /* 原记录读不出来：不覆盖 */
     const plan=[];
     for(let j=0;j&lt;span;j++){
       const a=addDays(fromDs,j), b=addDays(fromDs,j+delta);
@@ -1648,8 +1675,7 @@ function render(){
       arr.sort((p,q)=&gt;p.s-q.s);
       st[kb]=arr;
     });
-    saveStore(st);
-    return moving.some(Boolean);
+    return saveStore(st)&amp;&amp;moving.some(Boolean);
   }
 
   const clearHot=()=&gt;{ if(hot){ hot.classList.remove(&#x27;drop&#x27;); hot=null; } };
@@ -1888,7 +1914,7 @@ function placeGeo(){
     const one=(v,pos,neg)=&gt;{const h=v&gt;=0?pos:neg,a=Math.abs(v);let dd=Math.floor(a),mm=Math.round((a-dd)*60);if(mm&gt;=60){dd++;mm=0;}return h+&#x27; &#x27;+dd+&#x27;\u00B0&#x27;+String(mm).padStart(2,&#x27;0&#x27;)+&#x27;\u2032&#x27;;};
     const t=one(p.coords.latitude,&#x27;N&#x27;,&#x27;S&#x27;)+&#x27; \u00B7 &#x27;+one(p.coords.longitude,&#x27;E&#x27;,&#x27;W&#x27;);
     el.textContent=t;
-    try{ localStorage.setItem(KEY,t); }catch(e){}
+    yxWriteText(KEY,t);
   },()=&gt;{},{enableHighAccuracy:false,maximumAge:600000,timeout:9000});
 }
 render();
@@ -2484,57 +2510,6 @@ body{
 
 &lt;script&gt;
 /* ============ 一天一张纸：纸上的块按日期存 ============ */
-const DAYS={
-  &#x27;12-13&#x27;:[
-    {s:510, e:585, n:&#x27;语文：默写三篇&#x27;,    c:&#x27;#D8C3AC&#x27;, done:true},
-    {s:690, e:780, n:&#x27;数学：导数专题&#x27;,    c:&#x27;#B9C4CE&#x27;, done:true},
-    {s:1050,e:1110,n:&#x27;把志愿表两栏填掉&#x27;,  c:&#x27;#D6D2BC&#x27;, done:false}
-  ],
-  &#x27;12-14&#x27;:[
-    {s:450, e:465, n:&#x27;晨读：背五十个单词&#x27;, c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:540, e:630, n:&#x27;数学：函数那套卷子&#x27;, c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:630, e:720, n:&#x27;物理：最后一道大题&#x27;, c:&#x27;#C9D6BF&#x27;, done:true},
-    {s:780, e:840, n:&#x27;英语阅读两篇&#x27;,       c:&#x27;#E3CD9E&#x27;, done:true},
-    {s:900, e:990, n:&#x27;理综：化学平衡&#x27;,     c:&#x27;#D9B6A8&#x27;, done:false},
-    {s:1140,e:1200,n:&#x27;英语听力，一套&#x27;,     c:&#x27;#CBBBD0&#x27;, done:true},
-    {s:1260,e:1320,n:&#x27;给叶隙试纸，第八版&#x27;, c:&#x27;#B6CBC6&#x27;, done:false}
-  ],
-  &#x27;12-15&#x27;:[
-    {s:480, e:600, n:&#x27;数学：圆锥曲线&#x27;,     c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:780, e:900, n:&#x27;英语：一篇完形&#x27;,     c:&#x27;#E3CD9E&#x27;, done:false}
-  ],
-  /* 12-16 是留给尺度的样张：5、10、15、25、30、45、60、90、120 分钟各一块 */
-  &#x27;12-16&#x27;:[
-    {s:390, e:450, n:&#x27;晨读：背五十个单词&#x27;, c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:465, e:470, n:&#x27;喝水&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false},
-    {s:480, e:490, n:&#x27;背单词&#x27;,            c:&#x27;#C9D6BF&#x27;, done:false},
-    {s:500, e:515, n:&#x27;默写古诗&#x27;,          c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:525, e:550, n:&#x27;数学小题&#x27;,          c:&#x27;#E3CD9E&#x27;, done:false},
-    {s:560, e:590, n:&#x27;英语阅读两篇&#x27;,      c:&#x27;#CBBBD0&#x27;, done:false},
-    {s:600, e:645, n:&#x27;物理：最后一道大题&#x27;, c:&#x27;#D9B6A8&#x27;, done:false},
-    {s:660, e:720, n:&#x27;数学：圆锥曲线&#x27;,    c:&#x27;#B6CBC6&#x27;, done:false},
-    {s:810, e:840, n:&#x27;午睡&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false},
-    {s:850, e:940, n:&#x27;化学：平衡&#x27;,        c:&#x27;#C9D6BF&#x27;, done:false},
-    {s:960, e:1080,n:&#x27;理综卷&#x27;,            c:&#x27;#B9C4CE&#x27;, done:false}
-  ],
-  /* 往后几天的样张：周页要看得见&quot;还没显影&quot;的样子 */
-  &#x27;12-17&#x27;:[
-    {s:540, e:660, n:&#x27;数学：一整套卷子&#x27;,  c:&#x27;#B9C4CE&#x27;, done:false},
-    {s:900, e:960, n:&#x27;英语听力，一套&#x27;,    c:&#x27;#E3CD9E&#x27;, done:false},
-    {s:1260,e:1320,n:&#x27;把周页排出来&#x27;,      c:&#x27;#C9D6BF&#x27;, done:false}
-  ],
-  &#x27;12-18&#x27;:[
-    {s:510, e:660, n:&#x27;理综：整套&#x27;,        c:&#x27;#CBBBD0&#x27;, done:false},
-    {s:960, e:1020,n:&#x27;出门走一趟&#x27;,        c:&#x27;#D6D2BC&#x27;, done:false}
-  ],
-  &#x27;12-19&#x27;:[
-    {s:420, e:480, n:&#x27;默写三篇&#x27;,          c:&#x27;#D8C3AC&#x27;, done:false},
-    {s:1200,e:1290,n:&#x27;化学：平衡再一遍&#x27;,  c:&#x27;#C9D6BF&#x27;, done:false}
-  ],
-  &#x27;12-20&#x27;:[
-    {s:600, e:660, n:&#x27;休息&#x27;,              c:&#x27;#D6D2BC&#x27;, done:false}
-  ]
-};
 let cur=new Date();
 /* 合并版：外壳喊我去哪一天 */
 window.addEventListener(&#x27;message&#x27;,function(e){
@@ -3174,7 +3149,7 @@ function tearEdge(t,r,wx,wi){
 }
 /* 天气：以后换成真实天气数据，只要往这里塞就行；现在按日子推，同一天永远一样 */
 const WXK=&#x27;yexi.wx.v1&#x27;;
-function wxStore(){ try{ return JSON.parse(localStorage.getItem(WXK)||&#x27;{}&#x27;); }catch(e){ return {}; } }
+function wxStore(){ const r=yxRead(WXK,{}); return (r.ok&amp;&amp;r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{}; }
 function wxOf(d){
   const k=d.getFullYear()+&#x27;-&#x27;+pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate());
   const v=wxStore()[k];
@@ -3282,7 +3257,7 @@ function placeGeo(){
   navigator.geolocation.getCurrentPosition(p=&gt;{
     const t=fmtLatLon(p.coords.latitude,p.coords.longitude);
     el.textContent=t;
-    try{ localStorage.setItem(KEY,t); }catch(e){}
+    yxWriteText(KEY,t);
   },()=&gt;{}, {enableHighAccuracy:false,maximumAge:600000,timeout:9000});
 }
 const EN=[&#x27;Sunday&#x27;,&#x27;Monday&#x27;,&#x27;Tuesday&#x27;,&#x27;Wednesday&#x27;,&#x27;Thursday&#x27;,&#x27;Friday&#x27;,&#x27;Saturday&#x27;];
@@ -3312,12 +3287,43 @@ function doy(d){
   return Math.round((d-a)/86400000)+1;
 }
 const SK=&#x27;yexiday_v1&#x27;;
-function saveDay(){
+/* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+var yxParseSaidAt=0;
+function yxSay(m){
+  m=m||&#x27;这次没存上&#x27;;
+  try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+  try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+    d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+}
+function yxFail(e){
+  var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+  if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+  else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+  yxSay(m);
+}
+function yxRead(key,fallback){
   try{
-    const o=JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;);
-    o[pad(cur.getMonth()+1)+&#x27;-&#x27;+pad(cur.getDate())]=blocks.map(b=&gt;({s:b.s,e:b.e,n:b.n,c:b.c,done:!!b.done}));
-    localStorage.setItem(SK,JSON.stringify(o));
-  }catch(e){}
+    var raw=localStorage.getItem(key);
+    if(raw==null) return {ok:true,data:fallback};
+    try{ return {ok:true,data:JSON.parse(raw)}; }
+    catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+  }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+}
+function yxReadText(key,fallback){
+  try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+  catch(e){ yxFail(e); return fallback; }
+}
+function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
+
+function saveDay(){
+  const r=yxRead(SK,{});
+  if(!r.ok) return;                         /* 原记录读不出来：不拿空数据盖掉它 */
+  const o=(r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{};
+  o[pad(cur.getMonth()+1)+&#x27;-&#x27;+pad(cur.getDate())]=blocks.map(b=&gt;({s:b.s,e:b.e,n:b.n,c:b.c,done:!!b.done}));
+  yxWrite(SK,o);
 }
 let AX0=0, AX1=1440, FULLAX=false;
 function calcRange(){
@@ -3366,9 +3372,12 @@ function renderDate(){
     sheet.style.setProperty(&#x27;--gy&#x27;,gy.toFixed(2)+&#x27;%&#x27;);
   })();
   const k=pad(cur.getMonth()+1)+&#x27;-&#x27;+pad(cur.getDate());
-  let memo=null;
-  try{ memo=(JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;))[k]; }catch(e){}
-  blocks=(memo||DAYS[k]||[]).map(x=&gt;Object.assign({},x));
+  const kr=yxRead(SK,{});
+  const kst=(kr.ok&amp;&amp;kr.data&amp;&amp;typeof kr.data===&#x27;object&#x27;)?kr.data:{};
+  const memo=kst[k];
+  blocks=(Array.isArray(memo)?memo:[]).map(x=&gt;Object.assign({},x));
+  const em=document.getElementById(&#x27;empty&#x27;);
+  if(em) em.textContent=kr.ok?&#x27;这一天还是空的&#x27;:&#x27;记录暂时读不出来&#x27;;
   calcRange();
   buildBlocks();
   H=axis.clientHeight;
@@ -4011,57 +4020,54 @@ body{
 &lt;script&gt;
 /* ============ 一年：十二个月摊在一张纸上，哪天写过字，哪天就有一点墨 ============ */
 const SK=&#x27;yexiday_v1&#x27;;
-const MN=[&#x27;一月&#x27;,&#x27;二月&#x27;,&#x27;三月&#x27;,&#x27;四月&#x27;,&#x27;五月&#x27;,&#x27;六月&#x27;,&#x27;七月&#x27;,&#x27;八月&#x27;,&#x27;九月&#x27;,&#x27;十月&#x27;,&#x27;十一月&#x27;,&#x27;十二月&#x27;];
+/* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+var yxParseSaidAt=0;
+function yxSay(m){
+  m=m||&#x27;这次没存上&#x27;;
+  try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+  try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+    d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+}
+function yxFail(e){
+  var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+  if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+  else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+  yxSay(m);
+}
+function yxRead(key,fallback){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw==null) return {ok:true,data:fallback};
+    try{ return {ok:true,data:JSON.parse(raw)}; }
+    catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+  }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+}
+function yxReadText(key,fallback){
+  try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+  catch(e){ yxFail(e); return fallback; }
+}
+function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
 
-/* 样张数据（原型演示用；真实记录存在 localStorage，优先） */
-const SAMPLE={
- &#x27;1-6&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:true}],
- &#x27;1-19&#x27;:[{s:480,e:600,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;,done:true},{s:780,e:900,n:&#x27;物理&#x27;,c:&#x27;#C9D6BF&#x27;,done:true}],
- &#x27;1-27&#x27;:[{s:600,e:720,n:&#x27;语文&#x27;,c:&#x27;#D8C3AC&#x27;,done:true}],
- &#x27;2-11&#x27;:[{s:540,e:690,n:&#x27;理综&#x27;,c:&#x27;#CBBBD0&#x27;,done:true},{s:840,e:960,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:1020,e:1080,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;,done:true}],
- &#x27;2-23&#x27;:[{s:600,e:660,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;,done:true}],
- &#x27;3-3&#x27;:[{s:480,e:600,n:&#x27;函数&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:720,e:840,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;3-14&#x27;:[{s:540,e:720,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;,done:true}],
- &#x27;3-22&#x27;:[{s:600,e:780,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;,done:true},{s:900,e:960,n:&#x27;听力&#x27;,c:&#x27;#CBBBD0&#x27;,done:true}],
- &#x27;4-8&#x27;:[{s:540,e:660,n:&#x27;导数&#x27;,c:&#x27;#B9C4CE&#x27;,done:true}],
- &#x27;4-17&#x27;:[{s:480,e:600,n:&#x27;完形&#x27;,c:&#x27;#E3CD9E&#x27;,done:true},{s:660,e:780,n:&#x27;实验题&#x27;,c:&#x27;#C9D6BF&#x27;,done:true},{s:900,e:1020,n:&#x27;错题&#x27;,c:&#x27;#D6D2BC&#x27;,done:true}],
- &#x27;5-5&#x27;:[{s:600,e:720,n:&#x27;圆锥曲线&#x27;,c:&#x27;#B9C4CE&#x27;,done:true}],
- &#x27;5-12&#x27;:[{s:540,e:600,n:&#x27;词组&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;5-24&#x27;:[{s:480,e:660,n:&#x27;理综&#x27;,c:&#x27;#D9B6A8&#x27;,done:true},{s:780,e:900,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;,done:true}],
- &#x27;6-7&#x27;:[{s:540,e:780,n:&#x27;真题&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:840,e:960,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;6-18&#x27;:[{s:600,e:720,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;,done:true}],
- &#x27;7-2&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:720,e:840,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;7-15&#x27;:[{s:480,e:600,n:&#x27;整理错题&#x27;,c:&#x27;#D6D2BC&#x27;,done:true}],
- &#x27;8-3&#x27;:[{s:600,e:720,n:&#x27;函数&#x27;,c:&#x27;#B9C4CE&#x27;,done:true}],
- &#x27;8-21&#x27;:[{s:540,e:660,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;,done:true},{s:780,e:900,n:&#x27;物理&#x27;,c:&#x27;#D9B6A8&#x27;,done:true},{s:960,e:1080,n:&#x27;单词&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;9-1&#x27;:[{s:480,e:600,n:&#x27;开学&#x27;,c:&#x27;#D6D2BC&#x27;,done:true}],
- &#x27;9-16&#x27;:[{s:540,e:720,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:840,e:960,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;10-6&#x27;:[{s:600,e:780,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;,done:true}],
- &#x27;10-25&#x27;:[{s:480,e:600,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;,done:true},{s:660,e:780,n:&#x27;听力&#x27;,c:&#x27;#CBBBD0&#x27;,done:true}],
- &#x27;11-9&#x27;:[{s:540,e:660,n:&#x27;导数&#x27;,c:&#x27;#B9C4CE&#x27;,done:true}],
- &#x27;11-20&#x27;:[{s:480,e:660,n:&#x27;理综&#x27;,c:&#x27;#D9B6A8&#x27;,done:true},{s:780,e:900,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;,done:true},{s:960,e:1080,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;,done:true}],
- &#x27;12-13&#x27;:[{s:510,e:585,n:&#x27;语文&#x27;,c:&#x27;#D8C3AC&#x27;,done:true},{s:690,e:780,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:true},{s:1050,e:1110,n:&#x27;志愿表&#x27;,c:&#x27;#D6D2BC&#x27;,done:false}],
- &#x27;12-14&#x27;:[{s:450,e:465,n:&#x27;晨读&#x27;,c:&#x27;#D8C3AC&#x27;,done:false},{s:540,e:630,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:false},{s:630,e:720,n:&#x27;物理&#x27;,c:&#x27;#C9D6BF&#x27;,done:true},{s:780,e:840,n:&#x27;英语阅读&#x27;,c:&#x27;#E3CD9E&#x27;,done:true},{s:900,e:990,n:&#x27;化学&#x27;,c:&#x27;#D9B6A8&#x27;,done:false}],
- &#x27;12-15&#x27;:[{s:480,e:600,n:&#x27;圆锥曲线&#x27;,c:&#x27;#B9C4CE&#x27;,done:false},{s:780,e:900,n:&#x27;完形&#x27;,c:&#x27;#E3CD9E&#x27;,done:false}],
- &#x27;12-16&#x27;:[{s:390,e:450,n:&#x27;晨读&#x27;,c:&#x27;#D8C3AC&#x27;,done:false},{s:810,e:840,n:&#x27;午睡&#x27;,c:&#x27;#D6D2BC&#x27;,done:false},{s:850,e:940,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;,done:false},{s:960,e:1080,n:&#x27;理综卷&#x27;,c:&#x27;#B9C4CE&#x27;,done:false}],
- &#x27;12-17&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;,done:false},{s:900,e:960,n:&#x27;英语听力&#x27;,c:&#x27;#E3CD9E&#x27;,done:false},{s:1260,e:1320,n:&#x27;周页&#x27;,c:&#x27;#C9D6BF&#x27;,done:false}],
- &#x27;12-18&#x27;:[{s:510,e:660,n:&#x27;理综&#x27;,c:&#x27;#CBBBD0&#x27;,done:false},{s:960,e:1020,n:&#x27;出门&#x27;,c:&#x27;#D6D2BC&#x27;,done:false}],
- &#x27;12-19&#x27;:[{s:420,e:480,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;,done:false},{s:1200,e:1290,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;,done:false}],
- &#x27;12-20&#x27;:[{s:600,e:660,n:&#x27;休息&#x27;,c:&#x27;#D6D2BC&#x27;,done:false}]
-};
+const MN=[&#x27;一月&#x27;,&#x27;二月&#x27;,&#x27;三月&#x27;,&#x27;四月&#x27;,&#x27;五月&#x27;,&#x27;六月&#x27;,&#x27;七月&#x27;,&#x27;八月&#x27;,&#x27;九月&#x27;,&#x27;十月&#x27;,&#x27;十一月&#x27;,&#x27;十二月&#x27;];
 
 const FEST={ &#x27;1-1&#x27;:&#x27;元旦&#x27;,&#x27;2-17&#x27;:&#x27;春节&#x27;,&#x27;4-5&#x27;:&#x27;清明&#x27;,&#x27;5-1&#x27;:&#x27;劳动&#x27;,&#x27;6-19&#x27;:&#x27;端午&#x27;,&#x27;9-25&#x27;:&#x27;中秋&#x27;,&#x27;10-1&#x27;:&#x27;国庆&#x27; };
 const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
 let curY=new Date().getFullYear();
-let store={};
-try{ store=JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;); }catch(e){ store={}; }
+let store={}, storeBroken=false;
+function refreshStore(){
+  const r=yxRead(SK,{});
+  storeBroken=!r.ok;
+  store=(r.ok&amp;&amp;r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{};
+}
+refreshStore();
 
 function blocksOf(mo,doy){
-  const k=mo+&#x27;-&#x27;+doy;
+  const k=mo+&#x27;-&#x27;+pad(doy);
   const memo=store[k];
-  if(memo &amp;&amp; memo.length) return memo;
-  /* 样张只属于 2026 这一年，别的年份是干净的空纸 */
-  return curY===2026?(SAMPLE[k]||[]):[];
+  return Array.isArray(memo)?memo:[];
 }
 function mixColor(bs){
   const w={}; let total=0;
@@ -4096,6 +4102,7 @@ function shiftYear(dirn){
 }
 
 function render(dir){
+  refreshStore();
   const y=curY;
   const t=new Date(); const td={y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()};
   if(!dragging) buildStack(y);
@@ -4156,7 +4163,8 @@ function render(dir){
     g.appendChild(mo);
   }
 
-  document.getElementById(&#x27;ynote&#x27;).textContent=daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;&#x27;;
+  const yn=document.getElementById(&#x27;ynote&#x27;);
+  if(yn) yn.textContent = storeBroken ? &#x27;记录暂时读不出来&#x27; : (daysWith? (&#x27;写了 &#x27;+daysWith+&#x27; 天&#x27;) : &#x27;这一年还没有落笔&#x27;);
 
   if(dir){ g.classList.remove(&#x27;in&#x27;,&#x27;inR&#x27;); void g.offsetWidth; g.classList.add(dir&gt;0?&#x27;inR&#x27;:&#x27;in&#x27;); }
 }
@@ -4555,6 +4563,36 @@ body{
 (function(){
   &#x27;use strict&#x27;;
   var SK=&#x27;yexike_v1&#x27;;
+  /* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+  var yxParseSaidAt=0;
+  function yxSay(m){
+    m=m||&#x27;这次没存上&#x27;;
+    try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+    try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+      d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+      document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+  }
+  function yxFail(e){
+    var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+    if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+    else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+    yxSay(m);
+  }
+  function yxRead(key,fallback){
+    try{
+      var raw=localStorage.getItem(key);
+      if(raw==null) return {ok:true,data:fallback};
+      try{ return {ok:true,data:JSON.parse(raw)}; }
+      catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+    }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+  }
+  function yxReadText(key,fallback){
+    try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+    catch(e){ yxFail(e); return fallback; }
+  }
+  function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
   var el=function(id){ return document.getElementById(id); };
   var num=el(&#x27;num&#x27;), unit=el(&#x27;unit&#x27;), arc=el(&#x27;arc&#x27;), opts=el(&#x27;opts&#x27;), log=el(&#x27;log&#x27;), foot=el(&#x27;foot&#x27;);
   var goBtn=el(&#x27;go&#x27;), stopBtn=el(&#x27;stop&#x27;), mid=el(&#x27;mid&#x27;);
@@ -4572,15 +4610,16 @@ body{
   })();
 
   /* ---------- 数据 ---------- */
-  var recs=[];
-  try{
-    var o=JSON.parse(localStorage.getItem(SK)||&#x27;null&#x27;);
+  var recs=[], loadBroken=false;
+  var rr=yxRead(SK,null);
+  if(rr.ok){
+    var o=rr.data;
     if(o&amp;&amp;o.r) recs=o.r.map(function(r){
       if(r.d&amp;&amp;r.d.length===5) r.d=(new Date().getFullYear())+&#x27;-&#x27;+r.d;
       return r;
     });
-  }catch(e){}
-  function save(){ try{ localStorage.setItem(SK,JSON.stringify({r:recs})); }catch(e){} }
+  }else loadBroken=true;
+  function save(){ if(loadBroken){ yxFail(); return; } yxWrite(SK,{r:recs}); }
 
   function paintLog(){
     var k=dayKey(), mine=recs.filter(function(r){ return r.d===k; });
@@ -5044,6 +5083,36 @@ body{
 (function(){
   &#x27;use strict&#x27;;
   var SK=&#x27;yexibei_v1&#x27;;
+  /* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+  var yxParseSaidAt=0;
+  function yxSay(m){
+    m=m||&#x27;这次没存上&#x27;;
+    try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+    try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+      d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+      document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+  }
+  function yxFail(e){
+    var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+    if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+    else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+    yxSay(m);
+  }
+  function yxRead(key,fallback){
+    try{
+      var raw=localStorage.getItem(key);
+      if(raw==null) return {ok:true,data:fallback};
+      try{ return {ok:true,data:JSON.parse(raw)}; }
+      catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+    }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+  }
+  function yxReadText(key,fallback){
+    try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+    catch(e){ yxFail(e); return fallback; }
+  }
+  function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
   var el=function(id){ return document.getElementById(id); };
   var sheet=el(&#x27;sheet&#x27;), list=el(&#x27;list&#x27;), big=el(&#x27;big&#x27;), rundown=el(&#x27;rundown&#x27;);
   var foot=el(&#x27;footsum&#x27;);
@@ -5060,18 +5129,19 @@ body{
   function money(v){ return (v&lt;0?&#x27;+&#x27;:&#x27;−&#x27;)+fmt(Math.abs(v)); }
 
   var budget=0;   /* 0 = 还没设过，纸脚不显示／500 */
-  try{ var bv=parseFloat(localStorage.getItem(&#x27;yexibei_budget&#x27;)); if(bv&gt;0) budget=bv; }catch(e){}
+  var bv=parseFloat(yxReadText(&#x27;yexibei_budget&#x27;,&#x27;&#x27;)); if(bv&gt;0) budget=bv;
 
-  var items=[];
-  try{
-    var o=JSON.parse(localStorage.getItem(SK)||&#x27;null&#x27;);
+  var items=[], loadBroken=false;
+  var rr=yxRead(SK,null);
+  if(rr.ok){
+    var o=rr.data;
     if(o&amp;&amp;o.i) items=o.i.map(function(x,i){
       if(x.d&amp;&amp;x.d.length===5) x.d=(new Date()).getFullYear()+&#x27;-&#x27;+x.d;
       if(!x.id) x.id=&#x27;o&#x27;+i+x.d+x.t;
       return x;
     });
-  }catch(e){}
-  function save(){ try{ localStorage.setItem(SK,JSON.stringify({i:items})); }catch(e){} }
+  }else loadBroken=true;
+  function save(){ if(loadBroken){ yxFail(); return; } yxWrite(SK,{i:items}); }
 
   function selKey(){ return curY+&#x27;-&#x27;+two(curM)+&#x27;-&#x27;+two(curD); }
 
@@ -5484,8 +5554,8 @@ body{
   function commit(){
     var v=parseFloat(String(amt.value).replace(/[^\d.]/g,&#x27;&#x27;));
     if(padMode===&#x27;budget&#x27;){
-      if(v&gt;0){ budget=v; try{ localStorage.setItem(&#x27;yexibei_budget&#x27;,String(v)); }catch(e){} }
-      else if(String(amt.value).trim()===&#x27;0&#x27;){ budget=0; try{ localStorage.removeItem(&#x27;yexibei_budget&#x27;); }catch(e){} }
+      if(v&gt;0){ budget=v; yxWriteText(&#x27;yexibei_budget&#x27;,v); }
+      else if(String(amt.value).trim()===&#x27;0&#x27;){ budget=0; yxRemove(&#x27;yexibei_budget&#x27;); }
       paint(); close(); return;
     }
     if(!v||v&lt;=0){ close(); return; }
@@ -5744,7 +5814,7 @@ body{
       if(items.length &amp;&amp; !confirm(&#x27;会用这 &#x27;+clean.length+&#x27; 笔替换掉现有的 &#x27;+items.length+&#x27; 笔，确定？&#x27;)) return;
       items=clean; lastDel=null;
       var b=parseFloat(o.budget);
-      if(isFinite(b)&amp;&amp;b&gt;0){ budget=b; try{ localStorage.setItem(&#x27;yexibei_budget&#x27;,String(b)); }catch(e){} }
+      if(isFinite(b)&amp;&amp;b&gt;0){ budget=b; yxWriteText(&#x27;yexibei_budget&#x27;,b); }
       save(); paint(); shut();
       toast(&#x27;已恢复 &#x27;+clean.length+&#x27; 笔&#x27;);
     }
@@ -5948,76 +6018,52 @@ body{
 &lt;script&gt;
 /* ============ 我：把写过的那一叠纸缩小，摊在面前 ============ */
 const SK=&#x27;yexiday_v1&#x27;;
+/* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+var yxParseSaidAt=0;
+function yxSay(m){
+  m=m||&#x27;这次没存上&#x27;;
+  try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+  try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+    d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+}
+function yxFail(e){
+  var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+  if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+  else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+  yxSay(m);
+}
+function yxRead(key,fallback){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw==null) return {ok:true,data:fallback};
+    try{ return {ok:true,data:JSON.parse(raw)}; }
+    catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+  }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+}
+function yxReadText(key,fallback){
+  try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+  catch(e){ yxFail(e); return fallback; }
+}
+function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
+
 const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
 let curY=new Date().getFullYear();
-let store={};
-try{ store=JSON.parse(localStorage.getItem(SK)||&#x27;{}&#x27;); }catch(e){ store={}; }
+let store={}, storeBroken=false;
+function refreshStore(){
+  const r=yxRead(SK,{});
+  storeBroken=!r.ok;
+  store=(r.ok&amp;&amp;r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{};
+}
+refreshStore();
 
-const SAMPLE={
- &#x27;1-6&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;1-7&#x27;:[{s:480,e:600,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;1-12&#x27;:[{s:600,e:720,n:&#x27;语文&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;1-19&#x27;:[{s:480,e:600,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;},{s:780,e:900,n:&#x27;物理&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;1-23&#x27;:[{s:540,e:660,n:&#x27;理综&#x27;,c:&#x27;#CBBBD0&#x27;}],
- &#x27;2-3&#x27;:[{s:600,e:720,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;2-11&#x27;:[{s:540,e:690,n:&#x27;理综&#x27;,c:&#x27;#CBBBD0&#x27;},{s:840,e:960,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;2-17&#x27;:[{s:480,e:600,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;2-24&#x27;:[{s:600,e:780,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;3-3&#x27;:[{s:480,e:600,n:&#x27;函数&#x27;,c:&#x27;#B9C4CE&#x27;},{s:720,e:840,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;3-9&#x27;:[{s:540,e:660,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;3-14&#x27;:[{s:540,e:720,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;3-22&#x27;:[{s:600,e:780,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;},{s:900,e:960,n:&#x27;听力&#x27;,c:&#x27;#CBBBD0&#x27;}],
- &#x27;4-8&#x27;:[{s:540,e:660,n:&#x27;导数&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;4-17&#x27;:[{s:480,e:600,n:&#x27;完形&#x27;,c:&#x27;#E3CD9E&#x27;},{s:660,e:780,n:&#x27;实验题&#x27;,c:&#x27;#C9D6BF&#x27;},{s:900,e:1020,n:&#x27;错题&#x27;,c:&#x27;#D6D2BC&#x27;}],
- &#x27;4-26&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;5-5&#x27;:[{s:600,e:720,n:&#x27;圆锥曲线&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;5-12&#x27;:[{s:540,e:600,n:&#x27;词组&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;5-19&#x27;:[{s:480,e:600,n:&#x27;真题&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;5-24&#x27;:[{s:480,e:660,n:&#x27;理综&#x27;,c:&#x27;#D9B6A8&#x27;},{s:780,e:900,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;}],
- &#x27;6-7&#x27;:[{s:540,e:780,n:&#x27;真题&#x27;,c:&#x27;#B9C4CE&#x27;},{s:840,e:960,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;6-12&#x27;:[{s:600,e:720,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;6-18&#x27;:[{s:600,e:720,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;7-2&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;},{s:720,e:840,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;7-15&#x27;:[{s:480,e:600,n:&#x27;整理错题&#x27;,c:&#x27;#D6D2BC&#x27;}],
- &#x27;8-3&#x27;:[{s:600,e:720,n:&#x27;函数&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;8-9&#x27;:[{s:540,e:660,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;8-21&#x27;:[{s:540,e:660,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;},{s:780,e:900,n:&#x27;物理&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;9-1&#x27;:[{s:480,e:600,n:&#x27;开学&#x27;,c:&#x27;#D6D2BC&#x27;}],
- &#x27;9-8&#x27;:[{s:540,e:720,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;},{s:840,e:960,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;9-16&#x27;:[{s:540,e:720,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;},{s:840,e:960,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;9-23&#x27;:[{s:480,e:600,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;9-28&#x27;:[{s:600,e:780,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;10-6&#x27;:[{s:600,e:780,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;10-12&#x27;:[{s:540,e:660,n:&#x27;导数&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;10-18&#x27;:[{s:480,e:600,n:&#x27;完形&#x27;,c:&#x27;#E3CD9E&#x27;},{s:660,e:780,n:&#x27;实验题&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;10-25&#x27;:[{s:480,e:600,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;},{s:660,e:780,n:&#x27;听力&#x27;,c:&#x27;#CBBBD0&#x27;}],
- &#x27;10-30&#x27;:[{s:540,e:720,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;11-5&#x27;:[{s:480,e:600,n:&#x27;真题&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;11-9&#x27;:[{s:540,e:660,n:&#x27;导数&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;11-14&#x27;:[{s:600,e:720,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;11-20&#x27;:[{s:480,e:660,n:&#x27;理综&#x27;,c:&#x27;#D9B6A8&#x27;},{s:780,e:900,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;},{s:960,e:1080,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;11-27&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-13&#x27;:[{s:510,e:585,n:&#x27;语文&#x27;,c:&#x27;#D8C3AC&#x27;},{s:690,e:780,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-14&#x27;:[{s:450,e:465,n:&#x27;晨读&#x27;,c:&#x27;#D8C3AC&#x27;},{s:540,e:630,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;},{s:900,e:990,n:&#x27;化学&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;12-15&#x27;:[{s:480,e:600,n:&#x27;圆锥曲线&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-16&#x27;:[{s:390,e:450,n:&#x27;晨读&#x27;,c:&#x27;#D8C3AC&#x27;},{s:850,e:940,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;},{s:960,e:1080,n:&#x27;理综卷&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-1&#x27;:[{s:540,e:660,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-2&#x27;:[{s:600,e:720,n:&#x27;英语&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;12-4&#x27;:[{s:480,e:600,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;},{s:840,e:960,n:&#x27;物理&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;12-5&#x27;:[{s:540,e:720,n:&#x27;真题&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;12-7&#x27;:[{s:600,e:720,n:&#x27;化学&#x27;,c:&#x27;#C9D6BF&#x27;}],
- &#x27;12-8&#x27;:[{s:480,e:600,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;},{s:780,e:900,n:&#x27;阅读&#x27;,c:&#x27;#E3CD9E&#x27;}],
- &#x27;12-9&#x27;:[{s:540,e:660,n:&#x27;默写&#x27;,c:&#x27;#D8C3AC&#x27;}],
- &#x27;12-10&#x27;:[{s:600,e:780,n:&#x27;整套卷&#x27;,c:&#x27;#D9B6A8&#x27;}],
- &#x27;12-11&#x27;:[{s:480,e:600,n:&#x27;背单词&#x27;,c:&#x27;#D6D2BC&#x27;},{s:660,e:780,n:&#x27;错题&#x27;,c:&#x27;#B9C4CE&#x27;}],
- &#x27;12-12&#x27;:[{s:540,e:720,n:&#x27;数学&#x27;,c:&#x27;#B9C4CE&#x27;}]
-};
 
 function blocksOf(mo,doy){
-  const k=mo+&#x27;-&#x27;+doy;
+  const k=mo+&#x27;-&#x27;+pad(doy);
   const memo=store[k];
-  if(memo &amp;&amp; memo.length) return memo;
-  return curY===2026?(SAMPLE[k]||[]):[];
+  return Array.isArray(memo)?memo:[];
 }
 function mixColor(bs){
   const w={};
@@ -6033,6 +6079,7 @@ function hex2rgb(h){
 const ROTS=[-1.5,.9,.5,-.8,1.3,-.6,1.0,-1.2,.7,-.7,1.4,-1.0];
 
 function render(){
+  refreshStore();
   const y=curY;
   const t=new Date(); const td={y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()};
   const stack=document.getElementById(&#x27;stack&#x27;);
@@ -6079,7 +6126,7 @@ function render(){
   }
 
   const mn=document.getElementById(&#x27;mnote&#x27;);
-  if(mn) mn.textContent = daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;&#x27;;
+  if(mn) mn.textContent = storeBroken ? &#x27;记录暂时读不出来&#x27; : (daysWith? (&#x27;写了 &#x27;+daysWith+&#x27; 天&#x27;) : &#x27;还没有落笔&#x27;);
 }
 
 /* 点一张纸：掀起来一下，再进那个月 */
@@ -6089,7 +6136,9 @@ document.getElementById(&#x27;stack&#x27;).addEventListener(&#x27;click&#x27;,fu
   leaf.classList.add(&#x27;push&#x27;);
   setTimeout(function(){
     leaf.classList.remove(&#x27;push&#x27;);
-    location.href=&#x27;paper-month.html?d=&#x27;+curY+&#x27;-&#x27;+pad(+leaf.dataset.m)+&#x27;-01&#x27;;
+    var ym=curY+&#x27;-&#x27;+pad(+leaf.dataset.m);
+    if(window.parent!==window){ try{ parent.postMessage({t:&#x27;openMonth&#x27;,ym:ym},&#x27;*&#x27;); }catch(e){} return; }
+    location.href=&#x27;paper-month.html?d=&#x27;+ym+&#x27;-01&#x27;;
   },200);
 });
 
@@ -6162,8 +6211,17 @@ render();
     go(b.dataset.go);
   });
   var TONE0='#F3EFE6';
+  var toastEl=document.getElementById('toast'), toastT=0;
+  function say(msg){
+    if(!toastEl) return;
+    toastEl.textContent=msg||'这次没存上';
+    toastEl.classList.add('on');
+    clearTimeout(toastT);
+    toastT=setTimeout(function(){ toastEl.classList.remove('on'); },2800);
+  }
   window.addEventListener('message',function(e){
     var m=e.data||{};
+    if(m.t==='saveFail'){ say(m.m||'这次没存上'); return; }
     if(m.t==='tone'){
       if(!pages[cur]||e.source!==pages[cur].contentWindow) return;
       var c2=m.c||[243,239,230];
