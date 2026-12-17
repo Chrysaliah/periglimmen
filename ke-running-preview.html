@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>刻 · 正在走的三种样子（样稿）</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+SC:wght@300;400&display=swap">
+<style>
+/* ===========================================================
+   样稿外壳（这一层只是给你看样稿用的，不会进到应用里）
+   =========================================================== */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+/* 缩放：宽度够就四台并排，不够就缩到能放下为止，再窄就左右拖 */
+:root{--z:.86}
+body{
+  background:#E9E5DA;
+  font-family:"Noto Serif SC",Georgia,serif;
+  color:rgba(58,52,42,.86);
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:1760px;margin:0 auto;padding:34px 36px 120px}
+
+/* --- 页头 --- */
+.top{display:flex;align-items:flex-start;gap:30px;flex-wrap:wrap;margin-bottom:26px}
+.ttl{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:40px;letter-spacing:.06em;
+  color:rgba(46,42,34,.90);line-height:1.1;margin:0 0 10px}
+.ttl s{text-decoration:none;font-family:"Noto Serif SC",serif;font-size:15px;font-weight:300;
+  letter-spacing:.22em;color:rgba(58,52,42,.40);display:block;margin-top:10px}
+.lead{font-size:13.5px;line-height:2;letter-spacing:.04em;color:rgba(58,52,42,.66);max-width:640px;margin:0}
+.lead b{font-weight:400;color:rgba(58,52,42,.90)}
+.ctrl{margin-left:auto;display:flex;gap:0;border:.5px solid rgba(58,52,42,.22)}
+.ctrl button{font-family:"Noto Serif SC",serif;font-weight:300;font-size:11px;letter-spacing:.12em;
+  background:transparent;color:rgba(58,52,42,.55);border:0;border-left:.5px solid rgba(58,52,42,.14);
+  padding:9px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent;transition:color .2s,background .2s}
+.ctrl button:first-child{border-left:0}
+.ctrl button:hover{color:rgba(58,52,42,.88)}
+.ctrl button.on{background:rgba(58,52,42,.86);color:#F6F0E4}
+
+/* --- 章 --- */
+.chap{display:flex;align-items:baseline;gap:14px;margin:46px 0 20px;
+  border-top:.5px solid rgba(58,52,42,.16);padding-top:16px}
+.chap em{font-family:"Cormorant Garamond",Georgia,serif;font-style:normal;font-weight:300;
+  font-size:22px;letter-spacing:.1em;color:rgba(58,52,42,.42)}
+.chap h2{font-family:"Noto Serif SC",serif;font-weight:300;font-size:14px;letter-spacing:.2em;
+  color:rgba(58,52,42,.82);margin:0}
+.chap span{font-size:11.5px;letter-spacing:.06em;color:rgba(58,52,42,.42);margin-left:auto}
+
+/* --- 并排 --- */
+.row{display:flex;gap:26px;align-items:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:10px}
+
+/* --- 一个格子 --- */
+.col{flex:none;width:calc(390px * var(--z))}
+.colhd{display:flex;align-items:baseline;gap:8px;margin-bottom:11px;height:22px}
+.colhd i{font-family:"Cormorant Garamond",Georgia,serif;font-style:normal;font-size:15px;
+  letter-spacing:.14em;color:rgba(58,52,42,.40)}
+.colhd b{font-family:"Noto Serif SC",serif;font-weight:300;font-size:13px;letter-spacing:.14em;
+  color:rgba(58,52,42,.86)}
+.colhd u{text-decoration:none;font-size:10.5px;letter-spacing:.08em;color:rgba(58,52,42,.36);margin-left:auto}
+.note{margin-top:13px;font-size:11.5px;line-height:1.95;letter-spacing:.03em;color:rgba(58,52,42,.60)}
+.note dt{font-size:10px;letter-spacing:.16em;color:rgba(58,52,42,.34);margin-top:7px}
+.note dd{margin:1px 0 0;font-size:11.5px;color:rgba(58,52,42,.66);line-height:1.85}
+.note dd.warn{color:rgba(150,72,50,.72)}
+
+/* --- 电话框 --- */
+/* 手机框：按 --z 缩放，外面的槽位跟着一起缩，四台始终对齐 */
+.phslot{position:relative;width:100%;height:calc(844px * var(--z))}
+.ph{width:390px;height:844px;position:absolute;left:0;top:0;overflow:hidden;
+  transform:scale(var(--z));transform-origin:0 0;
+  background:#F6F3EC;
+  box-shadow:0 1px 2px rgba(60,48,36,.16),0 18px 34px rgba(60,48,36,.14);
+  outline:.5px solid rgba(58,52,42,.16);outline-offset:0}
+
+/* 底部五个入口（跟真页一样：58px，随纸的色走） */
+.ph-nav{position:absolute;left:0;right:0;bottom:0;height:58px;background:#F6F3EC;
+  display:flex;align-items:center;justify-content:center;gap:44px;z-index:900}
+.ph-nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
+  color:rgba(58,52,42,.46)}
+.ph-nav b svg{width:23px;height:23px;display:block}
+.ph-nav b.on{color:rgba(58,52,42,.90)}
+
+/* 纸外的台面 */
+.ph-stage{position:absolute;left:0;right:0;top:0;height:786px;overflow:hidden;
+  background:
+    radial-gradient(900px 620px at 12% -4%, #EAF1EE 0%, rgba(234,241,238,0) 62%),
+    radial-gradient(900px 620px at 90% 4%, #F3EDF5 0%, rgba(243,237,245,0) 60%),
+    #F6F3EC}
+
+/* ===========================================================
+   纸 —— 下面这一整段是从「刻」页原样搬过来的尺寸和颜色
+   =========================================================== */
+.sheet{position:absolute;left:calc(50% - 179.4px);top:calc(50% - 263.8px);
+  width:358.8px;height:527.6px;background-color:#F6F0E4;overflow:hidden;
+  --p:0;user-select:none;
+  filter:drop-shadow(0 1px 1.4px rgba(60,48,36,.13)) drop-shadow(0 10px 20px rgba(60,48,36,.11))}
+/* 纸纹：真页用的是一张外部纸纹图，这里用极淡的墨斑代替，体积为 0、不联网 */
+.sheet::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120px 90px at 22% 28%, rgba(58,52,42,.016), transparent 70%),
+    radial-gradient(150px 110px at 78% 62%, rgba(58,52,42,.013), transparent 72%),
+    radial-gradient(180px 130px at 44% 88%, rgba(58,52,42,.012), transparent 74%),
+    radial-gradient(200px 160px at 90% 12%, rgba(58,52,42,.010), transparent 76%)}
+
+.s-geo{position:absolute;left:8.5%;top:5.6%;z-index:7;font-family:"Cormorant Garamond",Georgia,serif;
+  font-weight:400;font-size:8px;letter-spacing:.16em;color:rgba(58,52,42,.48)}
+.s-brand{position:absolute;right:8.6%;top:5.4%;z-index:7;font-family:"Noto Serif SC",Georgia,serif;
+  font-weight:300;font-size:7.8px;line-height:1.7;letter-spacing:.1em;
+  color:rgba(58,52,42,.44);text-align:center;white-space:nowrap}
+.s-head{position:absolute;left:8.5%;right:8.5%;top:11.4%;z-index:7;display:flex;
+  align-items:baseline;justify-content:space-between}
+.s-hd{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:27px;
+  letter-spacing:.04em;color:rgba(58,52,42,.80);line-height:1}
+.s-hd s{font-size:15px;opacity:.42;text-decoration:none;margin-left:2px}
+.s-hw{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.4px;
+  letter-spacing:.14em;color:rgba(58,52,42,.40)}
+
+/* 现在的那一圈 */
+.s-ring{position:absolute;left:50%;top:15.6%;width:204px;height:204px;margin-left:-102px;z-index:6}
+.s-ring svg{position:absolute;inset:0;width:204px;height:204px;transform:rotate(-90deg)}
+.s-ring circle{fill:none;stroke-width:1.4}
+.s-ring .bgc{stroke:rgba(58,52,42,.10)}
+.s-ring .fgc{stroke:rgba(58,52,42,.78);stroke-linecap:round}
+
+/* 数字那块（位置和真页完全一致） */
+.s-mid{position:absolute;left:50%;top:15.6%;width:204px;height:204px;margin-left:-102px;z-index:8;
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+.s-num{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:44px;line-height:1;
+  letter-spacing:.02em;color:rgba(46,42,34,.92);font-variant-numeric:tabular-nums}
+.s-num.dim{color:rgba(46,42,34,.52)}
+.s-unit{margin-top:7px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.6px;
+  letter-spacing:.26em;text-indent:.26em;color:rgba(58,52,42,.34)}
+
+.s-opts{position:absolute;left:0;right:0;top:60.6%;z-index:6;display:flex;justify-content:center;gap:25px}
+.s-opts b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:12.2px;
+  letter-spacing:.03em;color:rgba(58,52,42,.28);position:relative;padding-bottom:4px}
+.s-opts b.on{color:rgba(58,52,42,.84)}
+.s-opts b.on::after{content:"";position:absolute;left:50%;bottom:0;width:10px;height:.8px;
+  transform:translateX(-50%);background:rgba(58,52,42,.44)}
+
+.s-ctrls{position:absolute;left:0;right:0;top:68.4%;z-index:6;display:flex;
+  justify-content:center;align-items:center;gap:46px}
+.s-ctrls b{width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.s-ctrls .ic{fill:rgba(58,52,42,.62)}
+.s-ctrls b.off .ic{fill:rgba(58,52,42,.15)}
+
+.s-log{position:absolute;left:8.5%;right:8.5%;top:76.4%;bottom:8%;z-index:6;overflow:hidden}
+.s-rec{display:flex;align-items:center;gap:9px;padding:5.4px 0;border-bottom:.4px solid rgba(58,52,42,.055)}
+.s-rec i{width:1px;height:9px;background:rgba(58,52,42,.20);flex:none}
+.s-sp{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.8px;
+  letter-spacing:.05em;color:rgba(58,52,42,.44);font-variant-numeric:tabular-nums}
+.s-d{margin-left:auto;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9px;
+  letter-spacing:.08em;color:rgba(58,52,42,.50)}
+.s-empty{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.6px;
+  letter-spacing:.18em;color:rgba(58,52,42,.24);text-align:center;margin-top:6px}
+.s-foot{position:absolute;left:8.5%;bottom:2.2%;z-index:8;font-family:"Noto Serif SC",Georgia,serif;
+  font-weight:300;font-size:7.6px;letter-spacing:.1em;color:rgba(58,52,42,.52);white-space:nowrap}
+
+/* 结束才出现的第二行记录 / 合计 */
+.s-rec.new,.s-foot .b{display:none}
+.sheet[data-done="1"] .s-rec.new{display:flex}
+.sheet[data-done="1"] .s-foot .a{display:none}
+.sheet[data-done="1"] .s-foot .b{display:inline}
+
+/* ===========================================================
+   A · 一笔墨线：数字正下方一根线，随时间长出来
+   =========================================================== */
+.mk-a{position:absolute;left:30.5px;top:44.9%;width:298px;height:0;z-index:9;pointer-events:none}
+.mk-a .ln{position:absolute;left:0;top:-.5px;width:298px;height:1px;background:rgba(58,52,42,.44);
+  transform:scaleX(var(--p));transform-origin:0 50%}
+.mk-a .nb{position:absolute;left:-1px;top:-1.3px;width:6px;height:2.6px;
+  background:rgba(58,52,42,.64);border-radius:1.3px;
+  transform:translateX(calc(var(--p) * 298px))}
+.sheet[data-done="1"] .mk-a .ln,
+.sheet[data-done="1"] .mk-a .nb{opacity:0;transition:opacity .75s ease .18s}
+
+/* ===========================================================
+   B · 洇开的墨点：数字下方一点墨，慢慢吃进纸里
+   =========================================================== */
+.mk-b{position:absolute;left:50%;top:45.6%;width:0;height:0;z-index:9;pointer-events:none}
+.mk-b i{position:absolute;left:0;top:0;display:block;border-radius:50%}
+.mk-b .b1{width:40px;height:35px;margin:-17.5px 0 0 -20px;
+  background:radial-gradient(closest-side,rgba(58,52,42,.42),rgba(58,52,42,.26) 42%,rgba(58,52,42,.09) 64%,rgba(58,52,42,0) 78%);
+  transform:scale(calc(.26 + .74 * var(--p)))}
+.mk-b .b2{width:27px;height:23px;margin:-11.5px 0 0 -13.5px;
+  background:radial-gradient(closest-side,rgba(58,52,42,.30),rgba(58,52,42,.15) 48%,rgba(58,52,42,0) 78%);
+  transform:translate(calc(-5px * var(--p)),calc(3px * var(--p))) scale(calc(.32 + .68 * var(--p)))}
+.mk-b .b3{width:17px;height:15px;margin:-7.5px 0 0 -8.5px;
+  background:radial-gradient(closest-side,rgba(58,52,42,.26),rgba(58,52,42,.11) 50%,rgba(58,52,42,0) 80%);
+  transform:translate(calc(4px * var(--p)),calc(-5px * var(--p))) scale(calc(.40 + .60 * var(--p)))}
+.mk-b{transition:opacity 1.1s ease .15s}
+.sheet[data-done="1"] .mk-b{opacity:0}
+
+/* ===========================================================
+   C · 纸的呼吸：数字背后那块纸，浓淡极轻地变
+   =========================================================== */
+.mk-c{position:absolute;left:50%;top:35%;width:296px;height:228px;margin:-114px 0 0 -148px;z-index:5;
+  pointer-events:none;opacity:calc(.28 + .42 * var(--p));transition:opacity 1.4s ease}
+.mk-c .w{position:absolute;inset:0;
+  background:radial-gradient(closest-side,rgba(58,52,42,.062),rgba(58,52,42,.030) 54%,rgba(58,52,42,0) 78%);
+  animation:breath 8.6s ease-in-out infinite;will-change:transform}
+@keyframes breath{0%,100%{transform:scale(.982)}50%{transform:scale(1.032)}}
+.sheet[data-done="1"] .mk-c{opacity:0}
+
+/* ===========================================================
+   下面几块是说明文字
+   =========================================================== */
+.strip{display:flex;gap:22px;overflow-x:auto;padding-bottom:8px}
+.still{flex:none;width:calc(390px * var(--z))}
+.mo{display:flex;align-items:baseline;gap:7px;margin-bottom:9px}
+.mo b{font-family:"Noto Serif SC",serif;font-weight:300;font-size:11.5px;letter-spacing:.14em;
+  color:rgba(58,52,42,.80)}
+.mo u{text-decoration:none;font-family:"Cormorant Garamond",Georgia,serif;font-size:12px;
+  letter-spacing:.08em;color:rgba(58,52,42,.38)}
+.cap{margin-top:9px;font-size:10.8px;line-height:1.8;letter-spacing:.03em;color:rgba(58,52,42,.52)}
+
+/* 推荐 */
+.rec{border:.5px solid rgba(58,52,42,.22);padding:26px 28px;background:rgba(246,240,228,.55)}
+.rec .pick{display:flex;align-items:baseline;gap:12px;margin-bottom:14px}
+.rec .pick b{font-family:"Noto Serif SC",serif;font-weight:300;font-size:17px;letter-spacing:.16em;
+  color:rgba(46,42,34,.92)}
+.rec .pick u{text-decoration:none;font-size:11px;letter-spacing:.18em;color:rgba(58,52,42,.36)}
+.rec ol{margin:0;padding-left:0;list-style:none;counter-reset:r}
+.rec li{counter-increment:r;position:relative;padding-left:26px;font-size:12.5px;line-height:1.95;
+  letter-spacing:.03em;color:rgba(58,52,42,.68);margin-bottom:9px}
+.rec li::before{content:counter(r);position:absolute;left:0;top:1px;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:12px;color:rgba(58,52,42,.30)}
+.rec li b{font-weight:400;color:rgba(58,52,42,.90)}
+
+/* 表 */
+.tbl{width:100%;border-collapse:collapse;font-size:11.5px}
+.tbl th{font-family:"Noto Serif SC",serif;font-weight:300;font-size:10px;letter-spacing:.16em;
+  color:rgba(58,52,42,.34);text-align:left;padding:0 14px 9px 0;border-bottom:.5px solid rgba(58,52,42,.20)}
+.tbl td{padding:11px 14px 11px 0;border-bottom:.4px solid rgba(58,52,42,.08);
+  color:rgba(58,52,42,.62);line-height:1.7;vertical-align:top}
+.tbl td:first-child{color:rgba(58,52,42,.86);white-space:nowrap}
+.tbl tr:last-child td{border-bottom:0}
+
+/* 规则 */
+.rules{display:flex;flex-wrap:wrap;gap:0 40px}
+.rules div{width:calc(50% - 20px);padding:11px 0;border-bottom:.4px solid rgba(58,52,42,.08);
+  font-size:11.8px;line-height:1.8;color:rgba(58,52,42,.62)}
+.rules div b{display:block;font-weight:300;font-size:11px;letter-spacing:.12em;color:rgba(58,52,42,.36);
+  margin-bottom:2px}
+.hint{font-size:10.5px;letter-spacing:.06em;color:rgba(58,52,42,.38);line-height:1.9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1 class="ttl">刻 · 正在走<s>三种「时间在走」的样子，挑一个</s></h1>
+      <p class="lead">
+        现在按下开始，中间那圈灰线会一点点补满，数字一秒一秒往下掉。
+        问题是那圈线太细、太匀，<b>看不出它在动</b>——走神回来，分不清是在走还是停了。<br>
+        下面三个方向都是同一件事：<b>把「在走」这件事，用纸和墨说清楚</b>。
+        原来那圈灰线在三个方向里都拿掉了（它算仪表），只留中间的倒计时数字。
+      </p>
+    </div>
+    <div class="ctrl">
+      <button data-z="fit" class="on">适应宽度</button>
+      <button data-z="1">1 倍</button>
+      <button data-z="2">2 倍</button>
+    </div>
+  </div>
+
+  <div class="hint">
+    四台手机是<b>同一个时刻</b>（都走到一半），一起走，方便你横着比。每个方向的下面还有四个时刻的定格。
+    页面按屏幕宽度自动缩放，想看细节点上面的「2 倍」。
+  </div>
+
+  <!-- ================= 并排 ================= -->
+  <div class="chap">
+    <em>一</em><h2>四个并排：同一时刻，长得不一样</h2>
+    <span>都在走，看哪一台你一眼就知道「它在走」</span>
+  </div>
+
+  <div class="row" id="liveRow"></div>
+
+  <!-- ================= 四个时刻 ================= -->
+  <div class="chap">
+    <em>二</em><h2>四个时刻：刚开始 / 一半 / 快结束 / 结束</h2>
+    <span>看它怎么出现，又怎么收回去</span>
+  </div>
+  <div id="strips"></div>
+
+  <!-- ================= 推荐 ================= -->
+  <div class="chap">
+    <em>三</em><h2>我推荐 A · 一笔墨线</h2>
+    <span>理由在下面，都是大白话</span>
+  </div>
+
+  <div class="rec">
+    <div class="pick"><b>A · 一笔墨线</b><u>推荐</u></div>
+    <ol>
+      <li><b>它只往一个方向走。</b>眼睛不用找、不用比、不用算——线长了多少，就是走了多少。放下手机再拿起来，瞄一眼就知道。</li>
+      <li><b>它和这页最贴。</b>这页叫「刻」，本来就该像一支笔在纸上一路写过去。开始就是落笔，结束就是提笔，不用解释。</li>
+      <li><b>它最省电。</b>整页只有一条线在变长，纸的绝大部分一个像素都不动。90 分钟那档一直跑着，也不心疼电。</li>
+      <li><b>它最不容易出错。</b>只有一条线，手机上放大缩小都不会糊；另外两个都是"一片"，在不同屏上深浅容易跑偏。</li>
+      <li><b>改起来最小。</b>只是数字下面多一根线和一个笔尖，别的地方一律不动。</li>
+    </ol>
+    <p class="cap" style="margin-top:14px;font-size:11.5px">
+      B 是第二选择：它最好看，最有纸墨味。但它更像"装饰在动"，读不出还剩多少，你得回头看数字。
+      C 最安静，安静到刚开始那五分钟几乎没有反应——这恰好是现在最大的毛病，所以不选它。
+    </p>
+  </div>
+
+  <!-- ================= 性能 ================= -->
+  <div class="chap">
+    <em>四</em><h2>三个方向，各自要付什么代价</h2>
+    <span>能不能跑满 60 帧、会不会费电、做起来麻不麻烦</span>
+  </div>
+
+  <table class="tbl">
+    <tr><th>方向</th><th>每一帧真正在动的东西</th><th>费不费电</th><th>做起来</th><th>在这套页面里能不能用</th></tr>
+    <tr>
+      <td>A · 一笔墨线</td>
+      <td>一条 1 像素高的线在变长，加一个 6 像素的小笔尖</td>
+      <td>最省。动的面积比一个句号还小，可以交给浏览器自己跑，不用每帧去算</td>
+      <td>最小</td>
+      <td>能。线跟着纸一起缩放不会糊（1 像素的线放大后仍是干净的），放在纸里面不受层级影响</td>
+    </tr>
+    <tr>
+      <td>B · 洇开的墨点</td>
+      <td>三个小墨团同时慢慢放大，边沿本来就淡</td>
+      <td>省。三个小方块，比 A 多一点，但也就一个指甲盖大</td>
+      <td>中等——边沿要反复调，调不好就像"圆点贴纸"而不是墨</td>
+      <td>能。和 A 一样只用缩放和透明，不用每帧重画</td>
+    </tr>
+    <tr>
+      <td>C · 纸的呼吸</td>
+      <td>数字背后一整片 296×228 的浓淡在放大缩小</td>
+      <td>相对最费。动的面积是 A 的上百倍，老手机长时间跑要盯一下发不发热</td>
+      <td>看着简单，其实最难——要淡到不抢数字，又要淡到能看见，参数很窄</td>
+      <td>能。但这一片要压在数字下面，层级要排对，不然会把数字压灰</td>
+    </tr>
+  </table>
+
+  <p class="cap" style="margin-top:16px;max-width:900px">
+    顺带说一句现在真正费电的地方：这页现在<b>每一帧都在改中间那个秒数</b>，一秒改几十次。
+    三个方向都可以顺手改成"数字一秒才变一次，画面交给它自己慢慢动"，比现在还省电。
+  </p>
+
+  <!-- ================= 规则 ================= -->
+  <div class="chap">
+    <em>五</em><h2>几件必须守住的事，三个方向都没碰</h2>
+    <span>逐条对过</span>
+  </div>
+
+  <div class="rules">
+    <div><b>底部五个入口</b>一直在。三个方向都只动纸里面，底部那条从头到尾没碰。</div>
+    <div><b>键盘不遮纸</b>：这页本来就没有输入框，这次也没加任何要打字的东西。</div>
+    <div><b>点「换纸」不立刻收纸</b>：这页没有换纸，不受影响。</div>
+    <div><b>不弹放大镜、不弹选择气泡</b>：新加的东西都不接收点击、不会被选中、也不会被长按。</div>
+    <div><b>没有进度条、没有圆环、没有百分比</b>：三个方向都把原来那圈灰线拿掉了，只剩倒计时数字。</div>
+    <div><b>颜色只有纸和墨</b>：全部是纸的 #F6F0E4 和墨的深浅，没有一个彩色，也没有一处发光。</div>
+    <div><b>不联网</b>：纸纹是用极淡的墨斑画的，不引任何图片；字体沿用现在那条链接。</div>
+    <div><b>一次只改一件事</b>：这次只是样稿，仓库里的文件一个字没动。</div>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* =========================================================
+     一、把「刻」页的纸画出来
+     参数：v = now / A / B / C，p = 走到哪儿了（0~1）
+     ========================================================= */
+  var C = 603.19;
+  function pad(n){ return (n<10?'0':'')+n; }
+
+  var NAV = '<div class="ph-nav">'
+    +'<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg></b>'
+    +'<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg></b>'
+    +'<b class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/></svg></b>'
+    +'<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg></b>'
+    +'<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg></b>'
+    +'</div>';
+
+  var REC1 = '<div class="s-rec"><i></i><span class="s-sp">09:12 — 09:24</span><span class="s-d">12 分</span></div>';
+  var REC2 = '<div class="s-rec new"><i></i><span class="s-sp">22:40 — 23:05</span><span class="s-d">25 分</span></div>';
+
+  function markHTML(v,p,done){
+    if(v==='now'){
+      /* 结束那一下，真页会把圈收回到零 */
+      var off = (C*(1-(done?0:p))).toFixed(2);
+      return '<div class="s-ring"><svg viewBox="0 0 204 204">'
+        +'<circle class="bgc" cx="102" cy="102" r="96"></circle>'
+        +'<circle class="fgc s-arc" cx="102" cy="102" r="96" stroke-dasharray="603.19" stroke-dashoffset="'+off+'"></circle>'
+        +'</svg></div>';
+    }
+    if(v==='A') return '<div class="mk-a"><div class="ln"></div><div class="nb"></div></div>';
+    if(v==='B') return '<div class="mk-b"><i class="b1"></i><i class="b2"></i><i class="b3"></i></div>';
+    if(v==='C') return '<div class="mk-c"><div class="w"></div></div>';
+    return '';
+  }
+
+  function sheetHTML(cfg){
+    var v=cfg.v, p=cfg.p, live=!!cfg.live, done=!!cfg.done;
+    var sec = Math.max(0, Math.round(1500*(1-p)));
+    var digits = done ? '25:00' : pad(Math.floor(sec/60))+':'+pad(sec%60);
+    var unit = done ? '刻下 25 分' : '一刻 · 25 分';
+    var numCls = 's-num'+(done?' dim':'');
+    var foot = done ? '<span class="a">今日 1 刻 · 12 分</span><span class="b">今日 2 刻 · 37 分</span>'
+                    : '<span class="a">今日 1 刻 · 12 分</span><span class="b">今日 2 刻 · 37 分</span>';
+
+    return '<div class="phslot"><div class="ph" data-v="'+v+'">'
+      +'<div class="ph-stage"><div class="sheet"'
+        +(live?' data-live="1"':'')+(done?' data-done="1"':'')
+        +(live?'':' style="--p:'+p+'"')+'>'
+        +'<div class="s-geo">N 26°48′ · E 112°07′</div>'
+        +'<div class="s-brand"><span>叶<br>隙</span></div>'
+        +'<div class="s-head"><div class="s-hd">12<s>/17</s></div><div class="s-hw">Thursday · 2026</div></div>'
+        + markHTML(v,p,done)
+        +'<div class="s-mid"><div class="'+numCls+'">'+digits+'</div><div class="s-unit">'+unit+'</div></div>'
+        +'<div class="s-opts"><b data-m="15">15</b><b data-m="25" class="on">25</b><b data-m="45">45</b><b data-m="90">90</b></div>'
+        +'<div class="s-ctrls">'
+          +'<b id="go"><svg width="15" height="15" viewBox="0 0 15 15"><rect class="ic" x="3.4" y="2.6" width="2.6" height="9.8" rx=".5"/><rect class="ic" x="9" y="2.6" width="2.6" height="9.8" rx=".5"/></svg></b>'
+          +'<b id="stop"><svg width="15" height="15" viewBox="0 0 15 15"><rect class="ic" x="3.6" y="3.6" width="7.8" height="7.8" rx=".6"/></svg></b>'
+        +'</div>'
+        +'<div class="s-log">'+REC1+REC2+'</div>'
+        +'<div class="s-foot">'+foot+'</div>'
+      +'</div></div>'
+      + NAV
+      +'</div></div>';
+  }
+
+  /* =========================================================
+     二、并排四台：一起走
+     ========================================================= */
+  var LIVE = [
+    {v:'now', t:'现状', s:'现在这样', u:'每帧都在补那圈灰线'},
+    {v:'A',   t:'A · 一笔墨线', s:'推荐', u:'数字下面一根线在长'},
+    {v:'B',   t:'B · 洇开的墨点', s:'', u:'数字下面一点墨在化开'},
+    {v:'C',   t:'C · 纸的呼吸', s:'', u:'数字背后的纸在变浓淡'}
+  ];
+
+  var liveRow = document.getElementById('liveRow');
+  var notes = {
+    now: '<dl class="note">'
+        +'<dt>问题在哪</dt>'
+        +'<dd>那圈线一次只走一点点，眼睛分不出"刚才是这儿，现在还是这儿"。</dd>'
+        +'<dt>看起来</dt>'
+        +'<dd>像一根很细的表针，贴着纸边绕，容易被当成装饰花纹。</dd></dl>',
+    A: '<dl class="note">'
+      +'<dt>长在哪儿</dt>'
+      +'<dd>数字正下方，横着一根极细的墨线，从左边往右边长。</dd>'
+      +'<dt>和数字怎么排</dt>'
+      +'<dd>数字在上，"一刻 · 25 分"那行小字在中间，线在小字下面一点。三者居中对齐，谁也不挤谁；线的长度刚好和下面记录那一栏一样宽。</dd>'
+      +'<dt>怎么收回去</dt>'
+      +'<dd>写满最后一点，停半秒，整条线一起淡掉——像笔提起来。同时下面多一行记录。</dd>'
+      +'<dt>看起来</dt>'
+      +'<dd>像一支笔自己在纸上慢慢写过去，笔尖那儿稍微重一点。</dd></dl>',
+    B: '<dl class="note">'
+      +'<dt>长在哪儿</dt>'
+      +'<dd>数字下方正中，一小点墨落在空白处。</dd>'
+      +'<dt>和数字怎么排</dt>'
+      +'<dd>数字在上、小字在下，墨点落在两者下面的空当里，靠中线站，不碰任何文字。整块留白本来就空着，正好给它。</dd>'
+      +'<dt>怎么收回去</dt>'
+      +'<dd>越洇越淡、越洇越开，最后化成一团很浅的痕，再淡掉。记录多一行。</dd>'
+      +'<dt>看起来</dt>'
+      +'<dd>像真有一滴墨掉在纸上，慢慢吃进去。它不告诉你还剩多少，只告诉你"还在走"。</dd>'
+      +'<dt>要留意</dt>'
+      +'<dd class="warn">边沿要调得像墨，不然会变成一颗灰圆点。</dd></dl>',
+    C: '<dl class="note">'
+      +'<dt>长在哪儿</dt>'
+      +'<dd>不在任何地方——是数字背后那一小块纸，整片的浓淡在轻轻变。</dd>'
+      +'<dt>和数字怎么排</dt>'
+      +'<dd>没有图形要排。数字、小字、下面的记录，一个位置都不动。</dd>'
+      +'<dt>怎么收回去</dt>'
+      +'<dd>呼吸慢下来、停住，纸回到原来的颜色，像什么也没发生过。</dd>'
+      +'<dt>看起来</dt>'
+      +'<dd>最安静的一个。纸是变深一点点，不是发光。</dd>'
+      +'<dt>要留意</dt>'
+      +'<dd class="warn">刚开始那五分钟几乎看不出来——这正是现在最大的毛病。</dd></dl>'
+  };
+
+  var html = '';
+  LIVE.forEach(function(it){
+    html += '<div class="col">'
+      +'<div class="colhd"><i>'+it.v.toUpperCase().replace('NOW','—')+'</i><b>'+it.t+'</b><u>'+it.u+'</u></div>'
+      + sheetHTML({v:it.v, p:0.5, live:true})
+      + notes[it.v]
+      +'</div>';
+  });
+  liveRow.innerHTML = html;
+
+  /* =========================================================
+     三、每个方向的四个时刻
+     ========================================================= */
+  var MOMENTS = [
+    {p:0,    key:'刚开始',  t:'00:00', cap:'线刚落下，只有笔尖那么一小段，几乎贴着左边。'},
+    {p:.5,   key:'走过一半', t:'12:30', cap:'线走到中间，位置正好对着数字的正下方，一眼能看出走了一半。'},
+    {p:.92,  key:'快结束',  t:'23:00', cap:'线快顶到右边，只剩最后一点空。这时候你会想把它写完。'},
+    {p:1,    key:'结束',    t:'25:00', cap:'写满后停半秒，整条淡掉，下面多一行"22:40 — 23:05 · 25 分"。'}
+  ];
+  var MOMENTS_B = [
+    {p:0,    key:'刚开始',  t:'00:00', cap:'一小点墨刚落纸，比句号还小。'},
+    {p:.5,   key:'走过一半', t:'12:30', cap:'墨化开了一半，边沿开始发虚，像真的吃进纸里。'},
+    {p:.92,  key:'快结束',  t:'23:00', cap:'一整团浅墨，颜色最深的地方在中间。'},
+    {p:1,    key:'结束',    t:'25:00', cap:'化到最开，慢慢淡掉；下面多一行记录。'}
+  ];
+  var MOMENTS_C = [
+    {p:0,    key:'刚开始',  t:'00:00', cap:'几乎看不出变化——这是它最弱的地方。'},
+    {p:.5,   key:'走过一半', t:'12:30', cap:'数字背后那圈纸，比周围略深一点点。'},
+    {p:.92,  key:'快结束',  t:'23:00', cap:'深得最明显的时候，还是淡到不抢数字。'},
+    {p:1,    key:'结束',    t:'25:00', cap:'呼吸停住，纸回到原色，像什么都没发生。'}
+  ];
+
+  var SECTIONS = [
+    {v:'now', t:'现状',       sub:'现在正在走的样子', m:[
+        {p:0,   key:'刚开始',   t:'00:00', cap:'圈上几乎看不出动静——才走了几十分之一，跟没开始一样。'},
+        {p:.5,  key:'走过一半', t:'12:30', cap:'半圈和整圈看着差不多，扫一眼很容易以为快走完了。'},
+        {p:.92, key:'快结束',   t:'23:00', cap:'快补满了，可它一直在补，眼睛记不住刚才补到哪儿。'},
+        {p:1,   key:'结束',     t:'25:00', cap:'圈一下收空，数字回到 25:00 变灰，下面多一行记录。'}
+      ]},
+    {v:'A', t:'A · 一笔墨线', sub:'推荐',   m:MOMENTS},
+    {v:'B', t:'B · 洇开的墨点', sub:'',      m:MOMENTS_B},
+    {v:'C', t:'C · 纸的呼吸',  sub:'',       m:MOMENTS_C}
+  ];
+
+  var strips = document.getElementById('strips');
+  var sh = '';
+  SECTIONS.forEach(function(sec){
+    sh += '<div class="chap" style="margin-top:34px;border-top:0;padding-top:0">'
+       +'<em style="font-size:16px">'+sec.v.toUpperCase().replace('NOW','—')+'</em>'
+       +'<h2 style="font-size:13px">'+sec.t+'</h2>'
+       +'<span>'+(sec.sub||'四个时刻')+'</span></div>';
+    sh += '<div class="strip">';
+    sec.m.forEach(function(x){
+      sh += '<div class="still">'
+        +'<div class="mo"><b>'+x.key+'</b><u>'+x.t+'</u></div>'
+        + sheetHTML({v:sec.v, p:x.p, done:(x.key==='结束')})
+        +'<div class="cap">'+x.cap+'</div>'
+        +'</div>';
+    });
+    sh += '</div>';
+  });
+  strips.innerHTML = sh;
+
+  /* =========================================================
+     四、让并排那四台一起走（一条时间线，四个方向同步）
+     25 分钟压成 24 秒，结束停 2.6 秒再从头
+     ========================================================= */
+  var sheets = [].slice.call(document.querySelectorAll('.sheet[data-live]'));
+  var RUN = 24000, HOLD = 2600, t0 = performance.now();
+
+  function tick(now){
+    var el = (now - t0) % (RUN + HOLD);
+    var p = el / RUN; if(p > 1) p = 1;
+    var done = el > RUN;
+    var d1 = done ? '1' : '0';
+
+    for(var i=0;i<sheets.length;i++){
+      var s = sheets[i];
+      s.style.setProperty('--p', p.toFixed(4));
+      if(s.getAttribute('data-done') !== d1) s.setAttribute('data-done', d1);
+
+      var sec = Math.max(0, Math.round(1500*(1-p)));
+      var str = done ? '25:00' : pad(Math.floor(sec/60))+':'+pad(sec%60);
+      var n = s.querySelector('.s-num');
+      if(n.textContent !== str) n.textContent = str;
+      if(n.classList.contains('dim') !== done) n.classList.toggle('dim', done);
+
+      var u = s.querySelector('.s-unit');
+      var us = done ? '刻下 25 分' : '一刻 · 25 分';
+      if(u.textContent !== us) u.textContent = us;
+
+      var arc = s.querySelector('.s-arc');
+      if(arc) arc.setAttribute('stroke-dashoffset', (done?C:C*(1-p)).toFixed(2));
+    }
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+
+  /* =========================================================
+     五、缩放
+     ========================================================= */
+  var root = document.documentElement;
+  function fit(){
+    var z = (window.innerWidth - 78 - 78) / 1560;
+    z = Math.max(.58, Math.min(1, z));
+    root.style.setProperty('--z', z.toFixed(3));
+  }
+  var btns = document.querySelectorAll('.ctrl button');
+  [].forEach.call(btns, function(b){
+    b.addEventListener('click', function(){
+      [].forEach.call(btns, function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      var v = b.getAttribute('data-z');
+      if(v==='fit'){ fit(); }
+      else { root.style.setProperty('--z', v); }
+    });
+  });
+  fit();
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', function(){
+    if(document.querySelector('.ctrl button.on').getAttribute('data-z')==='fit') fit();
+  });
+  setTimeout(fit, 120);
+})();
+</script>
+</body>
+</html>
