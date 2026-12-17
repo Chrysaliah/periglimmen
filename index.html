@@ -4589,6 +4589,18 @@ body{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   -webkit-user-select:text;user-select:text;-webkit-touch-callout:none;touch-action:auto}
 .rec .note:empty:not(:focus)::before{content:attr(data-ph);color:rgba(58,52,42,.30)}
+/* 长按一段：原地两个极轻的字 */
+.rec .ops{display:none;margin:1px 0 1px 10px;align-items:center;gap:16px}
+.rec.open .ops{display:flex}
+.rec .ops b,.undo b{font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;
+  letter-spacing:.1em;color:rgba(58,52,42,.34);position:relative;cursor:pointer;
+  padding:4px 2px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.rec .ops b::before,.undo b::before{content:&quot;&quot;;position:absolute;left:-12px;right:-12px;top:-10px;bottom:-10px}
+.rec .ops b[data-off=&quot;1&quot;]{color:rgba(58,52,42,.16)}
+/* 删掉以后原地留的一句 */
+.undo{margin:3px 0 2px 10px;font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;
+  font-size:7.6px;letter-spacing:.08em;color:rgba(58,52,42,.30)}
+.undo b{margin-left:6px;color:rgba(58,52,42,.46)}
 .empty{font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:8.6px;
   letter-spacing:.18em;color:rgba(58,52,42,.24);text-align:center;margin-top:6px}
 
@@ -4722,7 +4734,7 @@ body{
   });
 
   /* ---------- 这一段写了什么：一行，失焦即存 ---------- */
-  var editingNote=null, noteT=0, kbH=0, kbVis=0;
+  var editingNote=null, noteT=0, kbH=0, kbVis=0, openRec=null, undoStack=[];
   function cleanNote(v){
     return String(v==null?&#x27;&#x27;:v).replace(/[\r\n]+/g,&#x27; &#x27;).replace(/\s+/g,&#x27; &#x27;).trim().slice(0,140);
   }
@@ -4770,6 +4782,9 @@ body{
       editingNote=null; liftReset();
     }
   },true);
+  document.addEventListener(&#x27;pointerdown&#x27;,function(e){
+    if(openRec &amp;&amp; !openRec.querySelector(&#x27;.ops&#x27;).contains(e.target)) closeOps();
+  },true);
 
   (function(){
     var d=new Date(), W=[&#x27;Sunday&#x27;,&#x27;Monday&#x27;,&#x27;Tuesday&#x27;,&#x27;Wednesday&#x27;,&#x27;Thursday&#x27;,&#x27;Friday&#x27;,&#x27;Saturday&#x27;];
@@ -4804,49 +4819,157 @@ body{
     }
   }else loadBroken=true;
   function save(){
-    if(loadBroken){ yxFail(); return; }
+    if(loadBroken){ yxFail(); return false; }
     var old=yxRead(SK,null);
-    if(!old.ok) return;
+    if(!old.ok) return false;
     var o=(old.data&amp;&amp;typeof old.data===&#x27;object&#x27;&amp;&amp;!Array.isArray(old.data))?old.data:{};
     o.r=recs;
-    yxWrite(SK,o);
+    return yxWrite(SK,o);
+  }
+
+  function byId(id){
+    for(var i=0;i&lt;recs.length;i++){ if(String(recs[i].id)===String(id)) return recs[i]; }
+    return null;
+  }
+  function todayOut(){ return recs.filter(function(r){ return r.d===dayKey(); }); }
+  function updateFoot(){
+    var out=todayOut(), tot=out.reduce(function(a,b){ return a+(+b.m||0); },0);
+    foot.textContent=&#x27;今日 &#x27;+out.length+&#x27; 刻 · &#x27;+tot+&#x27; 分&#x27;;
+  }
+  function ensureEmpty(){
+    if(log.querySelector(&#x27;.rec&#x27;)||log.querySelector(&#x27;.undo&#x27;)||log.querySelector(&#x27;.empty&#x27;)) return;
+    var em=document.createElement(&#x27;div&#x27;); em.className=&#x27;empty&#x27;; em.textContent=&#x27;今天还没刻过&#x27;;
+    log.appendChild(em);
+  }
+  function closeOps(){ if(openRec){ openRec.classList.remove(&#x27;open&#x27;); openRec=null; } }
+  function opBtn(t,fn){
+    var b=document.createElement(&#x27;b&#x27;); b.textContent=t;
+    b.addEventListener(&#x27;click&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); fn(); });
+    return b;
+  }
+  function openOps(el){
+    if(openRec&amp;&amp;openRec!==el) closeOps();
+    openRec=el; el.classList.add(&#x27;open&#x27;); renderOps(el,&#x27;menu&#x27;);
+    try{ navigator.vibrate&amp;&amp;navigator.vibrate(3); }catch(e){}
+  }
+  function renderOps(el,mode){
+    var ops=el.querySelector(&#x27;.ops&#x27;); if(!ops) return;
+    var id=el.getAttribute(&#x27;data-id&#x27;), r=byId(id);
+    ops.innerHTML=&#x27;&#x27;;
+    if(mode===&#x27;dur&#x27;){
+      var m=r?Math.round(+r.m||(+r.e-+r.s)):0;
+      var s=opBtn(&#x27;短一点&#x27;,function(){ stepDur(id,-5,el); });
+      var l=opBtn(&#x27;长一点&#x27;,function(){ stepDur(id,5,el); });
+      if(m&lt;=5) s.setAttribute(&#x27;data-off&#x27;,&#x27;1&#x27;);
+      if(m&gt;=180) l.setAttribute(&#x27;data-off&#x27;,&#x27;1&#x27;);
+      ops.appendChild(s); ops.appendChild(l);
+    }else{
+      ops.appendChild(opBtn(&#x27;删掉&#x27;,function(){ deleteRec(id,el); }));
+      ops.appendChild(opBtn(&#x27;改时长&#x27;,function(){ renderOps(el,&#x27;dur&#x27;); }));
+    }
+  }
+  function stepDur(id,delta,el){
+    var r=byId(id); if(!r) return;
+    var m=Math.round(+r.m||(+r.e-+r.s));
+    var nm=Math.max(5,Math.min(180,m+delta));
+    if(nm===m) return;
+    var idx=recs.indexOf(r); if(idx&lt;0) return;
+    var ne=+r.s+nm;
+    var next=recs.slice();
+    next[idx]=Object.assign({},r,{e:ne,m:nm});   /* 展开原记录，note/id 不动 */
+    var old=recs; recs=next;
+    if(!save()){ recs=old; return; }              /* 存不上：这一下不算 */
+    var sp=el.querySelector(&#x27;.sp&#x27;); if(sp) sp.textContent=hm(+r.s)+&#x27; — &#x27;+hm(ne);
+    var du=el.querySelector(&#x27;.d&#x27;); if(du) du.textContent=nm+&#x27; 分&#x27;;
+    var nt=el.querySelector(&#x27;.note&#x27;); if(nt) nt.setAttribute(&#x27;data-ph&#x27;,&#x27;这 &#x27;+nm+&#x27; 分钟写了什么&#x27;);
+    updateFoot(); renderOps(el,&#x27;dur&#x27;);
+    try{ navigator.vibrate&amp;&amp;navigator.vibrate(3); }catch(e){}
+  }
+  function dropAct(act){ var i=undoStack.indexOf(act); if(i&gt;=0) undoStack.splice(i,1); }
+  function deleteRec(id,el){
+    var r=byId(id); if(!r) return;
+    var idx=recs.indexOf(r); if(idx&lt;0) return;
+    var next=recs.slice(); next.splice(idx,1);
+    var old=recs; recs=next;
+    if(!save()){ recs=old; return; }
+    closeOps();
+    var prompt=document.createElement(&#x27;div&#x27;); prompt.className=&#x27;undo&#x27;;
+    var t=document.createElement(&#x27;span&#x27;); t.textContent=&#x27;删了一段 · &#x27;;
+    var b=document.createElement(&#x27;b&#x27;); b.textContent=&#x27;撤回&#x27;;
+    prompt.appendChild(t); prompt.appendChild(b);
+    el.parentNode.insertBefore(prompt,el.nextSibling);
+    el.parentNode.removeChild(el);
+    var act={rec:Object.assign({},r),idx:idx,prompt:prompt,live:true,timer:0};
+    b.addEventListener(&#x27;click&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); undoLast(); });
+    act.timer=setTimeout(function(){
+      act.live=false; dropAct(act);
+      if(prompt.parentNode) prompt.parentNode.removeChild(prompt);
+      updateFoot(); ensureEmpty();
+    },3400);
+    undoStack.push(act);
+    updateFoot(); ensureEmpty();
+  }
+  function undoLast(){
+    var act=null;
+    for(var i=undoStack.length-1;i&gt;=0;i--){ if(undoStack[i].live){ act=undoStack[i]; break; } }
+    if(!act) return;
+    var next=recs.slice(), at=Math.min(act.idx,next.length);
+    next.splice(at,0,act.rec);
+    var old=recs; recs=next;
+    if(!save()){ recs=old; return; }
+    act.live=false; clearTimeout(act.timer); dropAct(act);
+    var em=log.querySelector(&#x27;.empty&#x27;); if(em) em.parentNode.removeChild(em);
+    var row=buildRec(act.rec);
+    act.prompt.parentNode.insertBefore(row,act.prompt);
+    act.prompt.parentNode.removeChild(act.prompt);
+    updateFoot();
+  }
+  function buildRec(r){
+    var rec=document.createElement(&#x27;div&#x27;); rec.className=&#x27;rec&#x27;;
+    rec.setAttribute(&#x27;data-id&#x27;,String(r.id));
+    var line=document.createElement(&#x27;div&#x27;); line.className=&#x27;rline&#x27;;
+    var tick=document.createElement(&#x27;i&#x27;);
+    var sp=document.createElement(&#x27;span&#x27;); sp.className=&#x27;sp&#x27;;
+    sp.textContent=hm(+r.s)+&#x27; — &#x27;+hm(+r.e);
+    var m=Math.round(+r.m||(+r.e-+r.s));
+    var du=document.createElement(&#x27;span&#x27;); du.className=&#x27;d&#x27;;
+    du.textContent=m+&#x27; 分&#x27;;
+    line.appendChild(tick); line.appendChild(sp); line.appendChild(du);
+    var ops=document.createElement(&#x27;div&#x27;); ops.className=&#x27;ops&#x27;;
+    var nt=document.createElement(&#x27;div&#x27;); nt.className=&#x27;note&#x27;;
+    nt.setAttribute(&#x27;contenteditable&#x27;,&#x27;true&#x27;);
+    nt.setAttribute(&#x27;spellcheck&#x27;,&#x27;false&#x27;);
+    nt.setAttribute(&#x27;data-id&#x27;,String(r.id));
+    nt.setAttribute(&#x27;data-ph&#x27;,&#x27;这 &#x27;+m+&#x27; 分钟写了什么&#x27;);
+    nt.textContent=String(r.note||&#x27;&#x27;);
+    nt.addEventListener(&#x27;input&#x27;,function(){ queueNote(nt); });
+    nt.addEventListener(&#x27;blur&#x27;,function(){ applyNote(nt,true); if(editingNote===nt){ editingNote=null; liftReset(); } });
+    nt.addEventListener(&#x27;focus&#x27;,function(){ editingNote=nt; setTimeout(keepNote,60); setTimeout(keepNote,320); });
+    nt.addEventListener(&#x27;keydown&#x27;,function(e){ if(e.key===&#x27;Enter&#x27;){ e.preventDefault(); nt.blur(); } });
+    var lpT=0,lx=0,ly=0;
+    line.addEventListener(&#x27;pointerdown&#x27;,function(e){
+      if(e.target.closest&amp;&amp;e.target.closest(&#x27;.ops&#x27;)) return;
+      lx=e.clientX; ly=e.clientY; clearTimeout(lpT);
+      lpT=setTimeout(function(){ openOps(rec); },430);
+    });
+    line.addEventListener(&#x27;pointermove&#x27;,function(e){
+      if(lpT&amp;&amp;Math.hypot(e.clientX-lx,e.clientY-ly)&gt;8){ clearTimeout(lpT); lpT=0; }
+    });
+    line.addEventListener(&#x27;pointerup&#x27;,function(){ clearTimeout(lpT); lpT=0; });
+    line.addEventListener(&#x27;pointercancel&#x27;,function(){ clearTimeout(lpT); lpT=0; });
+    rec.appendChild(line); rec.appendChild(ops); rec.appendChild(nt);
+    return rec;
   }
 
   function paintLog(){
     if(editingNote){ try{ applyNote(editingNote,true); }catch(e){} editingNote=null; liftReset(); }
-    var k=dayKey(), out=[];
-    recs.forEach(function(r){ if(r.d===k) out.push({r:r}); });
+    closeOps();
+    undoStack.forEach(function(a){ clearTimeout(a.timer); a.live=false; });
+    undoStack=[];
     log.innerHTML=&#x27;&#x27;;
-    if(!out.length){
-      var em=document.createElement(&#x27;div&#x27;);
-      em.className=&#x27;empty&#x27;; em.textContent=&#x27;今天还没刻过&#x27;;
-      log.appendChild(em);
-    }else{
-      out.forEach(function(x){
-        var rec=document.createElement(&#x27;div&#x27;); rec.className=&#x27;rec&#x27;;
-        var line=document.createElement(&#x27;div&#x27;); line.className=&#x27;rline&#x27;;
-        var tick=document.createElement(&#x27;i&#x27;);
-        var sp=document.createElement(&#x27;span&#x27;); sp.className=&#x27;sp&#x27;;
-        sp.textContent=hm(x.r.s)+&#x27; — &#x27;+hm(x.r.e);
-        var du=document.createElement(&#x27;span&#x27;); du.className=&#x27;d&#x27;;
-        du.textContent=x.r.m+&#x27; 分&#x27;;
-        line.appendChild(tick); line.appendChild(sp); line.appendChild(du);
-        var nt=document.createElement(&#x27;div&#x27;); nt.className=&#x27;note&#x27;;
-        nt.setAttribute(&#x27;contenteditable&#x27;,&#x27;true&#x27;);
-        nt.setAttribute(&#x27;spellcheck&#x27;,&#x27;false&#x27;);
-        nt.setAttribute(&#x27;data-id&#x27;,String(x.r.id));
-        nt.setAttribute(&#x27;data-ph&#x27;,&#x27;这 &#x27;+x.r.m+&#x27; 分钟写了什么&#x27;);
-        nt.textContent=String(x.r.note||&#x27;&#x27;);
-        nt.addEventListener(&#x27;input&#x27;,function(){ queueNote(nt); });
-        nt.addEventListener(&#x27;blur&#x27;,function(){ applyNote(nt,true); if(editingNote===nt){ editingNote=null; liftReset(); } });
-        nt.addEventListener(&#x27;focus&#x27;,function(){ editingNote=nt; setTimeout(keepNote,60); setTimeout(keepNote,320); });
-        nt.addEventListener(&#x27;keydown&#x27;,function(e){ if(e.key===&#x27;Enter&#x27;){ e.preventDefault(); nt.blur(); } });
-        rec.appendChild(line); rec.appendChild(nt);
-        log.appendChild(rec);
-      });
-    }
-    var tot=out.reduce(function(a,b){ return a+b.r.m; },0);
-    foot.textContent=&#x27;今日 &#x27;+out.length+&#x27; 刻 · &#x27;+tot+&#x27; 分&#x27;;
+    todayOut().forEach(function(r){ log.appendChild(buildRec(r)); });
+    ensureEmpty();
+    updateFoot();
   }
 
   /* ---------- 计时 ---------- */
