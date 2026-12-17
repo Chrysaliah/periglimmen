@@ -15,23 +15,30 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Periglimmen">
 <style>
-  html,body{margin:0;padding:0;height:100%;background:#F3EFE6;overflow:hidden}
-  iframe{position:fixed;left:0;right:0;top:0;width:100%;height:100%;border:0;display:block;background:#F3EFE6}
+  html,body{margin:0;padding:0;height:100%;height:100dvh;overflow:hidden;background:#F3EFE6}
+  :root{--tone:#F3EFE6}
+  body{display:flex;flex-direction:column;height:100dvh}
+  #stage{position:relative;flex:1 1 auto;min-height:0;background:var(--tone)}
+  #stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:var(--tone)}
+  #fj{height:100%}
+
   #fj{height:100%}
   #fd,#fy,#fi,#fk,#fb{display:none}
   /* 底部三入口 */
-  #nav{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));z-index:900;
-    display:flex;align-items:center;justify-content:center;gap:46px;
-    background:transparent}
+  #nav{position:relative;flex:none;z-index:900;background:var(--tone);
+    display:flex;align-items:center;justify-content:center;gap:44px;
+    height:58px;padding-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px);
+    transition:background .6s linear}
   #nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
-    color:var(--c,rgba(58,52,42,.42));cursor:pointer;
+    color:var(--c,rgba(58,52,42,.46));cursor:pointer;
     transition:color .3s ease;-webkit-tap-highlight-color:transparent}
   #nav b svg{width:23px;height:23px;display:block}
   #nav b.on{color:var(--on,rgba(58,52,42,.90))}
-    body[data-p="jian"][data-dark="1"] #nav{--c:rgba(246,240,228,.40);--on:rgba(252,247,236,.92)}
+    body[data-dark="1"] #nav{--c:rgba(246,240,228,.46);--on:rgba(252,247,236,.94)}
 </style>
 </head>
 <body data-p="jian">
+<div id="stage">
 <iframe id="fj" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;zh-CN&quot;&gt;
 &lt;head&gt;
@@ -157,7 +164,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
 #clock{position:fixed;left:8.4%;top:5.4%;z-index:20;pointer-events:none;
   font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-size:10.4px;letter-spacing:.16em;
   color:rgba(var(--ui),var(--ub));font-variant-numeric:lining-nums;transition:color .6s}
-#add{position:fixed;right:7.6%;bottom:calc(70px + env(safe-area-inset-bottom));z-index:21;
+#add{position:fixed;right:7.6%;bottom:14px;z-index:21;
   width:34px;height:34px;cursor:pointer;
   transition:transform .2s ease,color .6s}
 #add i{position:absolute;left:50%;top:50%;width:13px;height:1px;margin:-.5px 0 0 -6.5px;
@@ -165,7 +172,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
 #add i::after{content:&quot;&quot;;position:absolute;left:6px;top:-6px;width:1px;height:13px;
   background:inherit}
 #add:active{transform:scale(.92)}
-#hint{position:fixed;left:0;right:0;bottom:7.5%;z-index:20;text-align:center;
+#hint{position:fixed;left:0;right:0;bottom:14px;z-index:20;text-align:center;
   font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;
   font-size:9.4px;letter-spacing:.16em;color:rgba(var(--ui),var(--ub));
   opacity:0;transition:opacity 1.1s ease,color .6s;pointer-events:none}
@@ -309,7 +316,8 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
     var hh=nowHour(), c=at(hh);
     wall.style.background=bg(hh);
     var L=(0.299*c.c[0]+0.587*c.c[1]+0.114*c.c[2])/255;
-    try{ if(window.parent!==window) parent.postMessage({t:&#x27;jianDark&#x27;,v:L&gt;0.52?0:1},&#x27;*&#x27;); }catch(e){}
+    try{ if(window.parent!==window) parent.postMessage({t:&#x27;jianDark&#x27;,v:L&gt;0.52?0:1},&#x27;*&#x27;);
+      parent.postMessage({t:&#x27;jianTone&#x27;,c:c.c,v:L&gt;0.52?0:1},&#x27;*&#x27;); }catch(e){}
     var R=document.documentElement.style;
     if(L&gt;0.52){ R.setProperty(&#x27;--ui&#x27;,&#x27;58,52,42&#x27;); R.setProperty(&#x27;--ua&#x27;,&#x27;.34&#x27;); R.setProperty(&#x27;--ub&#x27;,&#x27;.38&#x27;);
                 R.setProperty(&#x27;--ink&#x27;,&#x27;46,42,34&#x27;); R.setProperty(&#x27;--inka&#x27;,&#x27;.58&#x27;); }
@@ -317,6 +325,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
            R.setProperty(&#x27;--ink&#x27;,&#x27;240,232,218&#x27;); R.setProperty(&#x27;--inka&#x27;,&#x27;.46&#x27;); }
   }
   window.addEventListener(&#x27;resize&#x27;,function(){ paintWall(); });
+  window.addEventListener(&#x27;message&#x27;,function(e){ if(e.data&amp;&amp;e.data.t===&#x27;askTone&#x27;) paintWall(); });
   paintWall();
   setInterval(paintWall,60000);
 
@@ -868,7 +877,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   /* ---------- 起 ---------- */
   load();
   notes.forEach(function(n){ if(!n.pgs||!n.pgs.length){ n.pgs=[{v:n.v||&#x27;&#x27;,p:n.p||lastPaper()}]; n.pi=0; } });
-  try{ if(window.parent!==window){ hint.style.bottom=&#x27;78px&#x27;; } }catch(e){}
+  try{ if(window.parent!==window){ hint.style.bottom=&#x27;14px&#x27;; } }catch(e){}
   (function(){
     var cl=document.getElementById(&#x27;clock&#x27;), add=document.getElementById(&#x27;add&#x27;);
     function tick(){ var d=new Date(); cl.textContent=two(d.getMonth()+1)+&#x27;.&#x27;+two(d.getDate())+&#x27;  &#x27;+two(d.getHours())+&#x27;:&#x27;+two(d.getMinutes()); }
@@ -1895,6 +1904,24 @@ placeGeo();
   }
   fit(); window.addEventListener(&#x27;resize&#x27;,fit); window.addEventListener(&#x27;load&#x27;,fit);
   if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
+})();
+&lt;/script&gt;
+&lt;script&gt;
+/* 告诉外面这一页的底色，底部导航跟着变 */
+(function(){
+  function tone(){
+    try{
+      var b=getComputedStyle(document.body).backgroundColor;
+      var h=getComputedStyle(document.documentElement).backgroundColor;
+      var c=b&amp;&amp;b.indexOf(&#x27;rgb&#x27;)===0&amp;&amp;b!==&#x27;rgba(0, 0, 0, 0)&#x27;?b:(h&amp;&amp;h.indexOf(&#x27;rgb&#x27;)===0?h:&#x27;&#x27;);
+      if(!c) return;
+      var m=c.match(/\d+/g); if(!m) return;
+      if(window.parent!==window) parent.postMessage({t:&#x27;tone&#x27;,c:[+m[0],+m[1],+m[2]]},&#x27;*&#x27;);
+    }catch(e){}
+  }
+  window.addEventListener(&#x27;load&#x27;,function(){ setTimeout(tone,60); });
+  window.addEventListener(&#x27;message&#x27;,function(e){ if(e.data&amp;&amp;e.data.t===&#x27;askTone&#x27;) tone(); });
+  setTimeout(tone,120);
 })();
 &lt;/script&gt;
 &lt;/body&gt;
@@ -3649,6 +3676,24 @@ window.addEventListener(&#x27;load&#x27;,()=&gt;relayout());
 window.addEventListener(&#x27;resize&#x27;,relayout);
 setInterval(()=&gt;{ syncNow(); paintAll(); placeNow(); },30000);
 &lt;/script&gt;
+&lt;script&gt;
+/* 告诉外面这一页的底色，底部导航跟着变 */
+(function(){
+  function tone(){
+    try{
+      var b=getComputedStyle(document.body).backgroundColor;
+      var h=getComputedStyle(document.documentElement).backgroundColor;
+      var c=b&amp;&amp;b.indexOf(&#x27;rgb&#x27;)===0&amp;&amp;b!==&#x27;rgba(0, 0, 0, 0)&#x27;?b:(h&amp;&amp;h.indexOf(&#x27;rgb&#x27;)===0?h:&#x27;&#x27;);
+      if(!c) return;
+      var m=c.match(/\d+/g); if(!m) return;
+      if(window.parent!==window) parent.postMessage({t:&#x27;tone&#x27;,c:[+m[0],+m[1],+m[2]]},&#x27;*&#x27;);
+    }catch(e){}
+  }
+  window.addEventListener(&#x27;load&#x27;,function(){ setTimeout(tone,60); });
+  window.addEventListener(&#x27;message&#x27;,function(e){ if(e.data&amp;&amp;e.data.t===&#x27;askTone&#x27;) tone(); });
+  setTimeout(tone,120);
+})();
+&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;"></iframe>
 <iframe id="fy" srcdoc="&lt;!DOCTYPE html&gt;
@@ -4176,6 +4221,24 @@ render(0);
   if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
 })();
 &lt;/script&gt;
+&lt;script&gt;
+/* 告诉外面这一页的底色，底部导航跟着变 */
+(function(){
+  function tone(){
+    try{
+      var b=getComputedStyle(document.body).backgroundColor;
+      var h=getComputedStyle(document.documentElement).backgroundColor;
+      var c=b&amp;&amp;b.indexOf(&#x27;rgb&#x27;)===0&amp;&amp;b!==&#x27;rgba(0, 0, 0, 0)&#x27;?b:(h&amp;&amp;h.indexOf(&#x27;rgb&#x27;)===0?h:&#x27;&#x27;);
+      if(!c) return;
+      var m=c.match(/\d+/g); if(!m) return;
+      if(window.parent!==window) parent.postMessage({t:&#x27;tone&#x27;,c:[+m[0],+m[1],+m[2]]},&#x27;*&#x27;);
+    }catch(e){}
+  }
+  window.addEventListener(&#x27;load&#x27;,function(){ setTimeout(tone,60); });
+  window.addEventListener(&#x27;message&#x27;,function(e){ if(e.data&amp;&amp;e.data.t===&#x27;askTone&#x27;) tone(); });
+  setTimeout(tone,120);
+})();
+&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;"></iframe>
 <iframe id="fk" srcdoc="&lt;!DOCTYPE html&gt;
@@ -4463,6 +4526,24 @@ body{
     fit(); window.addEventListener(&#x27;resize&#x27;,fit); window.addEventListener(&#x27;load&#x27;,fit);
     if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
   })();
+})();
+&lt;/script&gt;
+&lt;script&gt;
+/* 告诉外面这一页的底色，底部导航跟着变 */
+(function(){
+  function tone(){
+    try{
+      var b=getComputedStyle(document.body).backgroundColor;
+      var h=getComputedStyle(document.documentElement).backgroundColor;
+      var c=b&amp;&amp;b.indexOf(&#x27;rgb&#x27;)===0&amp;&amp;b!==&#x27;rgba(0, 0, 0, 0)&#x27;?b:(h&amp;&amp;h.indexOf(&#x27;rgb&#x27;)===0?h:&#x27;&#x27;);
+      if(!c) return;
+      var m=c.match(/\d+/g); if(!m) return;
+      if(window.parent!==window) parent.postMessage({t:&#x27;tone&#x27;,c:[+m[0],+m[1],+m[2]]},&#x27;*&#x27;);
+    }catch(e){}
+  }
+  window.addEventListener(&#x27;load&#x27;,function(){ setTimeout(tone,60); });
+  window.addEventListener(&#x27;message&#x27;,function(e){ if(e.data&amp;&amp;e.data.t===&#x27;askTone&#x27;) tone(); });
+  setTimeout(tone,120);
 })();
 &lt;/script&gt;
 &lt;/body&gt;
@@ -5583,6 +5664,24 @@ body{
   })();
 })();
 &lt;/script&gt;
+&lt;script&gt;
+/* 告诉外面这一页的底色，底部导航跟着变 */
+(function(){
+  function tone(){
+    try{
+      var b=getComputedStyle(document.body).backgroundColor;
+      var h=getComputedStyle(document.documentElement).backgroundColor;
+      var c=b&amp;&amp;b.indexOf(&#x27;rgb&#x27;)===0&amp;&amp;b!==&#x27;rgba(0, 0, 0, 0)&#x27;?b:(h&amp;&amp;h.indexOf(&#x27;rgb&#x27;)===0?h:&#x27;&#x27;);
+      if(!c) return;
+      var m=c.match(/\d+/g); if(!m) return;
+      if(window.parent!==window) parent.postMessage({t:&#x27;tone&#x27;,c:[+m[0],+m[1],+m[2]]},&#x27;*&#x27;);
+    }catch(e){}
+  }
+  window.addEventListener(&#x27;load&#x27;,function(){ setTimeout(tone,60); });
+  window.addEventListener(&#x27;message&#x27;,function(e){ if(e.data&amp;&amp;e.data.t===&#x27;askTone&#x27;) tone(); });
+  setTimeout(tone,120);
+})();
+&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;"></iframe>
 <iframe id="fi" srcdoc="&lt;!DOCTYPE html&gt;
@@ -5836,8 +5935,27 @@ render();
   if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
 })();
 &lt;/script&gt;
+&lt;script&gt;
+/* 告诉外面这一页的底色，底部导航跟着变 */
+(function(){
+  function tone(){
+    try{
+      var b=getComputedStyle(document.body).backgroundColor;
+      var h=getComputedStyle(document.documentElement).backgroundColor;
+      var c=b&amp;&amp;b.indexOf(&#x27;rgb&#x27;)===0&amp;&amp;b!==&#x27;rgba(0, 0, 0, 0)&#x27;?b:(h&amp;&amp;h.indexOf(&#x27;rgb&#x27;)===0?h:&#x27;&#x27;);
+      if(!c) return;
+      var m=c.match(/\d+/g); if(!m) return;
+      if(window.parent!==window) parent.postMessage({t:&#x27;tone&#x27;,c:[+m[0],+m[1],+m[2]]},&#x27;*&#x27;);
+    }catch(e){}
+  }
+  window.addEventListener(&#x27;load&#x27;,function(){ setTimeout(tone,60); });
+  window.addEventListener(&#x27;message&#x27;,function(e){ if(e.data&amp;&amp;e.data.t===&#x27;askTone&#x27;) tone(); });
+  setTimeout(tone,120);
+})();
+&lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;"></iframe>
+</div>
 <div id="nav"><b data-go="jian" class="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/> <path d="M15.8 4.4V9h4.6"/> <path d="M8 12h6.4M8 15.6h4.2"/> </svg></b><b data-go="mai"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/> <path d="M4.2 10.2h15.6"/> <path d="M8.6 3.6v3.4M15.4 3.6v3.4"/> </svg></b><b data-go="ke"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12.2" r="8"/> <path d="M12 7.6v4.9l3.4 2.1"/> </svg></b><b data-go="bei"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/> <path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/> <path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/> </svg></b><b data-go="me"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="7.9" r="3.9"/> <path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/> </svg></b></div>
 
 <script>
@@ -5851,6 +5969,8 @@ render();
   var cur='jian';
   function go(p){
     cur=p; hideAll();
+    if(p!=='jian'){ document.body.dataset.dark='0'; }
+    try{ pages[p].contentWindow.postMessage({t:'askTone'},'*'); }catch(err){}
     if(p==='jian'){ fj.style.display='block'; document.body.dataset.p='jian'; }
     else if(p==='mai'){ fm.style.display='block'; document.body.dataset.p='mai'; }
     else if(p==='ke'){ fk.style.display='block'; document.body.dataset.p='ke'; }
@@ -5862,8 +5982,21 @@ render();
     var b=e.target.closest('b'); if(!b) return;
     go(b.dataset.go);
   });
+  var TONE0='#F3EFE6';
   window.addEventListener('message',function(e){
     var m=e.data||{};
+    if(m.t==='tone'){
+      if(!pages[cur]||e.source!==pages[cur].contentWindow) return;
+      var c2=m.c||[243,239,230];
+      document.documentElement.style.setProperty('--tone','rgb('+c2.join(',')+')');
+      return;
+    }
+    if(m.t==='jianTone'){
+      var c=m.c||[243,239,230];
+      document.documentElement.style.setProperty('--tone','rgb('+c.join(',')+')');
+      if(cur==='jian') document.body.dataset.dark = m.v?'1':'0';
+      return;
+    }
     if(m.t==='openDay'){ hideAll(); fd.style.display='block'; document.body.dataset.p='mai'; cur='mai'; paint();
       try{ fd.contentWindow.postMessage({t:'setDate',d:m.d},'*'); }catch(err){} }
     else if(m.t==='goMonth'||m.t==='openMonth'){ hideAll(); fm.style.display='block'; document.body.dataset.p='mai'; cur='mai'; paint();
