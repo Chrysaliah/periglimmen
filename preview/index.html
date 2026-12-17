@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<title>刻 · 专注改版预览</title>
+<style>
+  html,body{margin:0;height:100%;background:#E8E4DB;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC",sans-serif;
+    color:rgba(58,52,42,.78);overflow:hidden}
+  body{display:flex;flex-direction:column;align-items:center;justify-content:center}
+  .bar{display:flex;align-items:center;gap:20px;flex:none;height:48px;font-size:12px;letter-spacing:.08em}
+  .bar b{font-weight:400;color:rgba(58,52,42,.40);cursor:pointer;padding-bottom:3px;
+    border-bottom:1px solid transparent;user-select:none}
+  .bar b.on{color:rgba(58,52,42,.86);border-color:rgba(58,52,42,.46)}
+  .bar s{width:1px;height:12px;background:rgba(58,52,42,.16);text-decoration:none}
+  .fitbox{position:relative;flex:none}
+  .device{position:absolute;left:0;top:0;width:390px;height:844px;background:#F6F3EC;overflow:hidden;
+    transform-origin:0 0;box-shadow:0 10px 34px rgba(60,48,36,.16),0 0 0 .5px rgba(60,48,36,.12)}
+  .device iframe{position:absolute;left:0;top:0;width:390px;height:786px;border:0;display:block;background:#F6F3EC}
+  .nav{position:absolute;left:0;bottom:0;width:390px;height:58px;background:#F6F3EC;
+    display:flex;align-items:center;justify-content:center;gap:44px}
+  .nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;color:rgba(58,52,42,.46)}
+  .nav b svg{width:23px;height:23px;display:block}
+  .nav b.on{color:rgba(58,52,42,.90)}
+  .note{flex:none;min-height:34px;max-width:700px;padding:6px 20px 0;font-size:11.5px;line-height:1.9;
+    color:rgba(58,52,42,.52);text-align:center;display:none}
+  .note.on{display:block}
+  @media (max-width:520px){
+    .bar{height:42px;gap:14px;font-size:11px}
+    .note{font-size:11px;padding:6px 14px 0}
+  }
+</style>
+</head>
+<body>
+  <div class="bar">
+    <b data-v="old">改前</b>
+    <b data-v="new" class="on">改后</b>
+    <s id="sep"></s>
+    <b id="anno">标出改动</b>
+    <b id="jump">快进 15 分</b>
+  </div>
+
+  <div class="fitbox" id="fitbox">
+    <div class="device" id="device">
+      <iframe id="fold" src="./ke-old.html"></iframe>
+      <iframe id="fnew" src="./ke-v2.html"></iframe>
+      <div class="nav">
+        <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg></b>
+        <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg></b>
+        <b class="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/></svg></b>
+        <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg></b>
+        <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg></b>
+      </div>
+    </div>
+  </div>
+
+  <div class="note" id="note">
+    ① 正计时 / 倒计时，并排两个词，中间一道折缝&nbsp;&nbsp;② 四个固定时长：一刻 15、半时 30、三刻 45、一时 60&nbsp;&nbsp;③ 数字只滚变了的那一位&nbsp;&nbsp;④ 名字过一道门槛换一个字&nbsp;&nbsp;（想看名字跨档，点上面「快进 15 分」）
+  </div>
+
+<script>
+(function(){
+  var old=document.getElementById('fold'), neu=document.getElementById('fnew'),
+      device=document.getElementById('device'), fitbox=document.getElementById('fitbox'),
+      bar=document.querySelector('.bar'), note=document.getElementById('note'),
+      annoBtn=document.getElementById('anno'),
+      jumpBtn=document.getElementById('jump');
+  var view='new', anno=false;
+
+  function paint(){
+    old.style.display = view==='old' ? 'block' : 'none';
+    neu.style.display = view==='new' ? 'block' : 'none';
+    [].forEach.call(bar.querySelectorAll('b[data-v]'), function(b){ b.classList.toggle('on', b.dataset.v===view); });
+    annoBtn.style.display = view==='new' ? '' : 'none';
+    jumpBtn.style.display = view==='new' ? '' : 'none';
+    document.getElementById('sep').style.display = view==='new' ? '' : 'none';
+    note.classList.toggle('on', anno && view==='new');
+    try{ neu.contentWindow.postMessage({t:'anno', on: anno && view==='new'}, '*'); }catch(e){}
+  }
+
+  bar.addEventListener('click', function(e){
+    var b=e.target.closest('b'); if(!b) return;
+    if(b.dataset.v){ view=b.dataset.v; paint(); return; }
+    if(b.id==='anno'){ anno=!anno; b.classList.toggle('on', anno); paint(); return; }
+    if(b.id==='jump'){ try{ neu.contentWindow.postMessage({t:'jump', s:900}, '*'); }catch(err){} }
+  });
+
+  function fit(){
+    var vw=window.innerWidth, vh=window.innerHeight;
+    var s=Math.min(1,(vw-28)/390,(vh-104)/844);
+    s=Math.max(.4,s);
+    device.style.transform='scale('+s+')';
+    fitbox.style.width=(390*s)+'px';
+    fitbox.style.height=(844*s)+'px';
+  }
+  window.addEventListener('resize',fit);
+  window.addEventListener('load',fit);
+  fit(); paint();
+})();
+</script>
+</body>
+</html>
