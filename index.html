@@ -172,7 +172,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
 #hint.on{opacity:1}
 /* ---------- 纸样：素白 / 横线 / 方格 / 四格 ---------- */
   .face .txt{position:relative;z-index:1}
-  .face[data-p=&quot;line&quot;]::after,.face[data-p=&quot;grid&quot;]::after,.face[data-p=&quot;quad&quot;]::after{
+  .face[data-p=&quot;line&quot;]::after,.face[data-p=&quot;grid&quot;]::after{
     content:&quot;&quot;;position:absolute;left:22px;right:22px;top:20px;bottom:40px;
     pointer-events:none;z-index:0}
   .face[data-p=&quot;line&quot;]::after{
@@ -183,14 +183,19 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
       repeating-linear-gradient(to bottom, rgba(58,52,42,.085) 0 1px, transparent 1px 30.23px),
       repeating-linear-gradient(to right,  rgba(58,52,42,.050) 0 1px, transparent 1px 30.23px);
     background-position:0 15.1px, 15.1px 0}
-  .face[data-p=&quot;quad&quot;]::after{
-    background:
-      linear-gradient(to bottom, transparent calc(50% - .5px), rgba(58,52,42,.20) calc(50% - .5px), rgba(58,52,42,.20) calc(50% + .5px), transparent calc(50% + .5px)),
-      linear-gradient(to right,  transparent calc(50% - .5px), rgba(58,52,42,.20) calc(50% - .5px), rgba(58,52,42,.20) calc(50% + .5px), transparent calc(50% + .5px))}
   .face .pg{
-    position:absolute;right:12px;top:8px;z-index:3;pointer-events:none;
+    position:absolute;right:12px;top:8px;z-index:4;pointer-events:none;
     font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-size:9px;letter-spacing:.16em;
     color:rgba(58,52,42,.34)}
+  /* 四格：一张纸分成四格，各有各的书写位 */
+  .face[data-p=&quot;quad&quot;] .txt{
+    display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+    font-size:13.6px;line-height:1.78;overflow:hidden;
+    background:
+      linear-gradient(to right, transparent calc(50% - .5px), rgba(58,52,42,.20) calc(50% - .5px), rgba(58,52,42,.20) calc(50% + .5px), transparent calc(50% + .5px)),
+      linear-gradient(to bottom, transparent calc(50% - .5px), rgba(58,52,42,.20) calc(50% - .5px), rgba(58,52,42,.20) calc(50% + .5px), transparent calc(50% + .5px))}
+  .face[data-p=&quot;quad&quot;] .txt&gt;.qcell{
+    overflow:hidden;padding:9px 12px 7px;outline:none;min-height:0}
   @keyframes pout{to{transform:translate(-50%,-50%) translateX(-112%) rotate(-1.4deg);opacity:0}}
   @keyframes pin{from{transform:translate(-50%,-50%) translateX(110%) rotate(1.4deg);opacity:0}}
   @keyframes poutL{to{transform:translate(-50%,-50%) translateX(112%) rotate(1.4deg);opacity:0}}
@@ -364,23 +369,29 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   function pageOf(n){
     if(!n.pgs||!n.pgs.length){ n.pgs=[{v:n.v||&#x27;&#x27;,p:n.p||lastPaper()}]; n.pi=0; }
     if(n.pi==null||n.pi&lt;0||n.pi&gt;=n.pgs.length) n.pi=0;
-    return n.pgs[n.pi];
+    var pg=n.pgs[n.pi];
+    if(pg.p===&#x27;quad&#x27;&amp;&amp;!pg.c) pg.c=[&#x27;&#x27;,&#x27;&#x27;,&#x27;&#x27;,&#x27;&#x27;];
+    return pg;
+  }
+  function pgEmpty(pg){
+    if(!pg) return true;
+    if(pg.p===&#x27;quad&#x27;) return !(pg.c||[]).join(&#x27;&#x27;).replace(/\s+/g,&#x27;&#x27;);
+    return !(pg.v||&#x27;&#x27;).replace(/\s+/g,&#x27;&#x27;);
   }
   function paintFace(face,n){
     var pg=pageOf(n);
     face.dataset.p=pg.p;
     var badge=face.querySelector(&#x27;.pg&#x27;);
     if(!badge){ badge=document.createElement(&#x27;div&#x27;); badge.className=&#x27;pg&#x27;; face.appendChild(badge); }
-    badge.textContent = n.pgs.length&gt;1 ? (n.pi+1)+&#x27;/&#x27;+n.pgs.length : &#x27;&#x27;;
+    badge.textContent = (n.pgs.length&gt;1&amp;&amp;pg.p!==&#x27;quad&#x27;) ? (n.pi+1)+&#x27;/&#x27;+n.pgs.length : &#x27;&#x27;;
   }
   function syncJoined(n){
-    n.v = n.pgs.map(function(p){ return p.v||&#x27;&#x27;; }).join(&#x27;\n&#x27;);
+    n.v = n.pgs.map(function(p){ return p.p===&#x27;quad&#x27; ? (p.c||[]).join(&#x27;\n&#x27;) : (p.v||&#x27;&#x27;); }).join(&#x27;\n&#x27;);
   }
 
   function attachPaper(el,n,txt,face){
     pageOf(n);
-    txt.textContent = pageOf(n).v;
-    paintFace(face,n);
+    var cells=null;          /* 四格模式下，.txt 的四个子格 */
 
     function mirror(H){
       var cs=getComputedStyle(txt);
@@ -394,16 +405,52 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
       return d;
     }
 
-    /* 只换内容，动画是叠加层，模型立刻生效 */
+    function render(){
+      var pg=pageOf(n);
+      if(pg.p===&#x27;quad&#x27;){
+        txt.textContent=&#x27;&#x27;;
+        cells=[];
+        for(var i=0;i&lt;4;i++){
+          var d=document.createElement(&#x27;div&#x27;);
+          d.className=&#x27;qcell&#x27;;
+          d.textContent=pg.c[i]||&#x27;&#x27;;
+          txt.appendChild(d);
+          cells.push(d);
+        }
+      }else{
+        cells=null;
+        txt.textContent=pg.v||&#x27;&#x27;;
+      }
+      paintFace(face,n);
+    }
+
+    function caretIn(elm){
+      if(!elm) return;
+      try{
+        elm.focus();
+        var r=document.createRange(); r.selectNodeContents(elm); r.collapse(false);
+        var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+      }catch(e){}
+    }
+
+    function curCell(){
+      if(!cells) return null;
+      var s=window.getSelection();
+      if(!s||!s.anchorNode) return null;
+      var node=s.anchorNode.nodeType===1?s.anchorNode:s.anchorNode.parentNode;
+      while(node&amp;&amp;node!==txt){ if(node.classList&amp;&amp;node.classList.contains(&#x27;qcell&#x27;)) return node; node=node.parentNode; }
+      return null;
+    }
+
+    var lastDir=0;
     function setPage(idx,dir){
-      var oldV=txt.textContent||&#x27;&#x27;;
+      var oldV = cells ? &#x27;&#x27; : (txt.textContent||&#x27;&#x27;);
       n.pi=idx;
       pageOf(n);
-      txt.textContent=pageOf(n).v;
-      paintFace(face,n);
+      render();
       syncJoined(n);
-      placeCaretEnd(txt);
-      if(!dir) return;
+      if(cells) caretIn(cells[0]); else caretIn(txt);
+      if(!dir||!oldV) return;
       var cs=getComputedStyle(txt);
       var ov=document.createElement(&#x27;div&#x27;);
       ov.textContent=oldV;
@@ -422,6 +469,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
     }
 
     function autoSplit(){
+      if(cells) return;
       var H=txt.clientHeight;
       if(txt.scrollHeight&lt;=H+4) return;
       var s=txt.textContent||&#x27;&#x27;;
@@ -434,7 +482,6 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
       }
       if(m.parentNode) m.parentNode.removeChild(m);
       if(best&lt;=2||best&gt;=s.length-1) return;
-      /* 优先断在句号、逗号、空格之后，别把话切成两半 */
       var cut=best, win=s.slice(Math.max(0,best-42),best);
       var mi=Math.max(win.lastIndexOf(&#x27;。&#x27;),win.lastIndexOf(&#x27;！&#x27;),win.lastIndexOf(&#x27;？&#x27;),
                       win.lastIndexOf(&#x27;；&#x27;),win.lastIndexOf(&#x27;\n&#x27;),win.lastIndexOf(&#x27;，&#x27;));
@@ -448,9 +495,27 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
     }
 
     txt.addEventListener(&#x27;input&#x27;,function(){
-      pageOf(n).v=txt.textContent;
+      var pg=pageOf(n);
+      if(cells){
+        pg.c=cells.map(function(c){ return c.textContent; });
+      }else{
+        pg.v=txt.textContent;
+        syncJoined(n);
+        autoSplit();
+      }
       syncJoined(n);
-      autoSplit();
+      save();
+    });
+
+    /* 四格里：回车不出格，Tab 换格 */
+    txt.addEventListener(&#x27;keydown&#x27;,function(e){
+      if(!cells) return;
+      if(e.key===&#x27;Enter&#x27;){ e.preventDefault(); document.execCommand(&#x27;insertLineBreak&#x27;); return; }
+      if(e.key===&#x27;Tab&#x27;){
+        e.preventDefault();
+        var c=curCell(), i=c?cells.indexOf(c):-1;
+        caretIn(cells[(i+1)%4]);
+      }
     });
 
     /* 左右划：空纸换纸样，有字翻页 */
@@ -462,15 +527,26 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
       var dx=e.clientX-sx, dy=e.clientY-sy;
       if(Math.abs(dx)&lt;46) return;
       if(Math.abs(dy)&gt;Math.max(34,Math.abs(dx)*0.72)) return;
-      if(!(txt.textContent||&#x27;&#x27;).trim()){
-        var i=PAPERS.indexOf(pageOf(n).p);
+      var pg=pageOf(n);
+      if(pgEmpty(pg)){
+        var i=PAPERS.indexOf(pg.p);
         i=(i+(dx&lt;0?1:-1)+PAPERS.length)%PAPERS.length;
-        n.pgs.forEach(function(p){ p.p=PAPERS[i]; });
+        n.pgs.forEach(function(p2){
+          p2.p=PAPERS[i];
+          if(p2.p===&#x27;quad&#x27;){ if(!p2.c) p2.c=[&#x27;&#x27;,&#x27;&#x27;,&#x27;&#x27;,&#x27;&#x27;]; }
+          else delete p2.c;
+        });
         rememberPaper(PAPERS[i]);
-        paintFace(face,n);
+        render();
+        if(cells) caretIn(cells[0]);
         face.style.animation=&#x27;pswap .34s ease&#x27;;
         setTimeout(function(){ face.style.animation=&#x27;&#x27;; },360);
         save();
+        return;
+      }
+      if(cells){
+        face.style.animation=(dx&lt;0?&#x27;nudge &#x27;:&#x27;nudgeR &#x27;)+&#x27;.36s ease&#x27;;
+        setTimeout(function(){ face.style.animation=&#x27;&#x27;; },380);
         return;
       }
       if(dx&lt;0){
@@ -481,6 +557,8 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
         else { face.style.animation=&#x27;nudgeR .36s ease&#x27;; setTimeout(function(){ face.style.animation=&#x27;&#x27;; },380); }
       }
     },{passive:true});
+
+    render();
   }
 
   /* ---------- 便签 / 星 ---------- */
