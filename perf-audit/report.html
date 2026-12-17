@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>叶隙 · 首屏性能体检</title>
+<style>
+:root{--paper:#F6F0E4;--ink:58,52,42}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:rgba(var(--ink),.88);
+  font-family:"Noto Serif SC","Songti SC","Source Han Serif SC",Georgia,serif;
+  line-height:1.75;font-size:15px;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1060px;margin:0 auto;padding:56px 28px 96px}
+h1{font-weight:400;font-size:30px;letter-spacing:.06em;margin:0 0 6px}
+h2{font-weight:400;font-size:19px;letter-spacing:.04em;margin:52px 0 14px;padding-bottom:8px;
+  border-bottom:1px solid rgba(var(--ink),.18)}
+h3{font-weight:400;font-size:15.5px;margin:26px 0 8px;letter-spacing:.03em}
+.sub{color:rgba(var(--ink),.5);font-size:13px;letter-spacing:.04em;margin-bottom:34px}
+p{margin:10px 0}
+.lead{border-left:2px solid rgba(var(--ink),.28);padding:2px 0 2px 16px;margin:18px 0 26px;color:rgba(var(--ink),.78)}
+ul,ol{margin:8px 0 8px 18px;padding:0}
+li{margin:5px 0}
+table{width:100%;border-collapse:collapse;font-size:13px;margin:14px 0 6px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid rgba(var(--ink),.12);vertical-align:top}
+th{font-weight:400;color:rgba(var(--ink),.55);font-size:12px;letter-spacing:.05em}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td.nm{min-width:250px}
+td.dim,.dim{color:rgba(var(--ink),.45);font-size:12px}
+tr.tot td{border-top:1px solid rgba(var(--ink),.3);font-weight:400}
+.strong{color:rgba(var(--ink),.95);font-weight:600}
+.kpi{display:flex;gap:0;flex-wrap:wrap;margin:26px 0 8px;border-top:1px solid rgba(var(--ink),.16);
+  border-bottom:1px solid rgba(var(--ink),.16)}
+.kpi div{flex:1 1 0;min-width:120px;padding:14px 16px 14px 0;border-right:1px solid rgba(var(--ink),.1)}
+.kpi div:last-child{border-right:0}
+.kpi b{display:block;font-weight:400;font-size:23px;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.kpi span{font-size:11.5px;color:rgba(var(--ink),.5);letter-spacing:.05em}
+figure{margin:16px 0 8px}
+figcaption{font-size:11.5px;color:rgba(var(--ink),.45);margin-top:6px;letter-spacing:.03em}
+code{font-family:"SF Mono",Menlo,Consolas,monospace;font-size:12px;background:rgba(var(--ink),.06);padding:1px 4px}
+pre{background:rgba(var(--ink),.045);padding:12px 14px;overflow-x:auto;font-size:12px;line-height:1.65;
+  border-left:2px solid rgba(var(--ink),.2)}
+pre code{background:none;padding:0}
+.note{font-size:12.5px;color:rgba(var(--ink),.55)}
+.tag{display:inline-block;font-size:10.5px;letter-spacing:.08em;border:1px solid rgba(var(--ink),.25);
+  padding:0 5px;color:rgba(var(--ink),.55);margin-left:6px;vertical-align:2px}
+hr{border:0;border-top:1px solid rgba(var(--ink),.12);margin:34px 0}
+.rank{counter-reset:r}
+.rank li{margin:14px 0}
+.rank b{font-weight:600}
+@media print{body{background:#fff}.wrap{padding:0}}
+</style></head><body><div class="wrap">
+
+<h1>叶隙 · 首屏性能体检</h1>
+<div class="sub">仓库 periglimmen @ f3e3074 ｜ 只测量与定位，未改动仓库任何文件 ｜ 2026-12-18 ｜ 砚舟</div>
+
+<div class="lead">
+总档自述首屏约 12 秒。实测：在<b>本机直连</b>下 0.39s 就能用，在<b>常见 4G</b> 下 1.36s，
+但在<b>弱网（1.6Mbps）</b>下确实是 15.6s。「12 秒」不是测错了，而是它描述的是弱网 + 中端机的组合。
+真正的问题不在渲染，而在一个「几乎什么都不显示」的首屏要下载 0.9–3.1MB。
+</div>
+
+<div class="kpi">
+  <div><b>0.39s</b><span>本机 load</span></div>
+  <div><b>1.36s</b><span>4G load</span></div>
+  <div><b>15.64s</b><span>弱网 load</span></div>
+  <div><b>905KB</b><span>首屏字节（4G）</span></div>
+  <div><b>3.01MB</b><span>弱网首屏字节</span></div>
+  <div><b>0.18s</b><span>二次访问 load</span></div>
+</div>
+
+<h2>一、怎么测的（可复现）</h2>
+
+<p>用真实 Chrome 打开本地静态服务器上的仓库版本，冷缓存、移动视口，按网络与 CPU 两档节流，
+采集导航时间线、逐条请求、帧内绘制与主线程任务。全部脚本与原始数据随本报告放在
+<code>perf-audit/</code> 下，任何人可原样重跑。</p>
+
+<table>
+<tr><th style="width:150px">项目</th><th>取值</th></tr>
+<tr><td>浏览器</td><td>Google Chrome 157（headless shell，软件光栅，<code>--disable-gpu</code>）</td></tr>
+<tr><td>视口 / DPR</td><td>390×844，deviceScaleFactor=3，移动 UA（iPhone Safari UA 字符串）</td></tr>
+<tr><td>缓存</td><td>每次运行使用全新 profile（冷缓存）；另有一档「二次访问」保留缓存</td></tr>
+<tr><td>本地服务器</td><td>Python 静态服务器，<b>开启 gzip</b>、keep-alive、<code>Cache-Control: max-age=600</code>，贴近 GitHub Pages 的传输方式</td></tr>
+<tr><td>网络档位</td><td>4G：下行 9Mbps / 上行 1.5Mbps / RTT 80ms；Slow 4G：1.6Mbps / 750Kbps / RTT 150ms（CDP <code>emulateNetworkConditions</code>）</td></tr>
+<tr><td>CPU 档位</td><td>4×、6× 降速（<code>Emulation.setCPUThrottlingRate</code>），模拟中端手机</td></tr>
+<tr><td>次数</td><td>每场景 2–3 次，取中位数</td></tr>
+</table>
+
+<h3>指标定义</h3>
+<table>
+<tr><th style="width:130px">指标</th><th>含义</th></tr>
+<tr><td>笺 FCP / LCP</td><td><b>笺帧内部</b>的首个内容绘制 / 最大内容绘制。父页面本身只有一个纸色底，父帧的 FCP 不代表用户看到的内容，因此以笺帧为准</td></tr>
+<tr><td>load</td><td>父页面 <code>load</code> 事件（会等 7 个 iframe 全部 load）</td></tr>
+<tr><td>可交互</td><td>用 CDP 每 100ms 采样整条渲染主线程（含所有子帧）的忙碌时长，<b>连续 300ms 空闲</b>的第一个时刻。比 FCP 更接近「点得动」</td></tr>
+<tr><td>网络静默</td><td>在途请求归零并持续 500ms 的时刻</td></tr>
+<tr><td>主线程</td><td><code>Performance.getMetrics</code> 的 TaskDuration 累计（导航前 → 静默后），单位秒</td></tr>
+</table>
+
+<h3>复现命令</h3>
+<pre><code>npm i puppeteer-core
+
+# 1. 把仓库复制成一份可随便改的副本，并生成四种消融变体
+python3 perf-audit/scripts/make-variants.py /path/to/periglimmen /tmp/perf/www
+
+# 2. 起一个带 gzip 的静态服务器（模拟 GitHub Pages 的传输）
+python3 perf-audit/scripts/static-server.py 8080 /tmp/perf/www
+
+# 3. 跑测量（plan.json 见下），结果写到 OUTDIR
+CHROME=/opt/google/chrome/chrome OUTDIR=/tmp/perf node perf-audit/scripts/measure.js plan.json</code></pre>
+<pre><code>// plan.json 示例
+[
+  { "key": "orig_4g_cpu4",  "path": "/orig/index.html",  "cpu": 4, "net": "4g",    "runs": 3 },
+  { "key": "orig_slow4g",   "path": "/orig/index.html",  "cpu": 4, "net": "slow4g","runs": 2 },
+  { "key": "orig_return",   "path": "/orig/index.html",  "cpu": 4, "net": "4g",    "runs": 3, "seed": 8 },
+  { "key": "orig_warm",     "path": "/orig/index.html",  "cpu": 1, "net": "local", "runs": 2, "warm": true }
+]</code></pre>
+<p class="note">plan.json 指定场景：路径、网络档（local / 4g / slow4g）、CPU 倍率、<code>seed</code>（预置 N 张便签到 localStorage，模拟回访）、
+<code>warm</code>（保留缓存跑第二遍）。变体目录名对应 <code>make-variants.py</code> 生成的四份副本。</p>
+
+<h2>二、现状数据</h2>
+
+<table>
+<tr><th>场景</th><th></th><th class="num">笺 FCP</th><th class="num">笺 LCP</th><th class="num">load</th>
+<th class="num">可交互</th><th class="num">网络静默</th><th class="num">请求</th><th class="num">字节</th><th class="num">主线程</th></tr>
+<tr><td class="nm">仓库现状 · 本机直连 · 1×CPU</td><td class="dim">基线（不含网络成本）</td><td class="num">332ms</td><td class="num">460ms</td><td class="num">386ms</td><td class="num strong">713ms</td><td class="num">1.22s</td><td class="num">27</td><td class="num">905KB</td><td class="num">0.30s</td></tr><tr><td class="nm">仓库现状 · 4G 9Mbps/80ms · 4×CPU</td><td class="dim">常见移动网络</td><td class="num">444ms</td><td class="num">828ms</td><td class="num">1.36s</td><td class="num strong">1.79s</td><td class="num">2.29s</td><td class="num">24</td><td class="num">905KB</td><td class="num">1.00s</td></tr><tr><td class="nm">仓库现状 · Slow 4G 1.6Mbps/150ms · 4×CPU</td><td class="dim">弱网（对应总档「12 秒」）</td><td class="num">1.71s</td><td class="num">2.18s</td><td class="num">15.64s</td><td class="num strong">15.95s</td><td class="num">16.46s</td><td class="num">64</td><td class="num">3083KB</td><td class="num">1.40s</td></tr><tr><td class="nm">仓库现状 · 回访有 8 张便签 · 4G · 4×CPU</td><td class="dim">有数据的首屏</td><td class="num">504ms</td><td class="num">832ms</td><td class="num">1.39s</td><td class="num strong">1.92s</td><td class="num">2.42s</td><td class="num">24</td><td class="num">905KB</td><td class="num">0.90s</td></tr><tr><td class="nm">仓库现状 · 二次访问（缓存已热）· 本机</td><td class="dim">热缓存</td><td class="num">112ms</td><td class="num">112ms</td><td class="num">180ms</td><td class="num strong">495ms</td><td class="num">998ms</td><td class="num">41</td><td class="num">0KB</td><td class="num">—</td></tr><tr><td class="nm">消融 · 其余 6 页留白（只建笺）· 4G</td><td class="dim">只测量，非改码</td><td class="num">388ms</td><td class="num">388ms</td><td class="num">1.28s</td><td class="num strong">1.71s</td><td class="num">2.21s</td><td class="num">18</td><td class="num">829KB</td><td class="num">0.50s</td></tr><tr><td class="nm">消融 · 其余 6 页留白（只建笺）· Slow 4G</td><td class="dim">只测量，非改码</td><td class="num">578ms</td><td class="num">666ms</td><td class="num">4.74s</td><td class="num strong">5.18s</td><td class="num">5.68s</td><td class="num">18</td><td class="num">829KB</td><td class="num">0.60s</td></tr><tr><td class="nm">消融 · 去掉外部字体 CSS · 4G</td><td class="dim">只测量，非改码</td><td class="num">252ms</td><td class="num">252ms</td><td class="num">861ms</td><td class="num strong">1.28s</td><td class="num">1.78s</td><td class="num">6</td><td class="num">548KB</td><td class="num">0.60s</td></tr><tr><td class="nm">消融 · 去掉纸张纹理 · Slow 4G</td><td class="dim">只测量，非改码</td><td class="num">1.66s</td><td class="num">1.96s</td><td class="num">6.29s</td><td class="num strong">6.61s</td><td class="num">7.11s</td><td class="num">71</td><td class="num">1135KB</td><td class="num">1.30s</td></tr><tr><td class="nm">消融 · 零 iframe 骨架 · 4G</td><td class="dim">只测量，非改码</td><td class="num">—</td><td class="num">—</td><td class="num">142ms</td><td class="num strong">560ms</td><td class="num">1.06s</td><td class="num">4</td><td class="num">15KB</td><td class="num">0.10s</td></tr>
+</table>
+<p class="note">「消融」各行是对仓库副本做的对照实验：只删掉某类资源或把 6 个隐藏页留白，用来量化单因素影响，仓库本体未改。</p>
+
+<p>三个事实值得先说清楚：</p>
+<ol>
+<li><b>渲染不是瓶颈。</b>本机 1× CPU 下 load 0.39s、可交互 0.71s；总线 CPU 任务只有 0.30s。
+即使压到 4× CPU，主线程也只花 1.00s。真正的成本在网络。</li>
+<li><b>首屏几乎没有内容，却要 905KB。</b>笺页空状态只有 19 个节点（一句提示 + 时间 + 一枚 ＋），
+但字体 CSS 之后的字形文件就下了 766KB（12 个 woff2）。</li>
+<li><b>弱网下字节数突然从 0.9MB 变成 3.1MB。</b>不是压缩失效，而是
+<b>同一张 443KB 的纸纹理被 4 个隐藏页各下载了一遍</b>（日页还有第二张），合计 2.1MB（见下节）。</li>
+</ol>
+
+<h2>三、首屏字节构成</h2>
+
+<table>
+<tr><th>来源</th><th class="num">请求数</th><th class="num">字节</th></tr>
+<tr><td>feishucdn（woff2 字形）</td><td class="num">12</td><td class="num">766KB</td></tr><tr><td>本地静态服务器（文档/图标）</td><td class="num">4</td><td class="num">105KB</td></tr><tr><td>miaoda.feishu.cn（字体 CSS）</td><td class="num">7</td><td class="num">34KB</td></tr><tr><td>内联 data: URI</td><td class="num">1</td><td class="num">0KB</td></tr><tr class="tot"><td>合计</td><td class="num">24</td><td class="num">905KB</td></tr>
+</table>
+<p class="note">4G 档实测（这一次没有触发纹理重复下载）。注意 4G 档并不稳定：跨会话的 7 次运行里，纹理请求数在 0–3 之间跳动，
+字节数跟着在 905KB–2.1MB 之间跳，load 在 1.3–2.4s 之间跳。弱网档则稳定地触发重复下载。</p>
+
+<table>
+<tr><th>来源</th><th class="num">请求数</th><th class="num">字节</th></tr>
+<tr><td>media.doubao.com（纸张纹理）</td><td class="num">5</td><td class="num">2100KB</td></tr><tr><td>feishucdn（woff2 字形）</td><td class="num">47</td><td class="num">845KB</td></tr><tr><td>本地静态服务器（文档/图标）</td><td class="num">4</td><td class="num">105KB</td></tr><tr><td>miaoda.feishu.cn（字体 CSS）</td><td class="num">7</td><td class="num">33KB</td></tr><tr><td>内联 data: URI</td><td class="num">1</td><td class="num">0KB</td></tr><tr class="tot"><td>合计</td><td class="num">64</td><td class="num">3083KB</td></tr>
+</table>
+<p class="note">弱网档实测。4 个 J4ht 纹理请求合计 1773KB，同一 URL 453,862 字节被完整下载 4 次。</p>
+
+<h3>关键资源清单</h3>
+<table>
+<tr><th>资源</th><th>事实</th><th class="num">体积</th></tr>
+<tr><td>index.html</td><td>单文档 343,769 字节未压缩，gzip 后 94,981；内含 7 段 srcdoc（解码后 291,916 字节：CSS 71,573 + JS 208,471）</td><td class="num">93KB</td></tr>
+<tr><td>字体 CSS（miaoda.feishu.cn）</td><td>同一个 URL 在 7 个 iframe 里各挂一次；按 UA 返回 <b>450,081 字节 / 414 条 @font-face</b>（gzip 34,191）。桌面 UA 只返回 706 字节的全量 .ttf 版本</td><td class="num">34KB（7 处引用）</td></tr>
+<tr><td>字形（feishucdn）</td><td>466 个 unicode-range 切片中的一个子集；4G 档实际下 12 个，弱网档 47–64 个（并发去重前的请求数）</td><td class="num">766KB</td></tr>
+<tr><td>纸张纹理 J4ht（media.doubao.com）</td><td><b>1773×2364 JPEG</b>，用在 344×267 CSS 像素的卡片上；响应头无 Cache-Control / ETag，只有 Last-Modified；下载接口带 <code>content-disposition: attachment</code></td><td class="num">443KB / 份</td></tr>
+<tr><td>日页纹理 UH6n</td><td>同上接口的另一张，仅日页使用</td><td class="num">327KB</td></tr>
+<tr><td>图标</td><td>icon-192、favicon-32、manifest</td><td class="num">12.7KB</td></tr>
+</table>
+
+<h2>四、两次实测瀑布</h2>
+
+<figure><svg viewBox="0 0 980 260" width="100%" role="img" aria-label="4G 请求瀑布图"><rect x="0" y="0" width="980" height="260" fill="#FBF7EE"/><line x1="132.0" y1="56" x2="132.0" y2="226" stroke="rgba(58,52,42,.10)" stroke-width="1"/><text x="132.0" y="242" font-size="10" fill="rgba(58,52,42,.5)" text-anchor="middle">0s</text><line x1="596.2" y1="56" x2="596.2" y2="226" stroke="rgba(58,52,42,.10)" stroke-width="1"/><text x="596.2" y="242" font-size="10" fill="rgba(58,52,42,.5)" text-anchor="middle">1s</text><line x1="338.1" y1="52" x2="338.1" y2="226" stroke="rgba(58,52,42,.35)" stroke-width="1" stroke-dasharray="3 3"/><text x="341.1" y="49" font-size="9.5" fill="rgba(58,52,42,.55)">笺首可见 0.44s</text><line x1="763.8" y1="52" x2="763.8" y2="226" stroke="rgba(58,52,42,.75)" stroke-width="1" stroke-dasharray="3 3"/><text x="766.8" y="49" font-size="9.5" fill="rgba(58,52,42,.55)">load 1.36s</text><line x1="962.0" y1="52" x2="962.0" y2="226" stroke="rgba(58,52,42,.45)" stroke-width="1" stroke-dasharray="3 3"/><text x="958.0" y="49" font-size="9.5" fill="rgba(58,52,42,.55)" text-anchor="end">可交互 1.79s</text><line x1="962.0" y1="52" x2="962.0" y2="226" stroke="rgba(58,52,42,.25)" stroke-width="1" stroke-dasharray="3 3"/><text x="958.0" y="38" font-size="9.5" fill="rgba(58,52,42,.55)" text-anchor="end">网络静默 2.29s</text><rect x="132.0" y="62" width="76.1" height="6.5" fill="#3a342a"/><text x="126" y="67" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">index.html 93KB</text><rect x="212.8" y="71" width="66.4" height="6.5" fill="#8b7a5e"/><text x="126" y="76" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">feishu css 34KB</text><rect x="327.9" y="80" width="408.5" height="6.5" fill="#b5a488"/><text x="126" y="85" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 75KB</text><rect x="327.9" y="89" width="426.6" height="6.5" fill="#b5a488"/><text x="126" y="94" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 102KB</text><rect x="331.6" y="98" width="223.7" height="6.5" fill="#b5a488"/><text x="126" y="103" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 25KB</text><rect x="340.4" y="107" width="403.4" height="6.5" fill="#b5a488"/><text x="126" y="112" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 80KB</text><rect x="351.6" y="116" width="240.5" height="6.5" fill="#b5a488"/><text x="126" y="121" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 33KB</text><rect x="351.6" y="125" width="336.1" height="6.5" fill="#b5a488"/><text x="126" y="130" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 57KB</text><rect x="351.6" y="134" width="363.0" height="6.5" fill="#b5a488"/><text x="126" y="139" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 66KB</text><rect x="351.6" y="143" width="365.3" height="6.5" fill="#b5a488"/><text x="126" y="148" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 66KB</text><rect x="352.0" y="152" width="377.4" height="6.5" fill="#b5a488"/><text x="126" y="157" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 72KB</text><rect x="352.0" y="161" width="385.8" height="6.5" fill="#b5a488"/><text x="126" y="166" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 75KB</text><rect x="352.0" y="170" width="389.9" height="6.5" fill="#b5a488"/><text x="126" y="175" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 78KB</text><rect x="430.9" y="179" width="238.6" height="6.5" fill="#b5a488"/><text x="126" y="184" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 37KB</text><rect x="770.3" y="188" width="40.4" height="6.5" fill="#c7bcaa"/><text x="126" y="193" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">favicon-32.png</text><rect x="770.7" y="197" width="45.0" height="6.5" fill="#c7bcaa"/><text x="126" y="202" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">icon-192.png</text><rect x="132" y="248" width="9" height="7" fill="#3a342a"/><text x="145" y="254" font-size="9.5" fill="rgba(58,52,42,.6)">文档</text><rect x="228" y="248" width="9" height="7" fill="#8b7a5e"/><text x="241" y="254" font-size="9.5" fill="rgba(58,52,42,.6)">样式</text><rect x="324" y="248" width="9" height="7" fill="#b5a488"/><text x="337" y="254" font-size="9.5" fill="rgba(58,52,42,.6)">字体</text><rect x="420" y="248" width="9" height="7" fill="#6d6047"/><text x="433" y="254" font-size="9.5" fill="rgba(58,52,42,.6)">图片</text><rect x="516" y="248" width="9" height="7" fill="#c7bcaa"/><text x="529" y="254" font-size="9.5" fill="rgba(58,52,42,.6)">图标/清单</text></svg>
+<figcaption>4G（9Mbps / 80ms / 4×CPU）单次实测：字体 CSS 1 次、下载到字节的 woff2 12 次，纹理未触发重复下载。load 1.36s，可交互 1.79s。另有 7 个同 URL 的在途合并请求（0 字节）未画出。</figcaption></figure>
+
+<figure><svg viewBox="0 0 980 314" width="100%" role="img" aria-label="Slow 4G 请求瀑布图"><rect x="0" y="0" width="980" height="314" fill="#FBF7EE"/><line x1="132.0" y1="56" x2="132.0" y2="280" stroke="rgba(58,52,42,.10)" stroke-width="1"/><text x="132.0" y="296" font-size="10" fill="rgba(58,52,42,.5)" text-anchor="middle">0s</text><line x1="340.1" y1="56" x2="340.1" y2="280" stroke="rgba(58,52,42,.10)" stroke-width="1"/><text x="340.1" y="296" font-size="10" fill="rgba(58,52,42,.5)" text-anchor="middle">4s</text><line x1="548.2" y1="56" x2="548.2" y2="280" stroke="rgba(58,52,42,.10)" stroke-width="1"/><text x="548.2" y="296" font-size="10" fill="rgba(58,52,42,.5)" text-anchor="middle">8s</text><line x1="756.3" y1="56" x2="756.3" y2="280" stroke="rgba(58,52,42,.10)" stroke-width="1"/><text x="756.3" y="296" font-size="10" fill="rgba(58,52,42,.5)" text-anchor="middle">12s</text><line x1="220.8" y1="52" x2="220.8" y2="280" stroke="rgba(58,52,42,.35)" stroke-width="1" stroke-dasharray="3 3"/><text x="223.8" y="49" font-size="9.5" fill="rgba(58,52,42,.55)">笺首可见 1.71s</text><line x1="945.6" y1="52" x2="945.6" y2="280" stroke="rgba(58,52,42,.75)" stroke-width="1" stroke-dasharray="3 3"/><text x="941.6" y="49" font-size="9.5" fill="rgba(58,52,42,.55)" text-anchor="end">load 15.64s</text><line x1="962.0" y1="52" x2="962.0" y2="280" stroke="rgba(58,52,42,.45)" stroke-width="1" stroke-dasharray="3 3"/><text x="958.0" y="38" font-size="9.5" fill="rgba(58,52,42,.55)" text-anchor="end">可交互 15.95s</text><line x1="962.0" y1="52" x2="962.0" y2="280" stroke="rgba(58,52,42,.25)" stroke-width="1" stroke-dasharray="3 3"/><text x="958.0" y="27" font-size="9.5" fill="rgba(58,52,42,.55)" text-anchor="end">网络静默 16.46s</text><rect x="132.0" y="62" width="40.5" height="6.5" fill="#3a342a"/><text x="126" y="67" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">index.html 93KB</text><rect x="145.7" y="71" width="25.7" height="6.5" fill="#8b7a5e"/><text x="126" y="76" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">feishu css 33KB</text><rect x="178.9" y="80" width="322.9" height="6.5" fill="#b5a488"/><text x="126" y="85" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 75KB</text><rect x="178.9" y="89" width="367.9" height="6.5" fill="#b5a488"/><text x="126" y="94" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 102KB</text><rect x="179.4" y="98" width="140.7" height="6.5" fill="#b5a488"/><text x="126" y="103" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 25KB</text><rect x="180.6" y="107" width="332.4" height="6.5" fill="#b5a488"/><text x="126" y="112" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 80KB</text><rect x="181.8" y="116" width="169.6" height="6.5" fill="#b5a488"/><text x="126" y="121" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 33KB</text><rect x="181.9" y="125" width="263.0" height="6.5" fill="#b5a488"/><text x="126" y="130" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 58KB</text><rect x="181.9" y="134" width="289.4" height="6.5" fill="#b5a488"/><text x="126" y="139" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 66KB</text><rect x="181.9" y="143" width="294.6" height="6.5" fill="#b5a488"/><text x="126" y="148" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 66KB</text><rect x="181.9" y="152" width="308.8" height="6.5" fill="#b5a488"/><text x="126" y="157" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 72KB</text><rect x="181.9" y="161" width="321.4" height="6.5" fill="#b5a488"/><text x="126" y="166" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 75KB</text><rect x="181.9" y="170" width="329.2" height="6.5" fill="#b5a488"/><text x="126" y="175" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 78KB</text><rect x="183.5" y="179" width="185.6" height="6.5" fill="#b5a488"/><text x="126" y="184" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 37KB</text><rect x="197.5" y="188" width="316.3" height="6.5" fill="#b5a488"/><text x="126" y="193" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">woff2 79KB</text><rect x="183.4" y="197" width="745.2" height="6.5" fill="#6d6047"/><text x="126" y="202" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">纸纹理 443KB</text><rect x="186.6" y="206" width="625.5" height="6.5" fill="#6d6047"/><text x="126" y="211" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">日页纹理 327KB</text><rect x="186.6" y="215" width="755.7" height="6.5" fill="#6d6047"/><text x="126" y="220" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">纸纹理 443KB</text><rect x="188.7" y="224" width="755.5" height="6.5" fill="#6d6047"/><text x="126" y="229" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">纸纹理 443KB</text><rect x="190.2" y="233" width="755.1" height="6.5" fill="#6d6047"/><text x="126" y="238" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">纸纹理 443KB</text><rect x="945.9" y="242" width="8.8" height="6.5" fill="#c7bcaa"/><text x="126" y="247" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">favicon-32.png</text><rect x="945.9" y="251" width="11.3" height="6.5" fill="#c7bcaa"/><text x="126" y="256" font-size="8.4" fill="rgba(58,52,42,.62)" text-anchor="end">icon-192.png</text><rect x="132" y="302" width="9" height="7" fill="#3a342a"/><text x="145" y="308" font-size="9.5" fill="rgba(58,52,42,.6)">文档</text><rect x="228" y="302" width="9" height="7" fill="#8b7a5e"/><text x="241" y="308" font-size="9.5" fill="rgba(58,52,42,.6)">样式</text><rect x="324" y="302" width="9" height="7" fill="#b5a488"/><text x="337" y="308" font-size="9.5" fill="rgba(58,52,42,.6)">字体</text><rect x="420" y="302" width="9" height="7" fill="#6d6047"/><text x="433" y="308" font-size="9.5" fill="rgba(58,52,42,.6)">图片</text><rect x="516" y="302" width="9" height="7" fill="#c7bcaa"/><text x="529" y="308" font-size="9.5" fill="rgba(58,52,42,.6)">图标/清单</text></svg>
+<figcaption>Slow 4G（1.6Mbps / 150ms / 4×CPU）单次实测：4 份纸纹理（各 453KB）与 1 份日页纹理同时起跑，
+全部压到 15.64s 才收尾，父页 load 被它们拖住；字体（47 条）与纹理互相挤占带宽。
+另有 41 个同 URL 的在途合并请求（0 字节）未画出。</figcaption></figure>
+
+<h2>五、耗时归因（按影响排序）</h2>
+
+<ol class="rank">
+<li><b>同一张纸纹理被多个 iframe 重复下载，并阻塞 load。</b>
+弱网下 4 份 443KB 并发下载（合计 1773KB），lane 内每条都要 17s 以上，父页 load 因此拖到 15.64s。
+证据：把纹理从副本里删掉后，弱网 load 从 15.64s 降到 6.29s，字节从 3083KB 降到 1135KB。
+根因有三层：纹理写在 7 个页面的 CSS 里（<code>.face</code> / <code>.sheet::before</code> / <code>#pad</code>）；
+下载接口不带缓存头，浏览器无法复用；隐藏的 iframe 仍会解析样式并触发背景图请求。</li>
+
+<li><b>7 个 iframe 在首帧全部建好，隐藏页也照常解析、布局、取字体。</b>
+首屏只需要「笺」，但 月 / 日 / 年 / 刻 / 贝 / 我 六个文档在 HTML 解析阶段就被创建，共约 1,500 个节点
+（年页 506、我页 560），并各自请求字体 CSS。证据：把 6 个隐藏页的 srcdoc 换成空文档后，
+弱网 load 从 15.64s 降到 4.74s、4G 从 1.36s 降到 1.28s，
+主线程任务从 1.00s 降到 0.50s。这一步同时解释了为什么「12 秒」在不同网络下差别巨大：
+它主要取决于有没有触发纹理重复下载。</li>
+
+<li><b>字体是最大的一笔固定开销：766KB / 12 个 woff2，为几十个汉字。</b>
+字体 CSS 按 UA 返回 414 条 unicode-range 切片，浏览器按页面文本挑选切片。
+笺页可见文本只有 43 个字符，却挑中 12 个切片（单切片 25–104KB）。
+证据：去掉外部字体 CSS 后，4G load 从 1.36s 降到 861ms，笺 FCP 从 444ms 降到 252ms。
+另有隐藏成本：那份 450KB 的 CSS 文本要在<b>每个</b> iframe 里解析一遍（7 份）。</li>
+
+<li><b>单文档过重 + 七份文档解析。</b>
+343KB（gzip 93KB）单文件里塞了 292KB 的内联 CSS/JS；解析期 trace 显示 4×CPU 下
+ParseHTML 296ms、样式重算 222ms、脚本 198ms、布局 165ms、绘制 46ms（本机、无网络干扰）。
+这部分随 CPU 变慢而线性放大，是本机档 0.39s→0.85s 的主因。</li>
+
+<li><b>纹理本身尺寸过大。</b>1773×2364 的 JPEG 用在 344×267 的卡片上（cover）。
+按 DPR 3 计算实际只需约 1032×801，面积冗余约 4 倍。这张图还带 <code>will-change:transform,opacity</code>，
+七页共存时解码与位图内存都会被放大。</li>
+
+<li><b>没有 Service Worker / 离线层。</b>二次访问仍然要发 23–41 个请求做校验，
+本机 load 180ms、可交互 495ms。相对冷启动已经很好，但换到弱网，这 20 多个往返本身就是秒级成本。</li>
+</ol>
+
+<h2>六、建议的优化动作与预期收益</h2>
+
+<p class="note">下面每条都在副本上做过等价消融，收益是实测差值；「叠加估算」是按字节数线性外推，不是实测值。</p>
+
+<table>
+<tr><th style="width:190px">动作</th><th>落点</th><th class="num">实测收益</th><th>风险 / 代价</th></tr>
+<tr>
+  <td><b>1. 按需构建 iframe</b><br><span class="dim">首屏只建笺，其余首次切换时注入 srcdoc</span></td>
+  <td>外层脚本 <code>go()</code> 与 7 个 <code>&lt;iframe srcdoc&gt;</code>；把 srcdoc 内容改为按需 fetch 的独立文件</td>
+  <td class="num">弱网 load<br>15.64s → 4.74s<br>4G 1.36s → 1.28s</td>
+  <td>切换首次会有一次加载延迟（可预取下一页）；需处理 postMessage 时序</td>
+</tr>
+<tr>
+  <td><b>2. 纹理只留一处、降采样、可缓存</b></td>
+  <td>7 份 CSS 里的 <code>background-image</code> 收成一份（父页 CSS 变量或统一 URL）；图片改 720×560 WebP（约 30–60KB），最好自托管</td>
+  <td class="num">弱网 −2100KB（上界）<br>load 15.64s → 6.29s</td>
+  <td>纸感是产品宪法的一部分，压缩需肉眼验版；四倍面积冗余是纯浪费</td>
+</tr>
+<tr>
+  <td><b>3. 字体自托管子集</b><br><span class="dim">把全站实际用字打成 1–2 个 woff2</span></td>
+  <td>替换 7 处 <code>miaoda.feishu.cn/fonts/css2</code>；Latin 用 Cormorant，中文用 Noto Serif SC 子集</td>
+  <td class="num">4G 1.36s → 861ms<br>字节 766KB → 约 150KB</td>
+  <td>新文案若含未收录字符会回退系统字体；需要一条「加字→重打子集」的小流程</td>
+</tr>
+<tr>
+  <td><b>4. 拆文件 + 构建拼装</b><br><span class="dim">7 页变 7 个同源 HTML，公共 CSS/JS 抽一份</span></td>
+  <td>解决「改一个字要同步三处」；顺带去掉 292KB 内联体积与 7 份重复的公共样式</td>
+  <td class="num">解析/样式 −0.3–0.5s（4×CPU）<br>可维护性为主要收益</td>
+  <td>需要引入最小构建（或纯 JS 拼装脚本）以保持 GitHub Pages 直接部署</td>
+</tr>
+<tr>
+  <td><b>5. Service Worker 缓存壳</b></td>
+  <td>新增 <code>sw.js</code> + 注册；app shell 与字体 cache-first</td>
+  <td class="num">二次访问 180ms → 约 0.05–0.1s</td>
+  <td>首次安装仍需下载；要写版本更新策略</td>
+</tr>
+<tr>
+  <td><b>6. 小项</b><br><span class="dim">预连接、图标按需</span></td>
+  <td><code>&lt;link rel=preconnect&gt;</code> 到自托管域名；icon-192 只在安装时用</td>
+  <td class="num">−1 个 RTT、−11KB</td>
+  <td>无</td>
+</tr>
+</table>
+
+<h3>做到 2 秒级需要什么</h3>
+<p>弱网（1.6Mbps）下，每 200KB 约等于 1 秒。当前首屏 3083KB / 15.6s。</p>
+<ul>
+<li>只做第 1 条（按需建页）：<b>约 4.7s</b>（实测，829KB）——重复纹理消失，但字体仍是 766KB。</li>
+<li>再加第 3 条（字体压到约 150KB）：<b>约 1.7–2.0s</b>（按字节线性外推：−616KB ≈ 3.1s）。</li>
+<li>第 2 条（纹理降采样到约 50KB）不改变首次首屏，但让「有便签的回访」在弱网不再触发 4 份 443KB 的重复下载，回访省约 2s 以上。</li>
+<li>再加第 5 条（SW 缓存）：复访 &lt; 1s。</li>
+</ul>
+<p><b>结论：2 秒级靠「按需建页 + 字体子集」两条即可达到；纹理那条决定的是回访与内存，不是首访。</b></p>
+
+<h2>七、验证方法</h2>
+
+<ol>
+<li><b>同一套脚本前后对比</b>：改完用 <code>perf-audit/scripts/measure.js</code> 跑同一个 plan，
+比较 <code>load</code>、<code>可交互</code>、字节数、请求数四项；验收线建议：
+弱网 load ≤ 2.5s、可交互 ≤ 3s、首屏字节 ≤ 450KB、请求 ≤ 20。</li>
+<li><b>看首屏是否还是「空纸」</b>：笺帧 FCP 是真正的用户可见时刻，别只看父页 FCP（父页只有底色，永远很快）。</li>
+<li><b>盯住纹理请求数</b>：任何场景下同一纹理 URL 的请求数应为 1。出现 2 次以上就是缓存/多处引用又漏了。</li>
+<li><b>真机复核</b>：本报告的 CPU 节流只是近似。上线前在真机 Chrome/Safari 上用
+<code>performance.getEntriesByType('resource')</code> 与 DevTools 的 Performance 面板复核一次冷启动。</li>
+<li><b>回归</b>：五个入口逐个切换一遍，确认按需构建的页面在首次切换时没有白屏与 postMessage 丢消息。</li>
+</ol>
+
+<h2>八、测不到、需要说明的边界</h2>
+
+<ul>
+<li><b>真实运营商网络</b>：CDP 的 4G/Slow 4G 是固定带宽 + 固定 RTT 的模拟，没有丢包、抖动、TLS 握手差异与运营商缓存。
+本环境到 feishucdn / media.doubao.com 的实测 RTT 在 60–200ms 间波动，真实手机在弱网下通常更差。</li>
+<li><b>GitHub Pages 的实际 CDN 路径</b>：本地服务器只有 gzip 与 keep-alive，不等于 Fastly 的边缘命中率与国内可达性。</li>
+<li><b>真机 GPU 光栅</b>：trace 里 RasterTask 累计 2.4s（软件光栅、DPR 3），真机 GPU 会更快但内存压力不同；这一项不能直接搬到手机上。</li>
+<li><b>Safari / iOS</b>：本次是 Chrome + iPhone UA，iOS 上的字体加载、iframe srcdoc 与 visualViewport 行为可能不同。</li>
+<li><b>PWA standalone 冷启动</b>、安装后首开、以及 Android WebView 场景均未覆盖。</li>
+<li><b>「12 秒」的原始出处</b>：总档没有记录设备与网络。本次实测表明它在 1.6Mbps 级别成立，
+在 9Mbps 下不成立；两者差 11 倍，都来自同一批资源的排队方式。</li>
+</ul>
+
+<hr>
+<p class="note">数据与脚本：<code>perf-audit/data/summary.json</code>（各场景中位数）、
+<code>perf-audit/data/raw.json</code>（每次运行的逐条请求与帧内时间）、
+<code>perf-audit/data/trace-cpu.json</code>（主线程 trace 聚合）、
+<code>perf-audit/scripts/</code>（测量脚本、静态服务器、消融变体生成器）。
+仓库代码未做任何修改；本目录可以直接删除。</p>
+
+</div></body></html>
