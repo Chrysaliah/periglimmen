@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
-<title>Periglimmen · 叶隙</title>
+<title>叶隙</title>
 <link rel="manifest" href="./manifest.webmanifest">
 <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
 <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
@@ -13,7 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Periglimmen">
+<meta name="apple-mobile-web-app-title" content="叶隙">
 <style>
   html,body{margin:0;padding:0;height:100%;height:100dvh;overflow:hidden;background:#F3EFE6;
     -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
@@ -4997,6 +4997,7 @@ body{
   var curY=nowD.getFullYear(), curM=nowD.getMonth()+1, curD=nowD.getDate();
   var mode=1;   /* 1 = 看支出，-1 = 看收入 */
   function nowHM(){ var d=new Date(); return two(d.getHours())+&#x27;:&#x27;+two(d.getMinutes()); }
+  function hmShow(t){ return String(t==null?&#x27;&#x27;:t).replace(/^(\d{1,2}:\d{2}):\d{2}$/,&#x27;$1&#x27;); }
   function todayKey(){ var d=new Date(); return d.getFullYear()+&#x27;-&#x27;+two(d.getMonth()+1)+&#x27;-&#x27;+two(d.getDate()); }
   function fmt(n){ var s=n.toFixed(2).replace(/\.00$/,&#x27;&#x27;); var p=s.split(&#x27;.&#x27;);
     p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,&#x27;,&#x27;); return p.join(&#x27;.&#x27;); }
@@ -5035,7 +5036,7 @@ body{
     }else{
       list.innerHTML=day.slice().sort(function(a,b){ return a.t&lt;b.t?1:(a.t&gt;b.t?-1:0); }).map(function(x){
         return &#x27;&lt;div class=&quot;row&#x27;+(x.a&lt;0?&#x27; in&#x27;:&#x27;&#x27;)+&#x27;&quot; data-id=&quot;&#x27;+x.id+&#x27;&quot;&gt;&#x27;+
-               &#x27;&lt;div class=&quot;swipe&quot;&gt;&lt;span class=&quot;t&quot;&gt;&#x27;+x.t+&#x27;&lt;/span&gt;&#x27;+
+               &#x27;&lt;div class=&quot;swipe&quot;&gt;&lt;span class=&quot;t&quot;&gt;&#x27;+hmShow(x.t)+&#x27;&lt;/span&gt;&#x27;+
                (x.g?&#x27;&lt;b class=&quot;g&quot;&gt;&#x27;+x.g+&#x27;&lt;/b&gt;&#x27;:&#x27;&#x27;)+&#x27;&lt;span class=&quot;w&quot;&gt;&#x27;+(x.w||&#x27;—&#x27;)+&#x27;&lt;/span&gt;&#x27;+
                &#x27;&lt;span class=&quot;a&quot;&gt;&#x27;+money(x.a)+&#x27;&lt;/span&gt;&lt;/div&gt;&#x27;+
                &#x27;&lt;div class=&quot;del&quot;&gt;&lt;svg viewBox=&quot;0 0 12 14&quot;&gt;&lt;path d=&quot;M1 3h10M4.4 3V1.7h3.2V3&#x27;+
@@ -5395,7 +5396,7 @@ body{
       setTitle(selKey()===todayKey()?&#x27;记一笔&#x27;:&#x27;记到 &#x27;+cn(selKey()),&#x27;记下&#x27;);
       drawRecents(); tag=TAGS_OUT[0]; reelFill(tag,TAGS_OUT);
     }else if(m===&#x27;edit&#x27;){
-      setTitle(&#x27;改 &#x27;+cn(rec.d)+&#x27; &#x27;+rec.t,&#x27;改好&#x27;);
+      setTitle(&#x27;改 &#x27;+cn(rec.d)+&#x27; &#x27;+hmShow(rec.t),&#x27;改好&#x27;);
       kind=rec.a&gt;0?1:-1;
       amt.value=fmt(Math.abs(rec.a));
       var gl=rec.a&gt;0?TAGS_OUT:TAGS_IN;
@@ -5653,6 +5654,7 @@ body{
         L.push(x.d+&#x27;\t&#x27;+x.t+&#x27;\t&#x27;+(x.w||&#x27;&#x27;)+&#x27;\t&#x27;+
           (x.a&gt;0?x.a.toFixed(2):&#x27;&#x27;)+&#x27;\t&#x27;+(x.a&lt;0?(-x.a).toFixed(2):&#x27;&#x27;));
       });
+      L.push(&#x27;&#x27;); L.push(&#x27;叶隙 Periglimmen&#x27;);
       copyText(L.join(&#x27;\n&#x27;),function(){ toast(&#x27;已复制这一年 &#x27;+rows.length+&#x27; 笔&#x27;); shut(); });
     }
     function allOut(){
@@ -5874,6 +5876,9 @@ body{
 .mnote{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
   font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
   color:rgba(58,52,42,.52);white-space:nowrap}
+.sign{position:absolute;right:8.5%;bottom:2.2%;z-index:8;
+  font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:6.4px;letter-spacing:.12em;
+  color:rgba(58,52,42,.28);white-space:nowrap}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -5884,6 +5889,7 @@ body{
     &lt;div class=&quot;brand&quot; id=&quot;brand&quot;&gt;&lt;span&gt;叶&lt;br&gt;隙&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;stack&quot; id=&quot;stack&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;mnote&quot; id=&quot;mnote&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;sign&quot;&gt;叶隙 Periglimmen&lt;/div&gt;
   &lt;/div&gt;
  &lt;/div&gt;
 &lt;/div&gt;
