@@ -4425,8 +4425,8 @@ render(0);
 &lt;head&gt;
 &lt;meta charset=&quot;UTF-8&quot;&gt;
 &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1&quot;&gt;
-&lt;title&gt;刻&lt;/title&gt;
-&lt;link rel=&quot;stylesheet&quot; href=&quot;https://miaoda.feishu.cn/fonts/css2?family=Cormorant+Garamond:wght@300;400&amp;family=Noto+Serif+SC:wght@300;400&amp;family=Noto+Sans+SC:wght@300;400&amp;display=swap&quot;&gt;
+&lt;title&gt;刻 · 改版预览&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;https://miaoda.feishu.cn/fonts/css2?family=Cormorant+Garamond:wght@300;400;500&amp;family=Noto+Serif+SC:wght@300;400&amp;family=Noto+Sans+SC:wght@300;400&amp;display=swap&quot;&gt;
 &lt;style&gt;
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
@@ -4467,27 +4467,50 @@ body{
 .ring svg{position:absolute;inset:0;width:204px;height:204px;transform:rotate(-90deg)}
 .ring circle{fill:none;stroke-width:1.4}
 .ring .bgc{stroke:rgba(58,52,42,.10)}
-    .ring .fgc{stroke:rgba(58,52,42,.78);stroke-linecap:round;
-  transition:stroke-dashoffset .5s linear}
-.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
-  cursor:ns-resize}
-.num{font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:300;font-size:44px;line-height:1;
-  letter-spacing:.02em;color:rgba(46,42,34,.92);font-variant-numeric:tabular-nums}
+.ring .fgc{stroke:rgba(58,52,42,.78);stroke-linecap:round}
+.mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+
+/* 数字：一位一条竖列，只滚变的那一位 */
+.num{--cell:54px;display:flex;align-items:center;justify-content:center;
+  font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:300;font-size:44px;line-height:1;
+  color:rgba(46,42,34,.92);font-variant-numeric:tabular-nums}
 .num.done{color:rgba(46,42,34,.52)}
+.dg{position:relative;width:.52em;height:var(--cell);overflow:hidden;margin:0 .014em}
+.st{display:block;transform:translate3d(0,0,0);will-change:transform;
+  transition:transform 292ms cubic-bezier(.22,.68,.24,1)}
+.st i{display:block;height:var(--cell);line-height:var(--cell);text-align:center;font-style:normal}
+.cl{width:.30em;text-align:center;line-height:var(--cell);font-weight:300}
 
-.unit{margin-top:7px;font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;
-  letter-spacing:.26em;text-indent:.26em;color:rgba(58,52,42,.34)}
+.unit{margin-top:9px;height:12px;line-height:12px;
+  font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.8px;
+  letter-spacing:.24em;text-indent:.24em;color:rgba(58,52,42,.38);white-space:nowrap}
 
-/* 快捷：一刻两刻三刻六刻 */
-.opts{position:absolute;left:0;right:0;top:60.6%;z-index:6;display:flex;justify-content:center;gap:25px}
-.opts b{font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:400;font-size:12.2px;
-  letter-spacing:.03em;color:rgba(58,52,42,.28);position:relative;padding-bottom:4px}
+/* 正 / 倒：两个词并排，中间一道折缝，不是按钮 */
+.modes{position:absolute;left:0;right:0;top:55.4%;z-index:6;display:flex;justify-content:center;align-items:center;gap:16px}
+.modes b{font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:8.8px;
+  letter-spacing:.14em;text-indent:.14em;color:rgba(58,52,42,.32);
+  position:relative;padding:10px 2px 6px}
+.modes b.on{color:rgba(58,52,42,.80)}
+.modes b.on::after{content:&quot;&quot;;position:absolute;left:50%;bottom:0;width:10px;height:.8px;
+  transform:translateX(-50%);background:rgba(58,52,42,.44)}
+.modes u{width:1px;height:9px;background:rgba(58,52,42,.18);text-decoration:none}
+
+/* 四个固定时长，名字与分钟对应 */
+.opts{position:absolute;left:0;right:0;top:61.4%;z-index:6;display:flex;justify-content:center;align-items:baseline;gap:18px;
+  transition:opacity .2s linear}
+.opts b{font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:9.4px;
+  letter-spacing:.14em;text-indent:.14em;color:rgba(58,52,42,.44);
+  position:relative;padding:9px 1px 6px;white-space:nowrap}
+.opts b i{font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-style:normal;font-weight:400;
+  font-size:8.4px;letter-spacing:.02em;margin-left:3px;opacity:.72}
 .opts b.on{color:rgba(58,52,42,.84)}
+.opts b.on i{opacity:.85}
 .opts b.on::after{content:&quot;&quot;;position:absolute;left:50%;bottom:0;width:10px;height:.8px;
   transform:translateX(-50%);background:rgba(58,52,42,.44)}
+.opts.mute{opacity:0;pointer-events:none}
 
-/* 两个符号：开始/暂停，停 */
-.ctrls{position:absolute;left:0;right:0;top:68.4%;z-index:6;display:flex;justify-content:center;
+/* 两个符号：开始/暂停，重置 */
+.ctrls{position:absolute;left:0;right:0;top:68.2%;z-index:6;display:flex;justify-content:center;
   align-items:center;gap:46px}
 .ctrls b{width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ctrls .ic{fill:rgba(58,52,42,.62)}
@@ -4495,7 +4518,7 @@ body{
 .ctrls b.off .ic{fill:rgba(58,52,42,.15)}
 
 /* 今天刻下的痕 */
-.log{position:absolute;left:8.5%;right:8.5%;top:76.4%;bottom:8%;z-index:6;overflow-y:auto;scrollbar-width:none}
+.log{position:absolute;left:8.5%;right:8.5%;top:77.4%;bottom:8%;z-index:6;overflow-y:auto;scrollbar-width:none}
 .log::-webkit-scrollbar{display:none}
 .rec{display:flex;align-items:center;gap:9px;padding:5.4px 0;
   border-bottom:.4px solid rgba(58,52,42,.055)}
@@ -4510,6 +4533,11 @@ body{
 .foot{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
   font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
   color:rgba(58,52,42,.52);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+  .st{transition:none !important}
+  .opts{transition:none !important}
+}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -4528,25 +4556,36 @@ body{
       &lt;svg viewBox=&quot;0 0 204 204&quot;&gt;
         &lt;circle class=&quot;bgc&quot; cx=&quot;102&quot; cy=&quot;102&quot; r=&quot;96&quot;&gt;&lt;/circle&gt;
         &lt;circle class=&quot;fgc&quot; id=&quot;arc&quot; cx=&quot;102&quot; cy=&quot;102&quot; r=&quot;96&quot;
-          stroke-dasharray=&quot;603.19&quot; stroke-dashoffset=&quot;0&quot;&gt;&lt;/circle&gt;
+          stroke-dasharray=&quot;603.19&quot; stroke-dashoffset=&quot;603.19&quot;&gt;&lt;/circle&gt;
       &lt;/svg&gt;
       &lt;div class=&quot;mid&quot; id=&quot;mid&quot;&gt;
-        &lt;div class=&quot;num&quot; id=&quot;num&quot;&gt;25:00&lt;/div&gt;
-        &lt;div class=&quot;unit&quot; id=&quot;unit&quot;&gt;一刻 · 25 分&lt;/div&gt;
+        &lt;div class=&quot;num&quot; id=&quot;num&quot; role=&quot;timer&quot;&gt;
+          &lt;span class=&quot;dg&quot;&gt;&lt;span class=&quot;st&quot;&gt;&lt;/span&gt;&lt;/span&gt;
+          &lt;span class=&quot;dg&quot;&gt;&lt;span class=&quot;st&quot;&gt;&lt;/span&gt;&lt;/span&gt;
+          &lt;span class=&quot;cl&quot;&gt;:&lt;/span&gt;
+          &lt;span class=&quot;dg&quot;&gt;&lt;span class=&quot;st&quot;&gt;&lt;/span&gt;&lt;/span&gt;
+          &lt;span class=&quot;dg&quot;&gt;&lt;span class=&quot;st&quot;&gt;&lt;/span&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;unit&quot; id=&quot;unit&quot;&gt;一刻 · 15 分&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
 
+    &lt;div class=&quot;modes&quot; id=&quot;modes&quot;&gt;
+      &lt;b data-m=&quot;up&quot;&gt;正计时&lt;/b&gt;&lt;u&gt;&lt;/u&gt;&lt;b data-m=&quot;down&quot; class=&quot;on&quot;&gt;倒计时&lt;/b&gt;
+    &lt;/div&gt;
+
     &lt;div class=&quot;opts&quot; id=&quot;opts&quot;&gt;
-      &lt;b data-m=&quot;15&quot;&gt;15&lt;/b&gt;&lt;b data-m=&quot;25&quot; class=&quot;on&quot;&gt;25&lt;/b&gt;&lt;b data-m=&quot;45&quot;&gt;45&lt;/b&gt;&lt;b data-m=&quot;90&quot;&gt;90&lt;/b&gt;
+      &lt;b data-t=&quot;15&quot; class=&quot;on&quot;&gt;一刻&lt;i&gt;15&lt;/i&gt;&lt;/b&gt;&lt;b data-t=&quot;30&quot;&gt;半时&lt;i&gt;30&lt;/i&gt;&lt;/b&gt;&lt;b data-t=&quot;45&quot;&gt;三刻&lt;i&gt;45&lt;/i&gt;&lt;/b&gt;&lt;b data-t=&quot;60&quot;&gt;一时&lt;i&gt;60&lt;/i&gt;&lt;/b&gt;
     &lt;/div&gt;
 
     &lt;div class=&quot;ctrls&quot;&gt;
       &lt;b id=&quot;go&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 15 15&quot;&gt;&lt;path class=&quot;ic&quot; d=&quot;M4 2.6 12 7.5 4 12.4Z&quot;/&gt;&lt;/svg&gt;&lt;/b&gt;
-      &lt;b id=&quot;stop&quot; class=&quot;off&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 15 15&quot;&gt;&lt;rect class=&quot;ic&quot; x=&quot;3.6&quot; y=&quot;3.6&quot; width=&quot;7.8&quot; height=&quot;7.8&quot; rx=&quot;.6&quot;/&gt;&lt;/svg&gt;&lt;/b&gt;
+      &lt;b id=&quot;reset&quot; class=&quot;off&quot;&gt;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 15 15&quot;&gt;&lt;rect class=&quot;ic&quot; x=&quot;3.6&quot; y=&quot;3.6&quot; width=&quot;7.8&quot; height=&quot;7.8&quot; rx=&quot;.6&quot;/&gt;&lt;/svg&gt;&lt;/b&gt;
     &lt;/div&gt;
 
     &lt;div class=&quot;log&quot; id=&quot;log&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;foot&quot; id=&quot;foot&quot;&gt;今日 0 刻 · 0 分&lt;/div&gt;
+
   &lt;/div&gt;
  &lt;/div&gt;
 &lt;/div&gt;
@@ -4554,13 +4593,15 @@ body{
 &lt;script&gt;
 (function(){
   &#x27;use strict&#x27;;
-  var SK=&#x27;yexike_v1&#x27;;
   var el=function(id){ return document.getElementById(id); };
-  var num=el(&#x27;num&#x27;), unit=el(&#x27;unit&#x27;), arc=el(&#x27;arc&#x27;), opts=el(&#x27;opts&#x27;), log=el(&#x27;log&#x27;), foot=el(&#x27;foot&#x27;);
-  var goBtn=el(&#x27;go&#x27;), stopBtn=el(&#x27;stop&#x27;), mid=el(&#x27;mid&#x27;);
+  var num=el(&#x27;num&#x27;), unit=el(&#x27;unit&#x27;), arc=el(&#x27;arc&#x27;), modes=el(&#x27;modes&#x27;), opts=el(&#x27;opts&#x27;),
+      log=el(&#x27;log&#x27;), foot=el(&#x27;foot&#x27;), goBtn=el(&#x27;go&#x27;), resetBtn=el(&#x27;reset&#x27;);
 
   var C=603.19;   /* 2πr, r=96 */
   var two=function(n){ return (n&lt;10?&#x27;0&#x27;:&#x27;&#x27;)+n; };
+  var mq=window.matchMedia?window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;):null;
+  var reduce=!!(mq&amp;&amp;mq.matches);
+  if(mq&amp;&amp;mq.addEventListener){ mq.addEventListener(&#x27;change&#x27;,function(e){ reduce=e.matches; }); }
   function dayKey(){ var d=new Date(); return d.getFullYear()+&#x27;-&#x27;+two(d.getMonth()+1)+&#x27;-&#x27;+two(d.getDate()); }
   function nowMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
   function hm(m){ m=Math.round(m); return two(Math.floor(m/60)%24)+&#x27;:&#x27;+two(m%60); }
@@ -4572,6 +4613,7 @@ body{
   })();
 
   /* ---------- 数据 ---------- */
+  var SK=&#x27;yexike_v1&#x27;;
   var recs=[];
   try{
     var o=JSON.parse(localStorage.getItem(SK)||&#x27;null&#x27;);
@@ -4581,7 +4623,6 @@ body{
     });
   }catch(e){}
   function save(){ try{ localStorage.setItem(SK,JSON.stringify({r:recs})); }catch(e){} }
-
   function paintLog(){
     var k=dayKey(), mine=recs.filter(function(r){ return r.d===k; });
     if(!mine.length){
@@ -4595,102 +4636,208 @@ body{
     var tot=mine.reduce(function(a,b){ return a+b.m; },0);
     foot.textContent=&#x27;今日 &#x27;+mine.length+&#x27; 刻 · &#x27;+tot+&#x27; 分&#x27;;
   }
+  function record(minutes){
+    if(minutes&lt;1) return;
+    var endM=nowMin();
+    recs.push({d:dayKey(), s:endM-minutes, e:endM, m:minutes});
+    save();
+    paintLog();
+  }
+
+  /* ---------- 数字：一条竖列，十位数字重复三遍，滚完归中 ---------- */
+  var cols=[];
+  (function(){
+    var dgs=num.querySelectorAll(&#x27;.dg&#x27;);
+    Array.prototype.forEach.call(dgs,function(dg){
+      var st=dg.querySelector(&#x27;.st&#x27;), h=&#x27;&#x27;;
+      for(var k=0;k&lt;3;k++){ for(var d=0;d&lt;10;d++) h+=&#x27;&lt;i&gt;&#x27;+d+&#x27;&lt;/i&gt;&#x27;; }
+      st.innerHTML=h;
+      st.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);
+      var col={st:st, cur:null, h:0, timer:0};
+      st.addEventListener(&#x27;transitionend&#x27;,function(e){
+        if(e.propertyName!==&#x27;transform&#x27;) return;
+        clearTimeout(col.timer);
+        quiet(col,10+col.cur);
+      });
+      cols.push(col);
+    });
+  })();
+
+  function cellH(c){ return c.h || (c.h=c.st.children[0].offsetHeight); }
+  function place(c,pos){
+    c.pos=pos;
+    c.st.style.transform=&#x27;translate3d(0,&#x27;+(-pos*cellH(c))+&#x27;px,0)&#x27;;
+  }
+  function quiet(c,pos){
+    c.st.style.transition=&#x27;none&#x27;;
+    place(c,pos);
+    void c.st.offsetHeight;
+    c.st.style.transition=&#x27;&#x27;;
+  }
+  function settle(c){
+    clearTimeout(c.timer);
+    var v=getComputedStyle(c.st).transitionDuration||&#x27;0s&#x27;;
+    var n=parseFloat(v)||0;
+    var ms=/ms\s*$/.test(v)?n:n*1000;
+    c.timer=setTimeout(function(){ quiet(c,10+c.cur); },Math.max(340,ms+140));
+  }
+  function put(c,d){
+    if(c.cur===d) return;
+    if(c.cur===null){ c.cur=d; quiet(c,10+d); return; }
+    if(reduce){ c.cur=d; quiet(c,10+d); return; }
+    var step=((d-c.cur+15)%10)-5;   /* 走最近的方向：正数往下滚，负数往上滚 */
+    c.cur=d;
+    place(c,c.pos+step);
+    settle(c);
+  }
+  function setClock(sec){
+    sec=Math.max(0,Math.round(sec));
+    var m=Math.floor(sec/60), s=sec%60;
+    if(m&gt;99){ m=99; s=59; }
+    var str=two(m)+two(s);
+    for(var i=0;i&lt;4;i++){ put(cols[i], +str.charAt(i)); }
+    num.setAttribute(&#x27;aria-label&#x27;,(mode===&#x27;down&#x27;?&#x27;还剩 &#x27;:&#x27;已过 &#x27;)+m+&#x27; 分 &#x27;+s+&#x27; 秒&#x27;);
+  }
+  /* 页面藏起来时量不到高度，露出来之后按当前数字重新摆一遍 */
+  function redraw(){
+    for(var i=0;i&lt;cols.length;i++){
+      var c=cols[i];
+      c.h=0;
+      if(c.cur!==null) quiet(c,10+c.cur);
+    }
+  }
+
+  /* ---------- 名字：四档，跨过门槛换一个字 ---------- */
+  var TIER=[[900,&#x27;一刻&#x27;],[1800,&#x27;半时&#x27;],[2700,&#x27;三刻&#x27;],[3600,&#x27;一时&#x27;]];
+  function tierName(sec){
+    var n=&#x27;未满一刻&#x27;;
+    for(var i=0;i&lt;TIER.length;i++){ if(sec&gt;=TIER[i][0]) n=TIER[i][1]; }
+    return n;
+  }
 
   /* ---------- 计时 ---------- */
-  var MIN=25, left=MIN*60, run=false, paused=false, startAt=0, raf=0;
+  var mode=&#x27;down&#x27;, total=15*60, left=15*60, elapsed=0,
+      run=false, paused=false, t0=0, raf=0, shown=-1;
 
-  function ring(p){
-    arc.style.strokeDashoffset=(C*(1-p)).toFixed(2);
+  function setArc(p,animate){
+    arc.style.transition=animate?&#x27;stroke-dashoffset 1s linear&#x27;:&#x27;none&#x27;;
+    arc.style.strokeDashoffset=(C*(1-Math.max(0,Math.min(1,p)))).toFixed(2);
   }
-  function show(){
-    var s=Math.max(0,Math.ceil(left));
-    num.textContent=two(Math.floor(s/60))+&#x27;:&#x27;+two(s%60);
-    ring(1-Math.max(0,left)/(MIN*60));
+  function label(){
+    if(mode===&#x27;down&#x27;) return tierName(total)+&#x27; · &#x27;+Math.round(total/60)+&#x27; 分&#x27;;
+    return tierName(elapsed);
   }
-  function setMin(m,quiet){
-    if(run||paused) return;
-    MIN=Math.max(1,Math.min(180,Math.round(m)));
-    left=MIN*60;
-    Array.prototype.forEach.call(opts.children,function(b){ b.classList.toggle(&#x27;on&#x27;,+b.dataset.m===MIN); });
-    unit.textContent=&#x27;一刻 · &#x27;+MIN+&#x27; 分&#x27;;
-    num.classList.remove(&#x27;done&#x27;);
-    show();
-    if(!quiet){ try{ navigator.vibrate &amp;&amp; navigator.vibrate(3); }catch(e){} }
+  function seconds(){
+    return mode===&#x27;down&#x27; ? Math.ceil(left-1e-6) : Math.floor(elapsed);
+  }
+  function paint(){
+    var s=seconds();
+    if(s!==shown){
+      shown=s;
+      setClock(s);
+      unit.textContent=label();
+      setArc(mode===&#x27;down&#x27; ? 1-left/total : elapsed/3600, run);
+    }
   }
   function icons(){
     goBtn.innerHTML=run
       ? &#x27;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 15 15&quot;&gt;&lt;rect class=&quot;ic&quot; x=&quot;3.4&quot; y=&quot;2.6&quot; width=&quot;2.6&quot; height=&quot;9.8&quot; rx=&quot;.5&quot;/&gt;&lt;rect class=&quot;ic&quot; x=&quot;9&quot; y=&quot;2.6&quot; width=&quot;2.6&quot; height=&quot;9.8&quot; rx=&quot;.5&quot;/&gt;&lt;/svg&gt;&#x27;
       : &#x27;&lt;svg width=&quot;15&quot; height=&quot;15&quot; viewBox=&quot;0 0 15 15&quot;&gt;&lt;path class=&quot;ic&quot; d=&quot;M4 2.6 12 7.5 4 12.4Z&quot;/&gt;&lt;/svg&gt;&#x27;;
-    stopBtn.classList.toggle(&#x27;off&#x27;, !(run||paused));
+    resetBtn.classList.toggle(&#x27;off&#x27;, !(run||paused));
   }
-  function tick(){
+  function idle(){
+    run=false; paused=false;
+    cancelAnimationFrame(raf); raf=0;
+    left=total; elapsed=0; shown=-1;
+    num.classList.remove(&#x27;done&#x27;);
+    paint();
+    setArc(0,false);
+    icons();
+  }
+  function loop(){
     if(!run) return;
-    left=(startAt+MIN*60*1000-Date.now())/1000;
-    if(left&lt;=0){ left=0; show(); finish(true); return; }
-    show();
-    raf=requestAnimationFrame(tick);
+    var now=Date.now();
+    if(mode===&#x27;down&#x27;){
+      left=total-(now-t0)/1000;
+      if(left&lt;=0.001){ done(); return; }
+    }else{
+      elapsed=(now-t0)/1000;
+    }
+    paint();
+    raf=requestAnimationFrame(loop);
   }
   function start(){
+    if(run) return;
+    if(mode===&#x27;down&#x27; &amp;&amp; left&lt;=0.001){ left=total; shown=-1; }
+    num.classList.remove(&#x27;done&#x27;);
+    t0=Date.now()-(mode===&#x27;down&#x27; ? (total-left)*1000 : elapsed*1000);
     run=true; paused=false;
-    startAt=Date.now()-(MIN*60-left)*1000;
     icons();
-    raf=requestAnimationFrame(tick);
+    raf=requestAnimationFrame(loop);
   }
   function pause(){
+    if(!run) return;
+    cancelAnimationFrame(raf); raf=0;
+    if(mode===&#x27;down&#x27;){ left=Math.max(0,total-(Date.now()-t0)/1000); }
+    else{ elapsed=(Date.now()-t0)/1000; }
     run=false; paused=true;
-    cancelAnimationFrame(raf);
+    paint();
+    setArc(mode===&#x27;down&#x27; ? 1-left/total : elapsed/3600, false);
     icons();
-    unit.textContent=&#x27;停在这里 · &#x27;+Math.round(left/60)+&#x27; 分&#x27;;
   }
-  function finish(done){
-    cancelAnimationFrame(raf);
-    var used=done?MIN:Math.round((MIN*60-left)/60);
-    var endM=nowMin();
+  function done(){
+    cancelAnimationFrame(raf); raf=0;
     run=false; paused=false;
-    if(used&gt;=1){
-      recs.push({d:dayKey(), s:endM-used, e:endM, m:used});
-      save(); paintLog();
-    }
-    left=MIN*60; num.classList.add(&#x27;done&#x27;);
-    num.textContent=two(MIN)+&#x27;:00&#x27;; ring(0);
-    unit.textContent=(used&gt;=1? &#x27;刻下 &#x27;+used+&#x27; 分&#x27; : &#x27;一刻 · &#x27;+MIN+&#x27; 分&#x27;);
+    left=0; elapsed=total; shown=-1;
+    paint();
+    setArc(1,false);
+    record(Math.round(total/60));
+    num.classList.add(&#x27;done&#x27;);
     icons();
-    setTimeout(function(){ if(!run&amp;&amp;!paused){ num.classList.remove(&#x27;done&#x27;); unit.textContent=&#x27;一刻 · &#x27;+MIN+&#x27; 分&#x27;; } },2600);
     try{ navigator.vibrate &amp;&amp; navigator.vibrate([6,40,6]); }catch(e){}
+    setTimeout(function(){ if(!run&amp;&amp;!paused) idle(); },2600);
+  }
+  function usedMinutes(){
+    if(!(run||paused)) return 0;
+    return Math.round((mode===&#x27;down&#x27; ? total-left : elapsed)/60);
+  }
+  function clear(){
+    var used=usedMinutes();
+    record(used);
+    idle();
   }
 
+  /* ---------- 切换 ---------- */
+  function setMode(m){
+    if(m===mode) return;
+    if(run||paused) clear();
+    mode=m;
+    Array.prototype.forEach.call(modes.children,function(b){ b.classList.toggle(&#x27;on&#x27;, b.dataset.m===m); });
+    opts.classList.toggle(&#x27;mute&#x27;, m!==&#x27;down&#x27;);
+    idle();
+    try{ navigator.vibrate &amp;&amp; navigator.vibrate(3); }catch(e){}
+  }
+  function setTotal(minutes){
+    if(run||paused) clear();
+    total=Math.max(1,Math.min(180,Math.round(minutes)))*60;
+    Array.prototype.forEach.call(opts.children,function(b){ b.classList.toggle(&#x27;on&#x27;, +b.dataset.t===total/60); });
+    idle();
+    try{ navigator.vibrate &amp;&amp; navigator.vibrate(3); }catch(e){}
+  }
+
+  modes.addEventListener(&#x27;click&#x27;,function(e){
+    var b=e.target.closest(&#x27;b&#x27;); if(!b) return;
+    setMode(b.dataset.m);
+  });
   opts.addEventListener(&#x27;click&#x27;,function(e){
     var b=e.target.closest(&#x27;b&#x27;); if(!b) return;
-    setMin(+b.dataset.m);
+    setTotal(+b.dataset.t);
   });
-  goBtn.addEventListener(&#x27;click&#x27;,function(){
-    if(run) pause(); else start();
-  });
-  stopBtn.addEventListener(&#x27;click&#x27;,function(){
-    if(!run&amp;&amp;!paused) return;
-    finish(false);
-  });
+  goBtn.addEventListener(&#x27;click&#x27;,function(){ if(run) pause(); else start(); });
+  resetBtn.addEventListener(&#x27;click&#x27;,function(){ if(run||paused) clear(); });
 
-  /* 中间的数字：上下拖就是调分钟，向上加、向下减 */
-  (function(){
-    var sy=null, s0=0, moved=false;
-    mid.addEventListener(&#x27;pointerdown&#x27;,function(e){
-      if(run||paused) return;
-      sy=e.clientY; s0=MIN; moved=false;
-      try{ mid.setPointerCapture(e.pointerId); }catch(err){}
-    });
-    mid.addEventListener(&#x27;pointermove&#x27;,function(e){
-      if(sy===null) return;
-      var d=sy-e.clientY;
-      if(Math.abs(d)&gt;4) moved=true;
-      if(moved) setMin(s0+Math.round(d/9),true);
-    });
-    var up=function(){ if(sy!==null&amp;&amp;moved){ try{ navigator.vibrate &amp;&amp; navigator.vibrate(3); }catch(e){} } sy=null; };
-    mid.addEventListener(&#x27;pointerup&#x27;,up);
-    mid.addEventListener(&#x27;pointercancel&#x27;,up);
-  })();
-
-  setMin(25,true); paintLog(); icons();
+  setTotal(15);
+  paintLog();
 
   (function(){
     var sh=document.querySelector(&#x27;.sheet&#x27;), ho=document.querySelector(&#x27;.holder&#x27;);
@@ -4701,8 +4848,10 @@ body{
       sh.style.setProperty(&#x27;--pk&#x27;,k);
       ho.style.width=Math.round(b*k)+&#x27;px&#x27;;
       ho.style.height=Math.round(sh.offsetHeight*k)+&#x27;px&#x27;;
+      redraw();
     }
     fit(); window.addEventListener(&#x27;resize&#x27;,fit); window.addEventListener(&#x27;load&#x27;,fit);
+    if(document.fonts &amp;&amp; document.fonts.ready){ document.fonts.ready.then(fit); }
     if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
   })();
 })();
@@ -4726,7 +4875,8 @@ body{
 })();
 &lt;/script&gt;
 &lt;/body&gt;
-&lt;/html&gt;"></iframe>
+&lt;/html&gt;
+"></iframe>
 <iframe id="fb" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;zh-CN&quot;&gt;
 &lt;head&gt;
