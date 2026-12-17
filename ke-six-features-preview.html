@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>刻 · 能加的六块（样稿）</title>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+SC:wght@300;400&display=swap">
+<style>
+/* ==========================================================
+   这一层是「文件」的样子：暖白底、深墨字，不加彩色装饰
+   ========================================================== */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+:root{--z:.9}
+body{background:#FBFAF6;color:#222;
+  font-family:"Noto Serif SC",Georgia,serif;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1400px;margin:0 auto;padding:40px 40px 140px}
+
+.top{display:flex;align-items:flex-start;gap:32px;flex-wrap:wrap;margin-bottom:8px}
+h1{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:38px;
+  letter-spacing:.05em;line-height:1.15;margin:0 0 12px;color:#1b1b1b}
+h1 s{text-decoration:none;display:block;margin-top:10px;font-family:"Noto Serif SC",serif;
+  font-size:13px;font-weight:300;letter-spacing:.2em;color:rgba(34,34,34,.42)}
+.lead{font-size:13px;line-height:2;letter-spacing:.03em;color:rgba(34,34,34,.66);max-width:660px;margin:0}
+.lead b{font-weight:400;color:#222}
+.ctrl{margin-left:auto;display:flex;border:.5px solid rgba(34,34,34,.24)}
+.ctrl button{font-family:"Noto Serif SC",serif;font-weight:300;font-size:11px;letter-spacing:.1em;
+  background:transparent;color:rgba(34,34,34,.55);border:0;border-left:.5px solid rgba(34,34,34,.14);
+  padding:9px 13px;cursor:pointer}
+.ctrl button:first-child{border-left:0}
+.ctrl button.on{background:#222;color:#FBFAF6}
+
+.legend{margin:22px 0 0;padding:14px 0 0;border-top:.5px solid rgba(34,34,34,.18);
+  font-size:11.5px;line-height:1.9;color:rgba(34,34,34,.52);letter-spacing:.03em}
+.legend i{font-style:normal;color:#9A4A32}
+
+/* --- 一块 --- */
+.block{margin-top:54px;padding-top:20px;border-top:.5px solid rgba(34,34,34,.18)}
+.bhd{display:flex;align-items:baseline;gap:14px;margin-bottom:24px}
+.bhd em{font-family:"Cormorant Garamond",Georgia,serif;font-style:normal;font-weight:300;
+  font-size:24px;letter-spacing:.08em;color:rgba(34,34,34,.34)}
+.bhd h2{font-size:15px;font-weight:300;letter-spacing:.16em;margin:0;color:#222}
+.bhd u{text-decoration:none;font-size:11px;letter-spacing:.06em;color:rgba(34,34,34,.36);margin-left:auto}
+
+.frames{display:flex;gap:26px;align-items:flex-start;flex-wrap:nowrap;overflow-x:auto;padding-bottom:6px}
+.fr{flex:none;width:calc(390px * var(--z))}
+.fk{display:flex;align-items:baseline;gap:8px;margin-bottom:10px;height:18px}
+.fk b{font-size:11.5px;font-weight:300;letter-spacing:.12em;color:#222}
+.fk u{text-decoration:none;font-family:"Cormorant Garamond",Georgia,serif;font-size:11px;
+  letter-spacing:.06em;color:rgba(34,34,34,.34)}
+.fk i{font-style:normal;color:#9A4A32;font-size:10px;letter-spacing:.08em}
+
+/* 三行说明 */
+.n3{margin:14px 0 0;font-size:11px;line-height:1.85}
+.n3 dt{font-size:9.5px;letter-spacing:.14em;color:rgba(34,34,34,.34);margin-top:7px}
+.n3 dd{margin:1px 0 0;color:rgba(34,34,34,.68);letter-spacing:.02em}
+.n3 b{font-weight:400;color:#222}
+
+/* 我的看法 */
+.vn{margin:22px 0 0;padding-left:13px;border-left:1px solid rgba(34,34,34,.22);
+  font-size:11.5px;line-height:1.95;color:rgba(34,34,34,.62);max-width:900px;letter-spacing:.02em}
+.vn b{font-weight:400;color:#222}
+
+/* ==========================================================
+   手机框（390×844，缩放只影响显示，不改里面的尺寸）
+   ========================================================== */
+.phslot{position:relative;width:100%;height:calc(844px * var(--z))}
+.ph{position:absolute;left:0;top:0;width:390px;height:844px;overflow:hidden;background:#F6F3EC;
+  transform:scale(var(--z));transform-origin:0 0;
+  outline:.5px solid rgba(34,34,34,.14);
+  box-shadow:0 1px 2px rgba(60,48,36,.13),0 14px 26px rgba(60,48,36,.10)}
+.ph-nav{position:absolute;left:0;right:0;bottom:0;height:58px;background:#F6F3EC;
+  display:flex;align-items:center;justify-content:center;gap:44px;z-index:900}
+.ph-nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;color:rgba(58,52,42,.46)}
+.ph-nav b svg{width:23px;height:23px;display:block}
+.ph-nav b.on{color:rgba(58,52,42,.90)}
+.ph-stage{position:absolute;left:0;right:0;top:0;height:786px;overflow:hidden;
+  background:
+    radial-gradient(900px 620px at 12% -4%, #EAF1EE 0%, rgba(234,241,238,0) 62%),
+    radial-gradient(900px 620px at 90% 4%, #F3EDF5 0%, rgba(243,237,245,0) 60%),
+    #F6F3EC}
+
+/* 纸 */
+.sheet{position:absolute;left:calc(50% - 179.4px);top:calc(50% - 263.8px);
+  width:358.8px;height:527.6px;background-color:#F6F0E4;overflow:hidden;user-select:none;
+  filter:drop-shadow(0 1px 1.4px rgba(60,48,36,.13)) drop-shadow(0 10px 20px rgba(60,48,36,.11))}
+.sheet::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(120px 90px at 22% 28%, rgba(58,52,42,.016), transparent 70%),
+    radial-gradient(150px 110px at 78% 62%, rgba(58,52,42,.013), transparent 72%),
+    radial-gradient(180px 130px at 44% 88%, rgba(58,52,42,.012), transparent 74%),
+    radial-gradient(200px 160px at 90% 12%, rgba(58,52,42,.010), transparent 76%)}
+
+.s-geo{position:absolute;left:8.5%;top:5.6%;z-index:7;font-family:"Cormorant Garamond",Georgia,serif;
+  font-weight:400;font-size:8px;letter-spacing:.16em;color:rgba(58,52,42,.48)}
+.s-brand{position:absolute;right:8.6%;top:5.4%;z-index:7;font-family:"Noto Serif SC",Georgia,serif;
+  font-weight:300;font-size:7.8px;line-height:1.7;letter-spacing:.1em;
+  color:rgba(58,52,42,.44);text-align:center;white-space:nowrap}
+.s-head{position:absolute;left:8.5%;right:8.5%;top:11.4%;z-index:7;display:flex;
+  align-items:baseline;justify-content:space-between}
+.s-hd{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:27px;
+  letter-spacing:.04em;color:rgba(58,52,42,.80);line-height:1}
+.s-hd s{font-size:15px;opacity:.42;text-decoration:none;margin-left:2px}
+.s-hw{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.4px;
+  letter-spacing:.14em;color:rgba(58,52,42,.40)}
+
+.s-ring{position:absolute;left:50%;top:15.6%;width:204px;height:204px;margin-left:-102px;z-index:6}
+.s-ring svg{position:absolute;inset:0;width:204px;height:204px;transform:rotate(-90deg)}
+.s-ring circle{fill:none;stroke-width:1.4}
+.s-ring .bgc{stroke:rgba(58,52,42,.10)}
+.s-ring .fgc{stroke:rgba(58,52,42,.78);stroke-linecap:round}
+
+.s-mid{position:absolute;left:50%;top:15.6%;width:204px;height:204px;margin-left:-102px;z-index:8;
+  display:flex;flex-direction:column;align-items:center;justify-content:center}
+.s-num{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:44px;line-height:1;
+  letter-spacing:.02em;color:rgba(46,42,34,.92);font-variant-numeric:tabular-nums}
+.s-num.dim{color:rgba(46,42,34,.52)}
+.s-unit{margin-top:7px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.6px;
+  letter-spacing:.26em;text-indent:.26em;color:rgba(58,52,42,.34);text-align:center}
+.s-unit.wide{font-size:7.2px;letter-spacing:.1em;text-indent:.1em;color:rgba(58,52,42,.52);
+  line-height:1.5;white-space:nowrap}
+.s-awake{margin-top:6px;font-family:"Noto Serif SC",serif;font-weight:300;font-size:6.6px;
+  letter-spacing:.1em;color:rgba(58,52,42,.26);white-space:nowrap}
+.s-awake.faint{color:rgba(58,52,42,.15);font-size:6.2px}
+
+.s-opts{position:absolute;left:0;right:0;top:60.6%;z-index:6;display:flex;justify-content:center;gap:25px}
+.s-opts b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:12.2px;
+  letter-spacing:.03em;color:rgba(58,52,42,.28);position:relative;padding-bottom:4px}
+.s-opts b.on{color:rgba(58,52,42,.84)}
+.s-opts b.on::after{content:"";position:absolute;left:50%;bottom:0;width:10px;height:.8px;
+  transform:translateX(-50%);background:rgba(58,52,42,.44)}
+
+.s-ctrls{position:absolute;left:0;right:0;top:68.4%;z-index:6;display:flex;
+  justify-content:center;align-items:center;gap:46px}
+.s-ctrls b{width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.s-ctrls .ic{fill:rgba(58,52,42,.62)}
+.s-ctrls b.off .ic{fill:rgba(58,52,42,.15)}
+
+.s-log{position:absolute;left:8.5%;right:8.5%;top:76.4%;bottom:8%;z-index:6;overflow:hidden}
+.s-rec{display:flex;align-items:center;gap:9px;padding:5.4px 0;border-bottom:.4px solid rgba(58,52,42,.055);
+  min-height:21.5px}
+.s-rec i{width:1px;height:9px;background:rgba(58,52,42,.20);flex:none}
+.s-sp{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.8px;
+  letter-spacing:.05em;color:rgba(58,52,42,.44);font-variant-numeric:tabular-nums}
+.s-d{margin-left:auto;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9px;
+  letter-spacing:.08em;color:rgba(58,52,42,.50)}
+.s-foot{position:absolute;left:8.5%;bottom:2.2%;z-index:8;font-family:"Noto Serif SC",Georgia,serif;
+  font-weight:300;font-size:7.6px;letter-spacing:.1em;color:rgba(58,52,42,.52);white-space:nowrap}
+
+/* 1 补一段 */
+.s-rec.add{border-bottom:0}
+.s-rec.add i{background:rgba(58,52,42,.10)}
+.s-add{font-size:9px;letter-spacing:.14em;color:rgba(58,52,42,.34)}
+.s-edit{margin-top:2px;padding-top:7px;border-top:.5px solid rgba(58,52,42,.13)}
+.s-e1{display:flex;align-items:baseline;gap:5px}
+.s-lbl{font-size:8.4px;letter-spacing:.1em;color:rgba(58,52,42,.40)}
+.s-tm{font-family:"Cormorant Garamond",Georgia,serif;font-size:12.6px;letter-spacing:.04em;
+  color:rgba(58,52,42,.86);font-variant-numeric:tabular-nums;
+  border-bottom:.5px solid rgba(58,52,42,.30);padding-bottom:1px}
+.s-min{margin-left:auto;font-size:8.4px;letter-spacing:.08em;color:rgba(58,52,42,.44)}
+.s-e2{display:flex;align-items:baseline;margin-top:5px}
+.s-hint{font-size:7.6px;letter-spacing:.08em;color:rgba(58,52,42,.28)}
+.s-ok{margin-left:auto;font-size:9px;letter-spacing:.16em;color:rgba(58,52,42,.66);
+  border-bottom:.5px solid rgba(58,52,42,.30);padding-bottom:1px}
+
+/* 5 长按 / 删掉 */
+.s-rec.act{background:rgba(58,52,42,.035);border-bottom-color:rgba(58,52,42,.10)}
+.s-rec.act i{background:rgba(58,52,42,.42)}
+.s-acts{margin-left:auto;display:flex;gap:13px;font-size:8.4px;letter-spacing:.12em;
+  color:rgba(58,52,42,.42)}
+.s-acts b{font-weight:400;color:rgba(58,52,42,.50)}
+.s-undo{display:flex;align-items:center;gap:0;font-size:8.6px;letter-spacing:.1em;
+  color:rgba(58,52,42,.40)}
+.s-undo b{font-weight:400;color:rgba(58,52,42,.68);margin-left:6px;
+  border-bottom:.5px solid rgba(58,52,42,.26);padding-bottom:1px}
+.s-rec.undo{border-bottom:0}
+
+/* 6 空态 */
+.s-empty2{padding-top:9px;text-align:center;font-size:9.4px;letter-spacing:.2em;
+  color:rgba(58,52,42,.32)}
+
+/* 2 纸角一粒墨点 */
+.s-corner{position:absolute;left:94.6%;top:3.3%;width:5px;height:5px;border-radius:50%;z-index:9;
+  background:radial-gradient(closest-side,rgba(50,44,35,.82),rgba(58,52,42,.58) 55%,rgba(58,52,42,0));}
+
+/* ==========================================================
+   脉 · 月（只画日期和今天那一格，农历小字省略）
+   ========================================================== */
+.m-head{position:absolute;left:8.5%;top:6%;z-index:7}
+.m-geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8px;
+  letter-spacing:.16em;color:rgba(58,52,42,.48);margin-bottom:8px}
+.m-row{display:flex;align-items:baseline;gap:9px;margin-top:7px}
+.m-ttl{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:11.8px;
+  letter-spacing:.11em;color:rgba(58,52,42,.74);line-height:1}
+.m-sep{width:3.2px;height:3.2px;border-radius:50%;background:rgba(58,52,42,.52);flex:none;margin:2px 2px 0}
+.m-yr{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.6px;
+  letter-spacing:.15em;color:rgba(58,52,42,.50);line-height:1}
+
+.m-grid{position:absolute;left:8.5%;right:8.5%;top:17.6%;bottom:13%;z-index:5;
+  display:flex;flex-direction:column}
+.m-wk{display:flex;flex:none;height:12px}
+.m-wk span{flex:1;text-align:center;font-family:"Noto Serif SC",serif;font-weight:300;
+  font-size:7.4px;letter-spacing:.06em;color:rgba(58,52,42,.80)}
+.m-weeks{flex:1;display:flex;flex-direction:column;padding-top:2px}
+.m-row2{flex:1 1 0;display:flex;min-height:0}
+.m-cell{flex:1;position:relative;min-width:0}
+.m-dt{position:absolute;left:0;right:0;top:calc(50% - 17.5px);text-align:center;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:11.2px;
+  letter-spacing:.02em;color:rgba(68,57,44,.62);line-height:1}
+.m-cell.today .m-dt{font-size:12.6px;top:calc(50% - 19.6px);color:rgba(58,52,42,.98)}
+.m-cell.today::before{content:"";position:absolute;left:50%;top:calc(50% - 5px);width:56px;height:48px;
+  margin:-24px 0 0 -28px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,222,154,.74),rgba(255,228,164,.46) 36%,rgba(255,233,178,.19) 64%,rgba(255,239,194,.05) 83%,rgba(255,243,204,0) 100%)}
+.m-kei{position:absolute;left:50%;top:calc(50% + 7px);width:13px;height:1.2px;margin-left:-6.5px;
+  background:rgba(58,52,42,.46)}
+
+.m-ruler{position:absolute;right:9%;width:30%;bottom:2.3%;height:16px;z-index:8}
+.m-rline{position:absolute;left:0;right:0;top:11px;height:.5px;background:rgba(120,104,80,.30)}
+.m-rtick{position:absolute;top:10.5px;width:.5px;height:2.5px;background:rgba(120,104,80,.30)}
+.m-rlab{position:absolute;top:0;display:block;width:22px;margin-left:-11px;text-align:center;
+  font-family:"Noto Serif SC",serif;font-weight:300;font-size:7.6px;letter-spacing:.08em;
+  color:rgba(58,52,42,.50);line-height:1}
+.m-rlab.on{color:rgba(58,52,42,.96)}
+.m-rlab.a{left:0}.m-rlab.b{left:50%}.m-rlab.c{left:100%}
+
+/* ==========================================================
+   标注层：细线、赭色，只在纸外的空白里写字
+   ========================================================== */
+.ann{position:absolute;left:0;top:0;width:390px;height:844px;z-index:40;pointer-events:none;
+  overflow:visible}
+.ann-e{fill:none;stroke:#9A4A32;stroke-width:1.1;opacity:.72}
+.ann-e.dash{stroke-dasharray:3 3.4;opacity:.55}
+.ann-l{stroke:#9A4A32;stroke-width:.8;opacity:.5}
+.ann-t{fill:#9A4A32;font-family:"Noto Serif SC",serif;font-weight:300;font-size:8.4px;
+  letter-spacing:.05em;opacity:.9}
+
+/* ==========================================================
+   总结
+   ========================================================== */
+table{width:100%;border-collapse:collapse;font-size:11.5px;margin-top:6px}
+th{font-weight:300;font-size:10px;letter-spacing:.14em;color:rgba(34,34,34,.42);text-align:left;
+  padding:0 14px 9px 0;border-bottom:1px solid #222}
+td{padding:12px 14px 12px 0;border-bottom:.5px solid rgba(34,34,34,.10);
+  color:rgba(34,34,34,.66);line-height:1.75;vertical-align:top}
+td:first-child{color:#222;white-space:nowrap}
+td b{font-weight:400;color:#222}
+td.warn{color:#8A4329}
+
+.order{counter-reset:o;margin:16px 0 0;padding:0;list-style:none;
+  display:flex;flex-wrap:wrap;gap:0 30px}
+.order li{counter-increment:o;width:calc(50% - 15px);position:relative;padding:10px 0 10px 26px;
+  border-bottom:.5px solid rgba(34,34,34,.08);font-size:11.5px;line-height:1.8;color:rgba(34,34,34,.66)}
+.order li::before{content:counter(o);position:absolute;left:0;top:9px;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:12px;color:rgba(34,34,34,.30)}
+.order li b{font-weight:400;color:#222}
+
+@media print{
+  body{background:#fff}
+  .ctrl{display:none}
+  .ph{box-shadow:none;outline:.4px solid #ddd}
+  .block{break-inside:avoid}
+  th{border-bottom:1px solid #000}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="top">
+    <div>
+      <h1>刻 · 能加的六块<s>每一块只动一处，其余照现在</s></h1>
+      <p class="lead">
+        每一格都按现在「刻」页的真实位置画：那圈灰线、中间的数字、四档 15/25/45/90、下面开始和停、今天已经刻下的记录、底部五个入口，一个位置都没挪（有两格换成了脉页，位置同样照真页）。
+        <b>每格只加一处</b>，加的地方用赭色的圈标出来，圈旁边那一行小字就是说明。
+      </p>
+    </div>
+    <div class="ctrl">
+      <button data-z="fit" class="on">适应宽度</button>
+      <button data-z="1">1 倍</button>
+      <button data-z="2">2 倍</button>
+    </div>
+  </div>
+
+  <p class="legend">
+    怎么读：<i>实线圈</i>＝这次新加的；<i>虚线圈</i>＝这次要消失的。每台下面三行字，写的是「加在哪儿 / 什么时候出现 / 怎么消失」。
+    手机按屏幕宽度缩放，想看细节点右上角「2 倍」。
+  </p>
+
+  <div id="blocks"></div>
+
+  <div class="block">
+    <div class="bhd"><em>七</em><h2>六块放一起看</h2><u>动不动数据、贵不贵、和纸墨打不打架</u></div>
+    <table>
+      <tr>
+        <th style="width:14%">这一块</th>
+        <th style="width:13%">动不动数据</th>
+        <th style="width:16%">要不要改现有记录</th>
+        <th style="width:20%">大概多贵</th>
+        <th>会不会和纸墨规矩打架</th>
+      </tr>
+      <tr>
+        <td>补记一段</td>
+        <td>动。<b>多一条</b>记录</td>
+        <td>不改。只是往后加</td>
+        <td>小。一个改时间的框，落条的活和现在一样</td>
+        <td>不会。全是纸上的细线和字，没有第二套图形</td>
+      </tr>
+      <tr>
+        <td>纸角一粒墨点</td>
+        <td>不动</td>
+        <td>不改</td>
+        <td>偏大。这是六块里唯一要「跨页」的：计时在刻页跑，别的页要知道它还在跑</td>
+        <td>不会。一粒墨点，比标点还小</td>
+      </tr>
+      <tr>
+        <td>屏幕不熄</td>
+        <td>不动</td>
+        <td>不改</td>
+        <td>小。但要防「手机不支持」的情况，得不支持也不出错</td>
+        <td class="warn">有一点。它长在整页最安静的地方，写多了就吵</td>
+      </tr>
+      <tr>
+        <td>跨天归属</td>
+        <td>动。<b>改的是「这条算哪天」的规矩</b></td>
+        <td>要。以前的记录也要定个说法</td>
+        <td>看着小，其实最重：六块里只有它要先跟数据那边对齐</td>
+        <td>不会</td>
+      </tr>
+      <tr>
+        <td>一段能删、能改</td>
+        <td>动。删一条、改一条</td>
+        <td>要。改完就是另一条记录</td>
+        <td>中。长按要和现在的点、拖区分开，还要防手一滑就删</td>
+        <td>不会。两个词是字，不是按钮</td>
+      </tr>
+      <tr>
+        <td>今天没刻的空态</td>
+        <td>不动</td>
+        <td>不改</td>
+        <td>最小。一句话</td>
+        <td>不会</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="block">
+    <div class="bhd"><em>八</em><h2>我建议的先后</h2><u>只是建议，你定</u></div>
+    <ol class="order">
+      <li><b>空态</b>：最便宜，今天没刻是每天都碰到的第一眼，先把这句定下来。</li>
+      <li><b>补记一段</b>：最实用的一块，忘了开计时的人能救回来。做之前只要定一件事——补的时段和已有的撞上了算不算数。</li>
+      <li><b>一段能删、能改</b>：补记一开，记错就一定会发生，得能改。</li>
+      <li><b>屏幕不熄</b>：一行字的事，但先把浓淡定好，宁可淡到几乎看不见，也不要它在页面上抢戏。</li>
+      <li><b>纸角一粒墨点</b>：最想要的一块，也是最费工的一块，放到前面几块稳了再做。</li>
+      <li><b>跨天归属</b>：只有它在改「这条算哪天」的老规矩，等数据那边定了再动，别抢在前面。</li>
+    </ol>
+  </div>
+
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  /* ---------- 工具 ---------- */
+  function pad(n){ return (n<10?'0':'')+n; }
+  var R = 603.19;   /* 那圈的周长 */
+
+  /* 纸上的百分比 → 手机里的像素（纸 358.8×527.6，居中在 786 高的台面上） */
+  function SX(p){ return 15.6 + 358.8*p/100; }
+  function SY(p){ return 129.2 + 527.6*p/100; }
+
+  /* ---------- 底部五个入口（照搬；on = 哪一个是当前页） ---------- */
+  function NAV(on){
+    var ico = [
+      '<path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/>',
+      '<rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/>',
+      '<circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/>',
+      '<path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/>',
+      '<circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/>'
+    ];
+    var s = '<div class="ph-nav">';
+    for(var i=0;i<5;i++){
+      s += '<b'+(i===on?' class="on"':'')+'><svg viewBox="0 0 24 24" fill="none" stroke="currentColor"'
+        +' stroke-width="1" stroke-linecap="round" stroke-linejoin="round">'+ico[i]+'</svg></b>';
+    }
+    return s + '</div>';
+  }
+
+  /* ---------- 记录行的几种写法 ---------- */
+  function rec(s,e,m){ return '<div class="s-rec"><i></i><span class="s-sp">'+s+' — '+e+'</span><span class="s-d">'+m+' 分</span></div>'; }
+  function recAdd(){ return '<div class="s-rec add"><i></i><span class="s-add">补一段</span></div>'; }
+  function recAct(s,e){ return '<div class="s-rec act"><i></i><span class="s-sp">'+s+' — '+e+'</span>'
+    +'<span class="s-acts"><b>改时长</b><b>删掉</b></span></div>'; }
+  function recUndo(){ return '<div class="s-rec undo"><span class="s-undo">删了一段<b>撤回</b></span></div>'; }
+  function recEmpty(){ return '<div class="s-empty2">今天还没有刻</div>'; }
+
+  /* ---------- 刻：一张纸 ---------- */
+  function ke(o){
+    o = o || {};
+    var run = !!o.run;
+    var p = (o.ring === undefined) ? 0 : o.ring;
+    var digits = o.digits || '25:00';
+    var unitCls = 's-unit' + (o.wide?' wide':'');
+    var unit = o.unit || '一刻 · 25 分';
+    var numCls = 's-num' + (o.dim?' dim':'');
+    var goIcon = run
+      ? '<rect class="ic" x="3.4" y="2.6" width="2.6" height="9.8" rx=".5"/><rect class="ic" x="9" y="2.6" width="2.6" height="9.8" rx=".5"/>'
+      : '<path class="ic" d="M4 2.6 12 7.5 4 12.4Z"/>';
+
+    return '<div class="ph">'
+      +'<div class="ph-stage"><div class="sheet">'
+        +'<div class="s-geo">N 26°48′ · E 112°07′</div>'
+        +'<div class="s-brand"><span>叶<br>隙</span></div>'
+        +'<div class="s-head"><div class="s-hd">'+(o.date||'12<s>/17</s>')+'</div>'
+          +'<div class="s-hw">'+(o.week||'Thursday · 2026')+'</div></div>'
+        +'<div class="s-ring"><svg viewBox="0 0 204 204">'
+          +'<circle class="bgc" cx="102" cy="102" r="96"></circle>'
+          +'<circle class="fgc" cx="102" cy="102" r="96" stroke-dasharray="603.19" stroke-dashoffset="'
+            +(R*(1-p)).toFixed(2)+'"></circle></svg></div>'
+        +'<div class="s-mid"><div class="'+numCls+'">'+digits+'</div>'
+          +'<div class="'+unitCls+'">'+unit+'</div>'
+          +(o.awake?'<div class="s-awake'+(o.awakeFaint?' faint':'')+'">'+o.awake+'</div>':'')
+        +'</div>'
+        +'<div class="s-opts"><b data-m="15">15</b><b data-m="25" class="on">25</b><b data-m="45">45</b><b data-m="90">90</b></div>'
+        +'<div class="s-ctrls">'
+          +'<b><svg width="15" height="15" viewBox="0 0 15 15">'+goIcon+'</svg></b>'
+          +'<b'+(run||o.dim?'':' class="off"')+'><svg width="15" height="15" viewBox="0 0 15 15"><rect class="ic" x="3.6" y="3.6" width="7.8" height="7.8" rx=".6"/></svg></b>'
+        +'</div>'
+        +'<div class="s-log">'+(o.log||'')+'</div>'
+        +'<div class="s-foot">'+(o.foot||'今日 0 刻 · 0 分')+'</div>'
+        +(o.dot?'<div class="s-corner"></div>':'')
+      +'</div></div>'
+      + NAV(2)
+      +'</div>';
+  }
+
+  /* ---------- 脉 · 月：一张纸 ---------- */
+  function mai(o){
+    o = o || {};
+    var today = o.today || 17;
+    var mark = o.mark || 0;
+    var cells = '';
+    /* 2026 年 12 月 1 日是周二，所以前面空两格，一共五行 */
+    for(var r=0;r<5;r++){
+      cells += '<div class="m-row2">';
+      for(var c=0;c<7;c++){
+        var idx = r*7+c;
+        var d = idx-1;
+        if(idx<2 || d>31){ cells += '<div class="m-cell"></div>'; continue; }
+        var cls = 'm-cell' + (d===today?' today':'');
+        cells += '<div class="'+cls+'"><div class="m-dt">'+d+'</div>'
+          + (d===mark?'<div class="m-kei"></div>':'') + '</div>';
+      }
+      cells += '</div>';
+    }
+
+    return '<div class="ph">'
+      +'<div class="ph-stage"><div class="sheet">'
+        +'<div class="m-head"><div class="m-geo">N 26°48′ · E 112°07′</div>'
+          +'<div class="m-row"><span class="m-ttl">12 月</span><span class="m-sep"></span>'
+          +'<span class="m-yr">2026</span></div></div>'
+        +'<div class="s-brand"><span>叶<br>隙</span></div>'
+        +'<div class="m-grid">'
+          +'<div class="m-wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>'
+          +'<div class="m-weeks">'+cells+'</div>'
+        +'</div>'
+        +'<div class="m-ruler"><div class="m-rline"></div>'
+          +'<div class="m-rtick" style="left:0"></div><div class="m-rtick" style="left:50%"></div><div class="m-rtick" style="left:100%"></div>'
+          +'<span class="m-rlab a">年</span><span class="m-rlab b on">月</span><span class="m-rlab c">日</span></div>'
+        +(o.dot?'<div class="s-corner"></div>':'')
+      +'</div></div>'
+      + NAV(1)
+      +'</div>';
+  }
+
+  /* ---------- 标注 ---------- */
+  function ann(list){
+    var s = '<svg class="ann" viewBox="0 0 390 844">';
+    list.forEach(function(a){
+      s += '<ellipse class="ann-e'+(a.dash?' dash':'')+'" cx="'+a.x+'" cy="'+a.y+'" rx="'+a.rx+'" ry="'+a.ry+'"/>';
+      if(a.t){
+        var dx=a.lx-a.x, dy=a.ly-a.y, len=Math.sqrt(dx*dx+dy*dy)||1;
+        var x1=a.x+dx/len*(a.rx+2.5), y1=a.y+dy/len*(a.ry+2.5);
+        var x2=a.lx-dx/len*2, y2=a.ly-dy/len*6;
+        s += '<line class="ann-l" x1="'+x1.toFixed(1)+'" y1="'+y1.toFixed(1)+'"'
+           + ' x2="'+x2.toFixed(1)+'" y2="'+y2.toFixed(1)+'"/>';
+        s += '<text class="ann-t" x="'+a.lx+'" y="'+a.ly+'" text-anchor="'+(a.a||'start')+'">'+a.t+'</text>';
+      }
+    });
+    return s + '</svg>';
+  }
+
+  /* ==========================================================
+     六块
+     ========================================================== */
+  var B = [];
+
+  /* ---- 1 补记一段 ---- */
+  B.push({
+    n:'一', t:'补记一段', u:'忘了开计时也能补回来',
+    vn:'<b>我的看法</b>：六块里最想先要的是它。忘了开计时的人事后能救回来，而它长得和记录一模一样，纸上不会多出第二套东西。',
+    frames:[
+      {
+        k:'点之前', t:'列表末尾多一行',
+        html: ke({log: rec('09:12','09:24',12) + rec('16:40','17:05',25) + recAdd(),
+                 foot:'今日 2 刻 · 37 分'}),
+        ann:[{x:SX(20),y:586,rx:44,ry:11,lx:SX(6),ly:678,t:'① 这一行是新的，很淡'}],
+        w:'记录那块的最末尾，和上面几行一样从左边起，前面也有一道很淡的竖线，看着像同一列里的最后一行。',
+        w2:'今天刻过至少一段之后，就一直待在那儿；没刻过的时候不出现（那时用空态那句）。',
+        w3:'点它就变成下面那样；不点它就一直安静地待着，不会自己消失。'
+      },
+      {
+        k:'点开之后', t:'列表往上让出一块',
+        html: ke({log: rec('16:40','17:05',25)
+                 + '<div class="s-edit">'
+                 + '<div class="s-e1"><span class="s-lbl">从</span><span class="s-tm">14:10</span>'
+                 + '<span class="s-lbl">到</span><span class="s-tm">14:35</span>'
+                 + '<span class="s-min">25 分</span></div>'
+                 + '<div class="s-e2"><span class="s-hint">点时间上下调</span><span class="s-ok">记下</span></div>'
+                 + '</div>',
+                 foot:'今日 2 刻 · 37 分'}),
+        ann:[{x:100,y:571,rx:56,ry:11,lx:SX(4),ly:672,t:'① 两个时间，点一下上下调'},
+             {x:330,y:586,rx:24,ry:9,lx:SX(56),ly:702,t:'② 记下才落一条'}],
+        w:'就在「补一段」那一行的位置展开，上面一道极细的横线把它和记录分开，占两行的高度；列表往上滚一点，把位置让出来。',
+        w2:'点了「补一段」才有；两个时间默认是刚才那一刻往前 25 分钟。',
+        w3:'点「记下」就落一条、整块收起；往上一滑或点纸的空处也能收起，什么也不留。'
+      }
+    ]
+  });
+
+  /* ---- 2 纸角一粒墨点 ---- */
+  B.push({
+    n:'二', t:'跑着的时候，纸角一粒墨点', u:'换到别的页也知道还在跑',
+    vn:'一粒点本身不吵。但它其实是在说「你还有件事没做完」，语气比较硬——如果你要的是「安静地提醒」，它可能过了；要的是「别忘了」，它刚好。',
+    frames:[
+      {
+        k:'刻页在跑', t:'这一页反而没有点',
+        html: ke({run:true, ring:.62, digits:'15:40', log:rec('09:12','09:24',12),
+                  foot:'今日 1 刻 · 12 分'}),
+        ann:[{x:359,y:152,rx:10,ry:10,lx:296,ly:100,a:'end',dash:1,t:'① 在刻页上，这个角是空的'}],
+        w:'就是纸的右上角，离两条边各一点点，正好在「叶隙」两个字的右上边。',
+        w2:'不出现。你人就在刻页，不用再提醒你它在跑。',
+        w3:'——（这一格是起点，用来看清「有」和「没有」的差别）'
+      },
+      {
+        k:'切到脉页', t:'换到哪页，都在同一个角',
+        html: mai({today:17, dot:true}),
+        ann:[{x:359,y:152,rx:10,ry:10,lx:296,ly:100,a:'end',t:'② 切走才出现，每页同一个角'}],
+        w:'右上角，和刻页那个角一模一样的位置、一样大小，比句号还小。换到笺、贝、我都是这个角。',
+        w2:'计时跑着、而你又不在刻页的时候。',
+        w3:'点它回刻页；或者计时自己停了，它也跟着消失。'
+      },
+      {
+        k:'点回来', t:'回到刻页，点上就没了',
+        html: ke({run:true, ring:.63, digits:'15:38', log:rec('09:12','09:24',12),
+                  foot:'今日 1 刻 · 12 分'}),
+        ann:[{x:359,y:152,rx:10,ry:10,lx:296,ly:100,a:'end',dash:1,t:'③ 回来以后这里又是空的'}],
+        w:'还是那个角。',
+        w2:'——',
+        w3:'回到刻页的那一刻就没了，不会留在纸上。计时本身一秒没差。'
+      }
+    ]
+  });
+
+  /* ---- 3 屏幕不熄 ---- */
+  B.push({
+    n:'三', t:'计时中屏幕不熄', u:'几乎没有视觉，只有一行小字',
+    vn:'<b>我的看法</b>：左边那档在真机尺寸下刚好看得出来，不算吵；右边那档几乎看不见，等于没写。真要加，我选左边，但心里要有数——它确实让最安静的那块地方多了一行字。',
+    frames:[
+      {
+        k:'主方案', t:'时长下面多一行',
+        html: ke({run:true, ring:.62, digits:'15:40', awake:'屏幕会一直亮着 · 点这里关掉',
+                  log:rec('09:12','09:24',12), foot:'今日 1 刻 · 12 分'}),
+        ann:[{x:195,y:362,rx:70,ry:8,lx:195,ly:404,a:'middle',t:'① 只在跑着时出现，一行小字'}],
+        w:'时长「15:40」和下面「一刻 · 25 分」再往下一点，第三行，比上面那行还淡一档。',
+        w2:'一按开始就出现，就在原地；这行字本身就是关掉它的开关。',
+        w3:'计时停了、到点了，它跟着一起没。'
+      },
+      {
+        k:'更淡的备选', t:'再压一档',
+        html: ke({run:true, ring:.62, digits:'15:40', awake:'屏幕会一直亮着 · 点这里关掉', awakeFaint:true,
+                  log:rec('09:12','09:24',12), foot:'今日 1 刻 · 12 分'}),
+        ann:[{x:195,y:362,rx:70,ry:8,lx:195,ly:404,a:'middle',t:'② 同样的字，浓淡再降一半'}],
+        w:'和左边一模一样，只是浓淡再降一半，几乎要凑近才看见。',
+        w2:'同上。',
+        w3:'同上。'
+      }
+    ]
+  });
+
+  /* ---- 4 跨天归属 ---- */
+  B.push({
+    n:'四', t:'跨过零点的那一段，算哪天', u:'23:50 开始，25 分钟',
+    vn:'<b>我的看法</b>：这一格表面上在问长得怎样，其实在问「这 25 分钟算谁的」。画面上没难题，难的是先定规矩，所以我把它排在最后。',
+    frames:[
+      {
+        k:'结束那一刻', t:'落条后，纸已经翻到 18 号',
+        html: ke({dim:true, digits:'25:00', wide:true, date:'12<s>/18</s>', week:'Friday · 2026',
+                  unit:'这 25 分钟过去了 · 记在 12 月 18 日',
+                  log: rec('23:50','00:15',25), foot:'今日 1 刻 · 25 分'}),
+        ann:[{x:195,y:348,rx:95,ry:11,lx:195,ly:400,a:'middle',t:'① 这行字说清它算哪天'},
+             {x:SX(20),y:543,rx:40,ry:11,lx:SX(2),ly:700,t:'② 记录里还是 23:50 开始'}],
+        w:'两处：中间数字下面那行小字换成了这句话；下面记录里还是老老实实写 23:50 到 00:15。',
+        w2:'只在跨过零点的那一刻出现，安静地待两三秒，和现在「刻下 N 分」一样的位置、一样的时长。',
+        w3:'和现在一样自己淡回「一刻 · 25 分」；记录留下来，落在 18 号。'
+      },
+      {
+        k:'第二天翻月', t:'它落在 18 号那一格',
+        html: mai({today:18, mark:18}),
+        ann:[{x:SX(73.7),y:SY(54.6),rx:23,ry:13,lx:SX(58),ly:678,t:'① 18 号下面多一道，表示刻过'}],
+        w:'18 号那一格，日期下面一道很短的墨线，和旁边日子没有任何区别，只是多这一道。',
+        w2:'有刻过的日子才有；昨天 23:50 那一段算在今天，所以 17 号那一格是干净的。',
+        w3:'一直在那儿，是记录不是提醒，不会自己消失。'
+      }
+    ]
+  });
+
+  /* ---- 5 删、改 ---- */
+  B.push({
+    n:'五', t:'一段能删、能改', u:'长按某一段',
+    vn:'<b>我的看法</b>：两个词比两个图标安静，长按出来的位置也正是手指按着的地方。唯一要小心的是「删掉」别离手指太近，别的都顺。',
+    frames:[
+      {
+        k:'长按', t:'两个词换掉「25 分」',
+        html: ke({log: rec('09:12','09:24',12) + recAct('16:40','17:05') + rec('21:00','21:30',30),
+                  foot:'今日 3 刻 · 67 分'}),
+        ann:[{x:SX(86),y:564,rx:42,ry:11,lx:SX(62),ly:678,t:'① 两个词，很轻，不是按钮'}],
+        w:'就在被长按的那一行右端，原来写「25 分」的地方，换成「改时长」「删掉」两个词。这一行背后有一层几乎看不见的浅浅的墨。',
+        w2:'按住那一段大约半秒才有；手指一松开，它们就淡掉。',
+        w3:'点纸上的空处、或者碰别的一行，就收回去。'
+      },
+      {
+        k:'删掉后', t:'原地留一句，几秒后没',
+        html: ke({log: rec('09:12','09:24',12) + recUndo() + rec('21:00','21:30',30),
+                  foot:'今日 2 刻 · 42 分'}),
+        ann:[{x:SX(28),y:564,rx:40,ry:11,lx:SX(2),ly:678,t:'① 删了就留这一句，可撤回'}],
+        w:'被删的那一行原来的位置，一行淡字：「删了一段 · 撤回」，「撤回」稍微实一点，能点。',
+        w2:'点「删掉」的那一刻出现，列表跟着往上一格。',
+        w3:'几秒后自己淡掉，什么也不留；在这几秒里点「撤回」，那一段就原样回来。'
+      },
+      {
+        k:'撤回', t:'原样回来',
+        html: ke({log: rec('09:12','09:24',12) + rec('16:40','17:05',25) + rec('21:00','21:30',30),
+                  foot:'今日 3 刻 · 67 分'}),
+        ann:[{x:SX(30),y:564,rx:44,ry:11,lx:SX(2),ly:678,t:'① 回来就是原来那一条'}],
+        w:'回到它原来的位置，还是原来的时间、原来的分钟数，没有任何标记说它被删过。',
+        w2:'点「撤回」之后。',
+        w3:'不会消失，就是原来那一条。'
+      }
+    ]
+  });
+
+  /* ---- 6 空态 ---- */
+  B.push({
+    n:'六', t:'今天还没刻的时候', u:'纸上只有一句话',
+    vn:'<b>我的看法</b>：空着的时候最容易让人以为坏了。这句话虽淡，但要让人一眼看出「是空的，不是没加载出来」——所以它可以淡，不能淡到看不见。',
+    frames:[
+      {
+        k:'空态', t:'记录那块只写一句',
+        html: ke({log: recEmpty(), foot:'今日 0 刻 · 0 分'}),
+        ann:[{x:195,y:543,rx:70,ry:12,lx:195,ly:678,a:'middle',t:'① 就这一句，居中，很淡'}],
+        w:'记录那块的正中偏上，一句话排在中间，比记录的字还淡，不占别的空间。',
+        w2:'今天一段都没刻过的时候。现在这一格其实已经有一句更小的「今天还没刻过」，这里只是把字和位置定下来。',
+        w3:'刻下第一段就没有了，换成记录。'
+      }
+    ]
+  });
+
+  /* ---------- 画出来 ---------- */
+  var host = document.getElementById('blocks');
+  var out = '';
+  B.forEach(function(bl){
+    out += '<div class="block"><div class="bhd"><em>'+bl.n+'</em><h2>'+bl.t+'</h2><u>'+bl.u+'</u></div>'
+      + '<div class="frames">';
+    bl.frames.forEach(function(f){
+      out += '<div class="fr">'
+        + '<div class="fk"><b>'+f.k+'</b><u>'+f.t+'</u></div>'
+        + '<div class="phslot">' + f.html + (f.ann?ann(f.ann):'') + '</div>'
+        + '<dl class="n3">'
+          + '<dt>加在哪儿</dt><dd>'+f.w+'</dd>'
+          + '<dt>什么时候出现</dt><dd>'+f.w2+'</dd>'
+          + '<dt>怎么消失</dt><dd>'+f.w3+'</dd>'
+        + '</dl>'
+      + '</div>';
+    });
+    out += '</div>';
+    if(bl.vn) out += '<p class="vn">'+bl.vn+'</p>';
+    out += '</div>';
+  });
+  host.innerHTML = out;
+
+  /* ---------- 缩放 ---------- */
+  var root = document.documentElement;
+  function fit(){
+    var z = (window.innerWidth - 80 - 52) / 1222;   /* 三台并排刚好放下的宽度 */
+    z = Math.max(.55, Math.min(1, z));
+    root.style.setProperty('--z', z.toFixed(3));
+  }
+  var btns = document.querySelectorAll('.ctrl button');
+  [].forEach.call(btns, function(b){
+    b.addEventListener('click', function(){
+      [].forEach.call(btns, function(x){ x.classList.remove('on'); });
+      b.classList.add('on');
+      var v = b.getAttribute('data-z');
+      if(v==='fit'){ fit(); } else { root.style.setProperty('--z', v); }
+    });
+  });
+  fit();
+  window.addEventListener('load', fit);
+  window.addEventListener('resize', function(){
+    if(document.querySelector('.ctrl button.on').getAttribute('data-z')==='fit') fit();
+  });
+  setTimeout(fit, 120);
+})();
+</script>
+</body>
+</html>
