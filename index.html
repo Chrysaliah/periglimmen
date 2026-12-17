@@ -20,13 +20,13 @@
   #fj{height:100%}
   #fd,#fy,#fi,#fk,#fb{display:none}
   /* 底部三入口 */
-  #nav{position:fixed;left:0;right:0;bottom:calc(26px + env(safe-area-inset-bottom));z-index:900;
-    display:flex;align-items:center;justify-content:center;gap:42px;
-    background:transparent;
-    font-family:"Noto Serif SC",Georgia,serif}
-  #nav b{font-weight:400;font-size:12.4px;letter-spacing:.26em;text-indent:.26em;
-    color:var(--c,rgba(58,52,42,.42));cursor:pointer;transition:color .3s ease;
-    -webkit-tap-highlight-color:transparent}
+  #nav{position:fixed;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));z-index:900;
+    display:flex;align-items:center;justify-content:center;gap:46px;
+    background:transparent}
+  #nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
+    color:var(--c,rgba(58,52,42,.42));cursor:pointer;
+    transition:color .3s ease;-webkit-tap-highlight-color:transparent}
+  #nav b svg{width:23px;height:23px;display:block}
   #nav b.on{color:var(--on,rgba(58,52,42,.90))}
     body[data-p="jian"][data-dark="1"] #nav{--c:rgba(246,240,228,.40);--on:rgba(252,247,236,.92)}
 </style>
@@ -5599,7 +5599,7 @@ render();
 &lt;/script&gt;
 &lt;/body&gt;
 &lt;/html&gt;"></iframe>
-<div id="nav"><b data-go="jian" class="on">笺</b><b data-go="mai">脉</b><b data-go="ke">刻</b><b data-go="bei">贝</b><b data-go="me">我</b></div>
+<div id="nav"><b data-go="jian" class="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/> <path d="M15.8 4.4V9h4.6"/> <path d="M8 12h6.4M8 15.6h4.2"/> </svg></b><b data-go="mai"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/> <path d="M4.2 10.2h15.6"/> <path d="M8.6 3.6v3.4M15.4 3.6v3.4"/> </svg></b><b data-go="ke"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12.2" r="8"/> <path d="M12 7.6v4.9l3.4 2.1"/> </svg></b><b data-go="bei"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/> <path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/> <path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/> </svg></b><b data-go="me"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="7.9" r="3.9"/> <path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/> </svg></b></div>
 
 <script>
   var fj=document.getElementById('fj'), fm=document.getElementById('fm'),
