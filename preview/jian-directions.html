@@ -1,0 +1,574 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>笺 · 四版整屏方向 · 390×844</title>
+<link rel="preconnect" href="https://miaoda.feishu.cn" crossorigin>
+<link rel="stylesheet" href="https://miaoda.feishu.cn/fonts/css2?family=Cormorant+Garamond:wght@300;400&family=Noto+Serif+SC:wght@300;400&family=Noto+Sans+SC:wght@300;400&display=swap">
+<style>
+  *{box-sizing:border-box}
+  :root{
+    --s:.76;
+    --ink:58,52,42;
+    --paper:#F6F0E4;
+    --page:#E9E3D6;
+  }
+  html,body{margin:0}
+  body{
+    background:var(--page);
+    color:rgba(var(--ink),.78);
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+    font-weight:300;
+    -webkit-font-smoothing:antialiased;
+    text-rendering:optimizeLegibility;
+    padding-bottom:60px;
+  }
+  .serif{font-family:"Noto Serif SC",Georgia,serif}
+
+  /* ---------- 页头 ---------- */
+  .top{max-width:1520px;margin:0 auto;padding:34px 24px 4px}
+  .kicker{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10px;
+    letter-spacing:.28em;color:rgba(var(--ink),.44)}
+  h1{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:27px;line-height:1.35;
+    letter-spacing:.02em;color:rgba(var(--ink),.9);margin:14px 0 12px}
+  .sub{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:12.6px;line-height:2;
+    color:rgba(var(--ink),.58);max-width:660px;margin:0}
+  .sub b{font-weight:400;color:rgba(var(--ink),.76)}
+
+  .bar{position:sticky;top:0;z-index:60;background:rgba(233,227,214,.95);
+    border-bottom:.5px solid rgba(var(--ink),.14);backdrop-filter:blur(8px)}
+  .barin{max-width:1520px;margin:0 auto;padding:9px 24px;display:flex;align-items:center;
+    justify-content:space-between;gap:14px}
+  .tabs{display:flex;gap:20px;overflow-x:auto;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+  .tabs button{appearance:none;background:none;border:0;border-bottom:.5px solid transparent;
+    padding:5px 0 4px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:12px;
+    letter-spacing:.13em;color:rgba(var(--ink),.42);cursor:pointer;white-space:nowrap;transition:color .18s}
+  .tabs button.on{color:rgba(var(--ink),.88);border-bottom-color:rgba(var(--ink),.5)}
+  .tabs button span{font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:.14em;
+    font-size:11px;margin-right:5px;opacity:.7}
+  .toggle{appearance:none;background:transparent;border:.5px solid rgba(var(--ink),.24);
+    padding:4px 10px 5px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.6px;
+    letter-spacing:.12em;color:rgba(var(--ink),.56);cursor:pointer;white-space:nowrap}
+  .toggle:active{background:rgba(var(--ink),.05)}
+
+  /* ---------- 对照轨道 ---------- */
+  .wrap{max-width:1520px;margin:0 auto;padding:0 24px}
+  .stage{display:flex;gap:30px;overflow-x:auto;overscroll-behavior-x:contain;
+    scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+    padding:26px 2px 6px;scrollbar-width:none}
+  .stage::-webkit-scrollbar{display:none}
+  .item{flex:0 0 auto;width:calc(390px * var(--s));scroll-snap-align:start;
+    display:flex;flex-direction:column}
+  .phone{order:3;position:relative;width:calc(390px * var(--s));height:calc(844px * var(--s));
+    box-shadow:0 0 0 .5px rgba(var(--ink),.18),0 12px 34px rgba(70,56,40,.10)}
+  .screen{position:absolute;left:0;top:0;width:390px;height:844px;overflow:hidden;
+    transform:scale(var(--s));transform-origin:0 0;background:#FBF9F4;
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+    -webkit-font-smoothing:antialiased}
+
+  /* ---------- 每一屏共用 ---------- */
+  .wall{position:absolute;inset:0;
+    background:
+      radial-gradient(423px 313px at 69.2% 8.9%, rgba(255,247,230,.94) 0%, rgba(255,247,230,0) 66%),
+      radial-gradient(304px 280px at 102% 60.9%, rgba(208,200,184,.22) 0%, rgba(208,200,184,0) 74%),
+      rgb(228,218,200)}
+  .wall::after{content:"";position:absolute;inset:0;opacity:.055;mix-blend-mode:soft-light;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.5'/%3E%3C/svg%3E")}
+
+  .brand{position:absolute;writing-mode:vertical-rl;text-orientation:upright;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;line-height:1.4;white-space:nowrap}
+
+  .plus{position:absolute;width:34px;height:34px}
+  .plus::before,.plus::after{content:"";position:absolute;left:50%;top:50%;background:rgba(var(--ink),.60)}
+  .plus::before{width:13px;height:1px;margin:-.5px 0 0 -6.5px}
+  .plus::after{width:1px;height:13px;margin:-6.5px 0 0 -.5px}
+
+  .card{position:absolute}
+  .paper{position:absolute;overflow:hidden;border-radius:1.5px;
+    background-color:var(--paper);
+    background-image:url("https://media.doubao.com/space/api/box/stream/download/all_by_mount_point/J4htbASn3ogqnUx2Jmtc1wUknld");
+    background-size:cover;background-position:center}
+  .txt{position:absolute;font-family:"Noto Serif SC",Georgia,serif;font-weight:400;
+    white-space:pre-wrap;word-break:break-word;z-index:1}
+
+  /* 现状：星是一团光 */
+  .star{position:absolute;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none}
+  .star::before{content:"";position:absolute;left:50%;top:50%;width:200%;height:200%;
+    margin:-100% 0 0 -100%;border-radius:50%;
+    background:radial-gradient(closest-side,
+      rgba(255,208,140,.15) 0%, rgba(255,200,128,.07) 50%, rgba(255,196,120,0) 100%)}
+  .star::after{content:"";position:absolute;left:50%;top:50%;width:79.4%;height:79.4%;
+    margin:-39.7% 0 0 -39.7%;border-radius:50%;
+    background:radial-gradient(closest-side,
+      rgba(255,244,214,.62) 0%, rgba(255,228,180,.54) 24%, rgba(253,211,152,.36) 52%,
+      rgba(250,196,126,.15) 78%, rgba(248,190,118,0) 100%)}
+  /* 其余三版：星收成不发光的小点 */
+  .mdot{position:absolute;width:9px;height:9px;margin:-4.5px 0 0 -4.5px;border-radius:50%;
+    background:rgba(255,246,222,.8);box-shadow:0 0 0 .5px rgba(120,104,80,.16)}
+  .mdot.sm{width:7px;height:7px;margin:-3.5px 0 0 -3.5px;background:rgba(253,246,230,.92);
+    box-shadow:0 0 0 .8px rgba(110,94,72,.34)}
+  .mdot.ink{background:rgba(var(--ink),.24);box-shadow:none}
+
+  /* ---------- A 现状 ---------- */
+  .vA .clock{position:absolute;left:32.8px;top:45.6px;white-space:pre;
+    font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10.4px;
+    letter-spacing:.16em;color:rgba(var(--ink),.38);font-variant-numeric:lining-nums}
+  .vA .brand{right:28.9px;top:47.3px;font-size:7.6px;letter-spacing:.24em;color:rgba(var(--ink),.34)}
+  .vA .plus{right:29.6px;bottom:14px}
+  .vA .card{left:195px;top:354.5px;transform:rotate(-1.2deg)}
+  .vA .paper{left:-172px;top:-133.5px;width:344px;height:267px;
+    box-shadow:0 0 0 .5px rgba(120,104,80,.10),
+               0 1px 3px rgba(70,56,40,.085),
+               0 12px 26px rgba(70,56,40,.11),
+               0 30px 58px rgba(70,56,40,.09),
+               0 54px 96px rgba(70,56,40,.042)}
+  .vA .paper::after{content:"";position:absolute;left:22px;right:22px;top:20px;bottom:40px;
+    background:repeating-linear-gradient(to bottom,rgba(var(--ink),.135) 0 1px,transparent 1px 30.23px);
+    background-position:0 30.23px;pointer-events:none}
+  .vA .txt{left:22px;right:22px;top:20px;bottom:40px;font-size:15.5px;line-height:1.95;
+    letter-spacing:.01em;color:rgba(38,34,26,.90)}
+  .vA .prow{position:absolute;left:22px;right:22px;bottom:0;height:40px;z-index:2;
+    display:flex;align-items:center;justify-content:space-between}
+  .vA .prow b{font-family:"Noto Serif SC",Georgia,serif;font-weight:400;font-size:9.4px;
+    letter-spacing:.22em;text-indent:.22em;color:rgba(var(--ink),.44)}
+  .vA .prow b.ok{color:rgba(var(--ink),.78)}
+  .vA .pch{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);z-index:3;
+    display:flex;align-items:center;gap:6px;padding:3px 8px 3px 6px;border-radius:2px;
+    background:rgba(253,250,243,.86);
+    box-shadow:0 0 0 .5px rgba(var(--ink),.22),0 1px 2px rgba(70,56,40,.05)}
+  .vA .pch i{display:block;width:16px;height:11px;border-radius:.5px;background:#FDFAF3;
+    box-shadow:0 0 0 .5px rgba(var(--ink),.26);
+    background-image:repeating-linear-gradient(to bottom,rgba(var(--ink),.46) 0 1px,transparent 1px 4px);
+    background-position:0 2px}
+  .vA .pch span{font-family:"Noto Serif SC",Georgia,serif;font-size:8.4px;letter-spacing:.18em;
+    text-indent:.18em;color:rgba(var(--ink),.52);line-height:1}
+
+  /* ---------- B 层级 ---------- */
+  .vB .topdate{position:absolute;left:32.8px;top:38px}
+  .vB .topdate b{display:block;font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;
+    font-size:23px;line-height:1;letter-spacing:.04em;color:rgba(46,42,34,.78);
+    font-variant-numeric:lining-nums}
+  .vB .topdate span{display:block;margin-top:7px;font-family:"Cormorant Garamond",Georgia,serif;
+    font-weight:400;font-size:9px;line-height:1;letter-spacing:.2em;color:rgba(var(--ink),.38)}
+  .vB .brand{right:28.9px;top:47.3px;font-size:7px;letter-spacing:.26em;color:rgba(var(--ink),.26)}
+  .vB .plus{right:29.6px;bottom:14px}
+  .vB .plus::before{width:11px;height:1px;margin:-.5px 0 0 -5.5px}
+  .vB .plus::after{width:1px;height:11px;margin:-5.5px 0 0 -.5px}
+  .vB .plus::before,.vB .plus::after{background:rgba(var(--ink),.30)}
+  .vB .card{left:195px;top:354.5px;transform:rotate(-1.2deg)}
+  .vB .paper{left:-172px;top:-133.5px;width:344px;height:267px;
+    box-shadow:0 0 0 .5px rgba(120,104,80,.10),
+               0 1px 3px rgba(70,56,40,.085),
+               0 12px 26px rgba(70,56,40,.11),
+               0 30px 58px rgba(70,56,40,.09),
+               0 54px 96px rgba(70,56,40,.042)}
+  .vB .paper::after{content:"";position:absolute;left:26px;right:26px;top:26px;bottom:46px;
+    background:repeating-linear-gradient(to bottom,rgba(var(--ink),.12) 0 1px,transparent 1px 31.78px);
+    background-position:0 31.78px;pointer-events:none}
+  .vB .txt{left:26px;right:26px;top:26px;bottom:46px;font-size:15.5px;line-height:2.05;
+    letter-spacing:.012em;color:rgba(38,34,26,.88)}
+  .vB .prow{position:absolute;left:26px;right:26px;bottom:0;height:46px;z-index:2;
+    display:flex;align-items:center;justify-content:space-between}
+  .vB .prow b{font-family:"Noto Serif SC",Georgia,serif;font-weight:400;font-size:8.4px;
+    letter-spacing:.3em;text-indent:.3em;color:rgba(var(--ink),.36)}
+  .vB .prow b.ok{color:rgba(var(--ink),.74)}
+  .vB .pch{position:absolute;left:50%;bottom:11px;transform:translateX(-50%);z-index:3;
+    display:flex;align-items:center;gap:5px;padding:2px 7px 2px 5px;border-radius:2px;
+    background:rgba(253,250,243,.74);
+    box-shadow:0 0 0 .5px rgba(var(--ink),.18)}
+  .vB .pch i{display:block;width:14px;height:10px;border-radius:.5px;background:#FDFAF3;
+    box-shadow:0 0 0 .5px rgba(var(--ink),.20);
+    background-image:repeating-linear-gradient(to bottom,rgba(var(--ink),.40) 0 1px,transparent 1px 4px);
+    background-position:0 2px}
+  .vB .pch span{font-family:"Noto Serif SC",Georgia,serif;font-size:7.8px;letter-spacing:.2em;
+    text-indent:.2em;color:rgba(var(--ink),.44);line-height:1}
+
+  /* ---------- C 结构 ---------- */
+  .vC .datewrap{position:absolute;left:33px;right:33px;top:70px;height:46px}
+  .vC .date{position:absolute;left:0;top:0;font-family:"Cormorant Garamond",Georgia,serif;
+    font-weight:300;font-size:46px;line-height:1;letter-spacing:.01em;
+    color:rgba(46,42,34,.86);font-variant-numeric:lining-nums}
+  .vC .side{position:absolute;right:0;bottom:2px;text-align:right}
+  .vC .side b{display:block;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.8px;
+    line-height:1;letter-spacing:.22em;text-indent:.22em;color:rgba(var(--ink),.46)}
+  .vC .side span{display:block;margin-top:6px;font-family:"Cormorant Garamond",Georgia,serif;
+    font-weight:400;font-size:11px;line-height:1;letter-spacing:.12em;color:rgba(var(--ink),.50)}
+  .vC .rule{position:absolute;left:33px;right:33px;top:148px;height:.5px;background:rgba(120,104,80,.34)}
+  .vC .paper{left:33px;top:190px;width:324px;height:490px;
+    box-shadow:0 0 0 .5px rgba(120,104,80,.12),0 10px 26px rgba(70,56,40,.13)}
+  .vC .paper::after{content:"";position:absolute;left:24px;right:24px;top:32px;bottom:60px;
+    background:repeating-linear-gradient(to bottom,rgba(var(--ink),.13) 0 1px,transparent 1px 31px);
+    background-position:0 31px;pointer-events:none}
+  .vC .txt{left:24px;right:24px;top:32px;font-size:15.5px;line-height:2;
+    letter-spacing:.012em;color:rgba(38,34,26,.88)}
+  .vC .actline{position:absolute;left:24px;right:24px;bottom:54px;height:.5px;background:rgba(var(--ink),.16)}
+  .vC .act{position:absolute;left:24px;right:24px;bottom:18px;z-index:2;
+    display:flex;align-items:center;justify-content:space-between}
+  .vC .act b{font-family:"Noto Serif SC",Georgia,serif;font-weight:400;font-size:9px;
+    letter-spacing:.24em;text-indent:.24em;color:rgba(var(--ink),.38)}
+  .vC .act b.ok{color:rgba(var(--ink),.78)}
+  .vC .pch2{position:absolute;right:22px;top:16px;z-index:2;display:flex;align-items:center;gap:5px;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.6px;
+    letter-spacing:.18em;text-indent:.18em;color:rgba(var(--ink),.46)}
+  .vC .pch2 i{display:block;width:11px;height:8px;background:#FDFAF3;
+    box-shadow:0 0 0 .5px rgba(var(--ink),.28);
+    background-image:repeating-linear-gradient(to bottom,rgba(var(--ink),.34) 0 1px,transparent 1px 3px)}
+  .vC .brand{right:14px;bottom:62px;font-size:7px;letter-spacing:.26em;color:rgba(var(--ink),.34)}
+  .vC .plus{right:29.6px;bottom:14px}
+  .vC .plus::before{width:12px;height:1px;margin:-.5px 0 0 -6px}
+  .vC .plus::after{width:1px;height:12px;margin:-6px 0 0 -.5px}
+  .vC .plus::before,.vC .plus::after{background:rgba(var(--ink),.32)}
+
+  /* ---------- D 呼吸 ---------- */
+  .vD .clock{position:absolute;left:33px;top:44px;white-space:pre;
+    font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10.4px;
+    letter-spacing:.14em;color:rgba(var(--ink),.34);font-variant-numeric:lining-nums}
+  .vD .paper{left:26px;top:96px;width:338px;height:660px;
+    box-shadow:0 0 0 .5px rgba(120,104,80,.11),0 8px 20px rgba(70,56,40,.10)}
+  .vD .txt{left:34px;right:34px;top:176px;font-size:15.5px;line-height:2.3;
+    letter-spacing:.014em;color:rgba(38,34,26,.88)}
+  .vD .act{position:absolute;right:30px;bottom:26px;z-index:2;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:400;font-size:9px;
+    letter-spacing:.24em;text-indent:.24em;color:rgba(var(--ink),.36)}
+  .vD .plus{right:26px;bottom:18px}
+  .vD .plus::before{width:12px;height:1px;margin:-.5px 0 0 -6px}
+  .vD .plus::after{width:1px;height:12px;margin:-6px 0 0 -.5px}
+  .vD .plus::before,.vD .plus::after{background:rgba(var(--ink),.30)}
+
+  /* ---------- 标注 ---------- */
+  .anno{position:absolute;inset:0;width:100%;height:100%;z-index:30;pointer-events:none;overflow:visible}
+  .anno path{fill:none;stroke:rgba(var(--ink),.46);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+  .anno .dash{fill:none;stroke:rgba(var(--ink),.36);stroke-width:1.1;stroke-dasharray:4 5}
+  .bd{position:absolute;z-index:31;width:22px;height:22px;border-radius:50%;font-style:normal;
+    background:rgba(248,243,233,.94);border:.5px solid rgba(var(--ink),.42);
+    font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:12px;line-height:20px;
+    text-align:center;color:rgba(var(--ink),.82);pointer-events:none}
+  .stage.no-marks .anno,.stage.no-marks .bd{display:none}
+
+  /* ---------- 说明 ---------- */
+  .cap{display:contents}
+  .cap .hd{order:1;display:flex;align-items:baseline;gap:9px;flex-wrap:wrap}
+  .cap .code{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:13px;
+    letter-spacing:.2em;color:rgba(var(--ink),.42)}
+  .cap h2{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:17px;line-height:1.3;
+    letter-spacing:.06em;color:rgba(var(--ink),.88);margin:0}
+  .cap .tag{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.6px;
+    letter-spacing:.14em;color:rgba(var(--ink),.42);border:.5px solid rgba(var(--ink),.22);
+    padding:1px 6px 2px}
+  .cap .pick{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10px;
+    letter-spacing:.16em;color:rgba(var(--ink),.72);border-bottom:.5px solid rgba(var(--ink),.46);
+    padding-bottom:1px}
+  .cap .one{order:2;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:12.8px;
+    line-height:1.95;color:rgba(var(--ink),.72);margin:5px 0 15px;min-height:50px}
+  .cap ol{order:4;list-style:none;margin:16px 0 0;padding:0;min-height:94px}
+  .cap li{position:relative;padding-left:17px;font-size:12px;line-height:1.78;
+    color:rgba(var(--ink),.52);margin-bottom:2px}
+  .cap li::before{content:attr(data-n);position:absolute;left:0;top:0;
+    font-family:"Cormorant Garamond",Georgia,serif;font-size:10px;color:rgba(var(--ink),.4)}
+
+  /* ---------- 推荐 ---------- */
+  .foot{max-width:780px;margin:56px auto 0;padding:26px 24px 0;
+    border-top:.5px solid rgba(var(--ink),.16)}
+  .foot .kicker{color:rgba(var(--ink),.4)}
+  .foot h3{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:19px;line-height:1.5;
+    letter-spacing:.04em;color:rgba(var(--ink),.9);margin:10px 0 12px}
+  .foot h3 em{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;font-size:21px;
+    letter-spacing:.1em;color:rgba(var(--ink),.62);margin-right:6px}
+  .foot p{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:12.6px;line-height:2.05;
+    color:rgba(var(--ink),.66);margin:0 0 11px}
+  .foot p b{font-weight:400;color:rgba(var(--ink),.82)}
+  .foot .last{font-size:11px;line-height:1.9;color:rgba(var(--ink),.42);margin-top:18px}
+
+  @media (min-width:1180px){
+    .stage{justify-content:center}
+  }
+  @media (max-width:520px){
+    .top{padding:24px 18px 2px}
+    h1{font-size:22px}
+    .sub{font-size:12px}
+    .barin{padding:8px 16px;gap:10px}
+    .tabs{gap:15px}
+    .wrap{padding:0 16px}
+    .stage{padding-top:18px;gap:24px}
+    .toggle{font-size:10px;padding:4px 8px}
+    .foot{padding-left:18px;padding-right:18px}
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="arw" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0,0 L1.6,3 L0,6" fill="none" stroke="rgba(58,52,42,.46)" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"/>
+    </marker>
+  </defs>
+</svg>
+
+<header class="top">
+  <div class="kicker">YEJIAN&nbsp;&nbsp;·&nbsp;&nbsp;笺&nbsp;&nbsp;·&nbsp;&nbsp;DIRECTIONS</div>
+  <h1>笺，四版整屏方向</h1>
+  <p class="sub">四屏都是 <b>390×844</b>，都停在同一个下午三点半的光里，方便只比版面和字。<br>
+    纸色、纸纹、光墙、字体都没动，动的只是字的大小、位置和留白。<br>
+    手机上左右滑看四版，标注可以关掉；凑近看可双指放大。<br>
+    四版里我推荐 <b>C（结构）</b>，理由写在最后。</p>
+</header>
+
+<div class="bar">
+  <div class="barin">
+    <nav class="tabs" id="tabs">
+      <button data-i="0" class="on"><span>A</span>现状</button>
+      <button data-i="1"><span>B</span>层级</button>
+      <button data-i="2"><span>C</span>结构</button>
+      <button data-i="3"><span>D</span>呼吸</button>
+    </nav>
+    <button class="toggle" id="tg">标注：开</button>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="stage" id="stage">
+
+    <!-- ============ A 现状 ============ -->
+    <section class="item">
+      <div class="phone">
+        <div class="screen vA">
+          <div class="wall"></div>
+          <i class="star" style="left:66px;top:186px"></i>
+          <i class="star" style="left:318px;top:300px"></i>
+          <i class="star" style="left:300px;top:742px"></i>
+          <div class="clock">12.18  15:30</div>
+          <div class="brand">叶隙</div>
+          <div class="plus"></div>
+          <div class="card">
+            <div class="paper">
+              <div class="txt">窗台的薄荷一直歪向有光的那边。
+我把它转了半圈，过两天它又转回去。
+想了想，就不管了。
+它比我更知道自己要什么。</div>
+              <div class="prow"><b>取消</b><b class="ok">记下</b></div>
+              <div class="pch"><i></i><span>换纸</span></div>
+            </div>
+          </div>
+          <svg class="anno" viewBox="0 0 390 844" aria-hidden="true">
+            <path d="M118 52 C 108 55 100 55 92 54" marker-end="url(#arw)"/>
+            <rect class="dash" x="14" y="211" width="362" height="287" rx="2"/>
+            <path d="M195 511 L195 492" marker-end="url(#arw)"/>
+          </svg>
+          <i class="bd" style="left:118px;top:42px">1</i>
+          <i class="bd" style="left:185px;top:511px">2</i>
+        </div>
+      </div>
+      <div class="cap">
+        <div class="hd"><span class="code">A</span><h2>现状</h2><span class="tag">对照</span></div>
+        <p class="one">现在：什么都小、都平均，没有落点。</p>
+        <ol>
+          <li data-n="1">日期和时间小得像页脚，几乎看不见。</li>
+          <li data-n="2">一张小纸浮在正中，四周空得一样多。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ B 层级 ============ -->
+    <section class="item">
+      <div class="phone">
+        <div class="screen vB">
+          <div class="wall"></div>
+          <i class="mdot" style="left:312px;top:186px"></i>
+          <i class="mdot" style="left:76px;top:646px"></i>
+          <div class="topdate"><b>12.18</b><span>15:30</span></div>
+          <div class="brand">叶隙</div>
+          <div class="plus"></div>
+          <div class="card">
+            <div class="paper">
+              <div class="txt">窗台的薄荷一直歪向有光的那边。
+我把它转了半圈，过两天它又转回去。
+想了想，就不管了。
+它比我更知道自己要什么。</div>
+              <div class="prow"><b>取消</b><b class="ok">记下</b></div>
+              <div class="pch"><i></i><span>换纸</span></div>
+            </div>
+          </div>
+          <svg class="anno" viewBox="0 0 390 844" aria-hidden="true">
+            <path d="M112 52 C 104 56 100 58 94 58" marker-end="url(#arw)"/>
+            <path d="M196 202 L196 216" marker-end="url(#arw)"/>
+            <path d="M328 508 C 324 500 322 494 320 486" marker-end="url(#arw)"/>
+            <circle class="dash" cx="76" cy="646" r="15"/>
+          </svg>
+          <i class="bd" style="left:102px;top:42px">1</i>
+          <i class="bd" style="left:186px;top:182px">2</i>
+          <i class="bd" style="left:318px;top:508px">3</i>
+          <i class="bd" style="left:104px;top:634px">4</i>
+        </div>
+      </div>
+      <div class="cap">
+        <div class="hd"><span class="code">B</span><h2>层级</h2><span class="tag">只动字</span></div>
+        <p class="one">眼花是因为没有主次：字拉开三档，先看到日期，再读正文。</p>
+        <ol>
+          <li data-n="1">日期放大一倍多，一睁眼先看到今天。</li>
+          <li data-n="2">纸上留白加宽，行距松开，正文读起来不挤。</li>
+          <li data-n="3">取消、记下、换纸缩小、变淡，退到最后。</li>
+          <li data-n="4">墙上的星收成不发光的小点，背景安静下来。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ C 结构 ============ -->
+    <section class="item">
+      <div class="phone">
+        <div class="screen vC">
+          <div class="wall"></div>
+          <div class="datewrap">
+            <div class="date">12.18</div>
+            <div class="side"><b>周五</b><span>15:30</span></div>
+          </div>
+          <div class="rule"></div>
+          <div class="brand">叶隙</div>
+          <i class="mdot sm" style="left:374px;top:404px"></i>
+          <i class="mdot sm" style="left:374px;top:458px"></i>
+          <i class="mdot sm" style="left:374px;top:512px"></i>
+          <div class="plus"></div>
+          <div class="paper">
+            <div class="txt">窗台的薄荷一直歪向有光的那边。
+我把它转了半圈，过两天它又转回去。
+想了想，就不管了。
+它比我更知道自己要什么。</div>
+            <div class="pch2"><i></i>换纸</div>
+            <div class="actline"></div>
+            <div class="act"><b>取消</b><b class="ok">记下</b></div>
+          </div>
+          <svg class="anno" viewBox="0 0 390 844" aria-hidden="true">
+            <path d="M152 66 C 146 70 142 72 136 74" marker-end="url(#arw)"/>
+            <path d="M196 132 L196 146" marker-end="url(#arw)"/>
+            <path d="M296 722 C 300 704 304 688 310 670" marker-end="url(#arw)"/>
+            <path d="M326 472 C 340 468 354 464 366 461" marker-end="url(#arw)"/>
+          </svg>
+          <i class="bd" style="left:142px;top:56px">1</i>
+          <i class="bd" style="left:186px;top:112px">2</i>
+          <i class="bd" style="left:286px;top:712px">3</i>
+          <i class="bd" style="left:316px;top:462px">4</i>
+        </div>
+      </div>
+      <div class="cap">
+        <div class="hd"><span class="code">C</span><h2>结构</h2><span class="pick">我推荐</span></div>
+        <p class="one">让日期当整页的起点，一条细线定住边距，正文和操作顺着线往下排。</p>
+        <ol>
+          <li data-n="1">日期撑到整页最大，成为这一页的第一眼。</li>
+          <li data-n="2">一条细线定住左右边距，纸和字都对齐它。</li>
+          <li data-n="3">正文往下读，取消和记下落在这条线上。</li>
+          <li data-n="4">旧便签收进右边栏，不再散在墙上。</li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- ============ D 呼吸 ============ -->
+    <section class="item">
+      <div class="phone">
+        <div class="screen vD">
+          <div class="wall"></div>
+          <i class="mdot" style="left:338px;top:56px"></i>
+          <div class="clock">12.18  15:30</div>
+          <div class="plus"></div>
+          <div class="paper">
+            <div class="txt">窗台的薄荷一直歪向有光的那边。
+我把它转了半圈，它又转回去。
+就不管了。</div>
+            <div class="act">记下</div>
+          </div>
+          <svg class="anno" viewBox="0 0 390 844" aria-hidden="true">
+            <path d="M196 78 L196 92" marker-end="url(#arw)"/>
+            <rect class="dash" x="56" y="420" width="278" height="190" rx="2"/>
+            <path d="M316 792 C 326 798 334 802 342 805" marker-end="url(#arw)"/>
+          </svg>
+          <i class="bd" style="left:186px;top:58px">1</i>
+          <i class="bd" style="left:186px;top:398px">2</i>
+          <i class="bd" style="left:306px;top:782px">3</i>
+        </div>
+      </div>
+      <div class="cap">
+        <div class="hd"><span class="code">D</span><h2>呼吸</h2><span class="tag">少</span></div>
+        <p class="one">信息太多让人累：一屏只留一张大纸和几句话，空的地方比字多。</p>
+        <ol>
+          <li data-n="1">纸铺到接近满屏，一打开就是纸本身。</li>
+          <li data-n="2">下半张纸空着，不填东西，让眼睛歇下来。</li>
+          <li data-n="3">只留加号和「记下」，牌子、换纸、取消都收掉。</li>
+        </ol>
+      </div>
+    </section>
+
+  </div>
+</main>
+
+<footer class="foot">
+  <div class="kicker">RECOMMENDATION</div>
+  <h3><em>C</em>我推荐「结构」</h3>
+  <p>现在这股“腻”，不是纸的问题，是<b>缺一条轴</b>。日期、正文、取消记下、墙上的星，大小差不多，各飘各的，眼睛进去没有先看哪儿，看久了就像一张没有抬头的便签。</p>
+  <p>C 把日期拉成整页的起点，用一条细线把左右边距定住，正文、操作、旧便签全顺着这条线排下来。还是同样的纸、同样的墨、同样的光，但一打开就知道<b>今天是哪天、这一页从哪读起</b>。B 的字号层级、D 的留白，都可以直接装进 C。</p>
+  <p>如果不想一次动这么大，<b>先做 B</b>。B 是 C 的第一步，只改字，风险最小，做完就能看出主次；C 可以下一步再上——它要重排一次版面，改动比 B 大。</p>
+  <p class="last">本页只是方向预览，仓库里的 index.html 没有改动，也没有提交。纸色另有对照，这里四版都还是原来的纸色；纸纹和光墙这一轮也没动。如果换完纸色还觉得旧，多半是纸纹的斑驳在显旧，可以单独再看一轮。</p>
+</footer>
+
+<script>
+(function(){
+  'use strict';
+  var stage=document.getElementById('stage'),
+      tabs=document.getElementById('tabs').querySelectorAll('button'),
+      tg=document.getElementById('tg');
+
+  function fit(){
+    var vh=window.innerHeight, vw=window.innerWidth;
+    var s;
+    if(vw<700){
+      s=(vw-56)/390;
+    }else{
+      s=(vh-232)/844;
+      if(vw>=1180){
+        var avail=Math.min(vw,1520)-48-60;
+        s=Math.min(s,(avail-3*30)/4/390);
+      }
+    }
+    s=Math.max(.5,Math.min(.95,s));
+    document.documentElement.style.setProperty('--s',s.toFixed(3));
+  }
+  fit();
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',function(){ setTimeout(fit,160); });
+
+  function items(){ return stage.querySelectorAll('.item'); }
+  function go(i,smooth){
+    var el=items()[i]; if(!el) return;
+    stage.scrollTo({left:el.offsetLeft-stage.offsetLeft,behavior:smooth?'smooth':'auto'});
+    try{ history.replaceState(null,'','#'+'ABCD'.charAt(i)); }catch(e){}
+  }
+  tabs.forEach(function(b){
+    b.addEventListener('click',function(){ go(+b.dataset.i,true); });
+  });
+  function active(){
+    var els=items(), best=0, bd=1e9, mid=stage.scrollLeft+stage.clientWidth/2;
+    els.forEach(function(el,i){
+      var c=el.offsetLeft-stage.offsetLeft+el.offsetWidth/2, d=Math.abs(c-mid);
+      if(d<bd){ bd=d; best=i; }
+    });
+    tabs.forEach(function(b,i){ b.classList.toggle('on',i===best); });
+  }
+  var raf=0;
+  stage.addEventListener('scroll',function(){
+    if(raf) return; raf=requestAnimationFrame(function(){ raf=0; active(); });
+  },{passive:true});
+  active();
+
+  tg.addEventListener('click',function(){
+    var off=stage.classList.toggle('no-marks');
+    tg.textContent=off?'标注：关':'标注：开';
+  });
+
+  (function(){
+    var h=(location.hash||'').replace('#','').toUpperCase(), i='ABCD'.indexOf(h);
+    if(i>0) setTimeout(function(){ go(i,false); },60);
+  })();
+})();
+</script>
+</body>
+</html>
