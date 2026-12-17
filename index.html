@@ -4437,15 +4437,21 @@ body{
   transition:stroke-dashoffset .5s linear}
 .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   cursor:ns-resize}
-.num{font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:300;font-size:44px;line-height:1;
-  letter-spacing:.02em;color:rgba(46,42,34,.92);font-variant-numeric:tabular-nums}
+.num{--cell:54px;display:flex;align-items:center;justify-content:center;
+  font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:300;font-size:44px;line-height:1;
+  color:rgba(46,42,34,.92);font-variant-numeric:tabular-nums}
 .num.done{color:rgba(46,42,34,.52)}
+.dg{position:relative;width:.52em;height:var(--cell);overflow:hidden;margin:0 .014em}
+.st{display:block;transform:translate3d(0,0,0);will-change:transform;
+  transition:transform 292ms cubic-bezier(.22,.68,.24,1)}
+.st i{display:block;height:var(--cell);line-height:var(--cell);text-align:center;font-style:normal}
+.cl{width:.30em;text-align:center;line-height:var(--cell);font-weight:300}
 
 .unit{margin-top:7px;font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;
   letter-spacing:.26em;text-indent:.26em;color:rgba(58,52,42,.34)}
 
 /* 到点：只在纸上留一行字，不弹窗、不遮纸 */
-.notice{position:absolute;left:0;right:0;top:56.2%;z-index:7;text-align:center;
+.notice{position:absolute;left:0;right:0;top:52.2%;z-index:7;text-align:center;
   font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
   color:rgba(58,52,42,.52);white-space:nowrap;opacity:0;pointer-events:none;
   transition:opacity .3s ease}
@@ -4455,13 +4461,29 @@ body{
 .notice b::before{content:&quot;&quot;;position:absolute;left:-14px;right:-14px;top:-18px;bottom:-18px}
 .notice b.hide{display:none}
 
-/* 快捷：一刻两刻三刻六刻 */
-.opts{position:absolute;left:0;right:0;top:60.6%;z-index:6;display:flex;justify-content:center;gap:25px}
-.opts b{font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:400;font-size:12.2px;
-  letter-spacing:.03em;color:rgba(58,52,42,.28);position:relative;padding-bottom:4px}
+/* 正 / 倒：两个词并排，中间一道折缝，不是按钮 */
+.modes{position:absolute;left:0;right:0;top:55.6%;z-index:6;display:flex;justify-content:center;align-items:center;gap:16px}
+.modes b{font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:8.8px;
+  letter-spacing:.14em;text-indent:.14em;color:rgba(58,52,42,.32);
+  position:relative;padding:10px 2px 6px}
+.modes b.on{color:rgba(58,52,42,.80)}
+.modes b.on::after{content:&quot;&quot;;position:absolute;left:50%;bottom:0;width:10px;height:.8px;
+  transform:translateX(-50%);background:rgba(58,52,42,.44)}
+.modes u{width:1px;height:9px;background:rgba(58,52,42,.18);text-decoration:none}
+
+/* 四档：名字与分钟对应 */
+.opts{position:absolute;left:0;right:0;top:61.4%;z-index:6;display:flex;justify-content:center;
+  align-items:baseline;gap:18px;transition:opacity .2s linear}
+.opts b{font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:9.4px;
+  letter-spacing:.14em;text-indent:.14em;color:rgba(58,52,42,.44);
+  position:relative;padding:9px 1px 6px;white-space:nowrap}
+.opts b i{font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-style:normal;font-weight:400;
+  font-size:8.4px;letter-spacing:.02em;margin-left:3px;opacity:.72}
 .opts b.on{color:rgba(58,52,42,.84)}
+.opts b.on i{opacity:.85}
 .opts b.on::after{content:&quot;&quot;;position:absolute;left:50%;bottom:0;width:10px;height:.8px;
   transform:translateX(-50%);background:rgba(58,52,42,.44)}
+.opts.mute{opacity:0;pointer-events:none}
 
 /* 两个符号：开始/暂停，停 */
 .ctrls{position:absolute;left:0;right:0;top:68.4%;z-index:6;display:flex;justify-content:center;
@@ -4527,15 +4549,25 @@ body{
           stroke-dasharray=&quot;603.19&quot; stroke-dashoffset=&quot;0&quot;&gt;&lt;/circle&gt;
       &lt;/svg&gt;
       &lt;div class=&quot;mid&quot; id=&quot;mid&quot;&gt;
-        &lt;div class=&quot;num&quot; id=&quot;num&quot;&gt;25:00&lt;/div&gt;
-        &lt;div class=&quot;unit&quot; id=&quot;unit&quot;&gt;一刻 · 25 分&lt;/div&gt;
+        &lt;div class=&quot;num&quot; id=&quot;num&quot; role=&quot;timer&quot;&gt;
+          &lt;span class=&quot;dg&quot;&gt;&lt;span class=&quot;st&quot;&gt;&lt;/span&gt;&lt;/span&gt;
+          &lt;span class=&quot;dg&quot;&gt;&lt;span class=&quot;st&quot;&gt;&lt;/span&gt;&lt;/span&gt;
+          &lt;span class=&quot;cl&quot;&gt;:&lt;/span&gt;
+          &lt;span class=&quot;dg&quot;&gt;&lt;span class=&quot;st&quot;&gt;&lt;/span&gt;&lt;/span&gt;
+          &lt;span class=&quot;dg&quot;&gt;&lt;span class=&quot;st&quot;&gt;&lt;/span&gt;&lt;/span&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;unit&quot; id=&quot;unit&quot;&gt;一刻 · 15 分&lt;/div&gt;
       &lt;/div&gt;
     &lt;/div&gt;
 
     &lt;div class=&quot;notice&quot; id=&quot;notice&quot;&gt;&lt;span id=&quot;nmsg&quot;&gt;&lt;/span&gt;&lt;b id=&quot;mute&quot; class=&quot;hide&quot;&gt;以后不响&lt;/b&gt;&lt;/div&gt;
 
+    &lt;div class=&quot;modes&quot; id=&quot;modes&quot;&gt;
+      &lt;b data-m=&quot;up&quot;&gt;正计时&lt;/b&gt;&lt;u&gt;&lt;/u&gt;&lt;b data-m=&quot;down&quot; class=&quot;on&quot;&gt;倒计时&lt;/b&gt;
+    &lt;/div&gt;
+
     &lt;div class=&quot;opts&quot; id=&quot;opts&quot;&gt;
-      &lt;b data-m=&quot;15&quot;&gt;15&lt;/b&gt;&lt;b data-m=&quot;25&quot; class=&quot;on&quot;&gt;25&lt;/b&gt;&lt;b data-m=&quot;45&quot;&gt;45&lt;/b&gt;&lt;b data-m=&quot;90&quot;&gt;90&lt;/b&gt;
+      &lt;b data-t=&quot;15&quot; class=&quot;on&quot;&gt;一刻&lt;i&gt;15&lt;/i&gt;&lt;/b&gt;&lt;b data-t=&quot;30&quot;&gt;半时&lt;i&gt;30&lt;/i&gt;&lt;/b&gt;&lt;b data-t=&quot;45&quot;&gt;三刻&lt;i&gt;45&lt;/i&gt;&lt;/b&gt;&lt;b data-t=&quot;60&quot;&gt;一时&lt;i&gt;60&lt;/i&gt;&lt;/b&gt;
     &lt;/div&gt;
 
     &lt;div class=&quot;ctrls&quot;&gt;
@@ -4584,7 +4616,7 @@ body{
   function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
   function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
   var el=function(id){ return document.getElementById(id); };
-  var num=el(&#x27;num&#x27;), unit=el(&#x27;unit&#x27;), arc=el(&#x27;arc&#x27;), opts=el(&#x27;opts&#x27;), log=el(&#x27;log&#x27;), foot=el(&#x27;foot&#x27;);
+  var num=el(&#x27;num&#x27;), unit=el(&#x27;unit&#x27;), arc=el(&#x27;arc&#x27;), modes=el(&#x27;modes&#x27;), opts=el(&#x27;opts&#x27;), log=el(&#x27;log&#x27;), foot=el(&#x27;foot&#x27;);
   var goBtn=el(&#x27;go&#x27;), stopBtn=el(&#x27;stop&#x27;), mid=el(&#x27;mid&#x27;);
   var notice=el(&#x27;notice&#x27;), nmsg=el(&#x27;nmsg&#x27;), muteBtn=el(&#x27;mute&#x27;);
 
@@ -4593,6 +4625,59 @@ body{
   function dayKey(){ var d=new Date(); return d.getFullYear()+&#x27;-&#x27;+two(d.getMonth()+1)+&#x27;-&#x27;+two(d.getDate()); }
   function nowMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
   function hm(m){ m=Math.round(m); return two(Math.floor(m/60)%24)+&#x27;:&#x27;+two(m%60); }
+
+  var mq=window.matchMedia?window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;):null;
+  var reduce=!!(mq&amp;&amp;mq.matches);
+  if(mq&amp;&amp;mq.addEventListener){ mq.addEventListener(&#x27;change&#x27;,function(e){ reduce=e.matches; }); }
+
+  /* ---------- 数字：一位一条竖列，只滚变的那一位 ---------- */
+  var cols=[];
+  (function(){
+    var dgs=num.querySelectorAll(&#x27;.dg&#x27;);
+    Array.prototype.forEach.call(dgs,function(dg){
+      var st=dg.querySelector(&#x27;.st&#x27;), h=&#x27;&#x27;;
+      for(var k=0;k&lt;3;k++){ for(var d=0;d&lt;10;d++) h+=&#x27;&lt;i&gt;&#x27;+d+&#x27;&lt;/i&gt;&#x27;; }
+      st.innerHTML=h;
+      st.setAttribute(&#x27;aria-hidden&#x27;,&#x27;true&#x27;);
+      var col={st:st, cur:null, h:0, timer:0};
+      st.addEventListener(&#x27;transitionend&#x27;,function(e){
+        if(e.propertyName!==&#x27;transform&#x27;) return;
+        clearTimeout(col.timer);
+        quiet(col,10+col.cur);
+      });
+      cols.push(col);
+    });
+  })();
+  function cellH(c){ return c.h || (c.h=c.st.children[0].offsetHeight); }
+  function place(c,pos){ c.pos=pos; c.st.style.transform=&#x27;translate3d(0,&#x27;+(-pos*cellH(c))+&#x27;px,0)&#x27;; }
+  function quiet(c,pos){ c.st.style.transition=&#x27;none&#x27;; place(c,pos); void c.st.offsetHeight; c.st.style.transition=&#x27;&#x27;; }
+  function settle(c){
+    clearTimeout(c.timer);
+    var v=getComputedStyle(c.st).transitionDuration||&#x27;0s&#x27;;
+    var n=parseFloat(v)||0, ms=/ms\s*$/.test(v)?n:n*1000;
+    c.timer=setTimeout(function(){ quiet(c,10+c.cur); },Math.max(340,ms+140));
+  }
+  function put(c,d){
+    if(c.cur===d) return;
+    if(c.cur===null){ c.cur=d; quiet(c,10+d); return; }
+    if(reduce){ c.cur=d; quiet(c,10+d); return; }
+    var step=((d-c.cur+15)%10)-5;   /* 走最近的方向：正数往下滚，负数往上滚 */
+    c.cur=d;
+    place(c,c.pos+step);
+    settle(c);
+  }
+  function setClock(sec){
+    sec=Math.max(0,Math.round(sec));
+    var m=Math.floor(sec/60), s=sec%60;
+    if(m&gt;99){ m=99; s=59; }
+    var str=two(m)+two(s);
+    for(var i=0;i&lt;4;i++){ put(cols[i], +str.charAt(i)); }
+    num.setAttribute(&#x27;aria-label&#x27;,(mode===&#x27;down&#x27;?&#x27;还剩 &#x27;:&#x27;已过 &#x27;)+m+&#x27; 分 &#x27;+s+&#x27; 秒&#x27;);
+  }
+  /* 页面藏起来时量不到高度，露出来之后按当前数字重新摆一遍 */
+  function redraw(){
+    for(var i=0;i&lt;cols.length;i++){ var c=cols[i]; c.h=0; if(c.cur!==null) quiet(c,10+c.cur); }
+  }
 
   /* ---------- 到点的一声轻响：现场合成，不引外部音频 ---------- */
   var SOUNDK=&#x27;yexike_sound_off&#x27;;
@@ -4872,35 +4957,63 @@ body{
   }
 
   /* ---------- 计时 ---------- */
-  var MIN=25, left=MIN*60, run=false, paused=false, startAt=0, raf=0, reminded=false;
+  /* ---------- 计时：正着数，或者倒着数 ---------- */
+  var mode=&#x27;down&#x27;, total=15*60, left=15*60, elapsed=0,
+      run=false, paused=false, t0=0, raf=0, shown=-1, reminded=false;
 
   function ring(p){
-    arc.style.strokeDashoffset=(C*(1-p)).toFixed(2);
+    arc.style.strokeDashoffset=(C*(1-Math.max(0,Math.min(1,p)))).toFixed(2);
+  }
+  function tierName(sec){
+    var n=&#x27;未满一刻&#x27;, T=[[900,&#x27;一刻&#x27;],[1800,&#x27;半时&#x27;],[2700,&#x27;三刻&#x27;],[3600,&#x27;一时&#x27;]];
+    for(var i=0;i&lt;T.length;i++){ if(sec&gt;=T[i][0]) n=T[i][1]; }
+    return n;
+  }
+  function label(){
+    return mode===&#x27;down&#x27; ? tierName(total)+&#x27; · &#x27;+Math.round(total/60)+&#x27; 分&#x27; : tierName(elapsed);
+  }
+  function seconds(){
+    return mode===&#x27;down&#x27; ? Math.ceil(left-1e-6) : Math.floor(elapsed);
   }
   function show(){
-    var s=Math.max(0,Math.ceil(left));
-    num.textContent=two(Math.floor(s/60))+&#x27;:&#x27;+two(s%60);
-    ring(1-Math.max(0,left)/(MIN*60));
+    var s=Math.max(0,seconds());
+    if(s!==shown){ shown=s; setClock(s); }
+    unit.textContent=label();
+    ring(mode===&#x27;down&#x27; ? 1-left/total : elapsed/3600);
   }
   function showNotice(late){
-    var s=&#x27;这 &#x27;+MIN+&#x27; 分钟过去了&#x27;;
+    var mins=Math.round(total/60);
+    var s=&#x27;这 &#x27;+mins+&#x27; 分钟过去了&#x27;;
     if(late){
-      var d=new Date(startAt+MIN*60*1000);
+      var d=new Date(t0+total*1000);
       s+=&#x27; · 刚才 &#x27;+two(d.getHours())+&#x27;:&#x27;+two(d.getMinutes())+&#x27; 到点了&#x27;;
     }
     nmsg.textContent=s;
     notice.classList.add(&#x27;on&#x27;);
   }
-  function setMin(m,quiet){
+  function setTotal(m,quiet){
     if(run||paused) return;
-    MIN=Math.max(1,Math.min(180,Math.round(m)));
-    left=MIN*60;
-    Array.prototype.forEach.call(opts.children,function(b){ b.classList.toggle(&#x27;on&#x27;,+b.dataset.m===MIN); });
-    unit.textContent=&#x27;一刻 · &#x27;+MIN+&#x27; 分&#x27;;
+    total=Math.max(1,Math.min(180,Math.round(m)))*60;
+    left=total; elapsed=0; shown=-1;
+    Array.prototype.forEach.call(opts.children,function(b){ b.classList.toggle(&#x27;on&#x27;,+b.dataset.t===total/60); });
     num.classList.remove(&#x27;done&#x27;);
     notice.classList.remove(&#x27;on&#x27;); muteBtn.classList.add(&#x27;hide&#x27;);
     show();
     if(!quiet){ try{ navigator.vibrate &amp;&amp; navigator.vibrate(3); }catch(e){} }
+  }
+  function setMode(m){
+    if(m===mode) return;
+    if(run||paused) finish(false);
+    mode=m;
+    Array.prototype.forEach.call(modes.children,function(b){
+      if(b.dataset.m) b.classList.toggle(&#x27;on&#x27;,b.dataset.m===m);
+    });
+    opts.classList.toggle(&#x27;mute&#x27;, m!==&#x27;down&#x27;);
+    left=total; elapsed=0; shown=-1;
+    num.classList.remove(&#x27;done&#x27;);
+    notice.classList.remove(&#x27;on&#x27;); muteBtn.classList.add(&#x27;hide&#x27;);
+    show(); icons();
+    try{ navigator.vibrate &amp;&amp; navigator.vibrate(3); }catch(e){}
   }
   function icons(){
     goBtn.innerHTML=run
@@ -4910,35 +5023,46 @@ body{
   }
   function tick(){
     if(!run) return;
-    left=(startAt+MIN*60*1000-Date.now())/1000;
-    if(left&lt;=0){
-      var late=(Date.now()-(startAt+MIN*60*1000))&gt;1500;
-      left=0; show(); finish(true,late); return;
+    var now=Date.now();
+    if(mode===&#x27;down&#x27;){
+      left=total-(now-t0)/1000;
+      if(left&lt;=0.001){
+        var late=(now-t0-total*1000)&gt;1500;
+        left=0; show(); finish(true,late); return;
+      }
+    }else{
+      elapsed=(now-t0)/1000;
     }
     show();
     raf=requestAnimationFrame(tick);
   }
   function start(){
-    run=true; paused=false;
-    startAt=Date.now()-(MIN*60-left)*1000;
-    reminded=false;
+    if(run) return;
+    if(mode===&#x27;down&#x27; &amp;&amp; left&lt;=0.001){ left=total; shown=-1; }
+    num.classList.remove(&#x27;done&#x27;);
+    t0=Date.now()-(mode===&#x27;down&#x27;?(total-left)*1000:elapsed*1000);
+    run=true; paused=false; reminded=false;
     notice.classList.remove(&#x27;on&#x27;); muteBtn.classList.add(&#x27;hide&#x27;);
     audio();
     icons();
     raf=requestAnimationFrame(tick);
   }
   function pause(){
-    run=false; paused=true;
+    if(!run) return;
     cancelAnimationFrame(raf);
+    if(mode===&#x27;down&#x27;){ left=Math.max(0,total-(Date.now()-t0)/1000); }
+    else{ elapsed=(Date.now()-t0)/1000; }
+    run=false; paused=true;
     icons();
-    unit.textContent=&#x27;停在这里 · &#x27;+Math.round(left/60)+&#x27; 分&#x27;;
+    unit.textContent=&#x27;停在这里 · &#x27;+Math.round((mode===&#x27;down&#x27;?total-left:elapsed)/60)+&#x27; 分&#x27;;
   }
   function finish(done,late){
     if(done &amp;&amp; reminded) return;
     cancelAnimationFrame(raf);
     if(editingNote){ try{ editingNote.blur(); }catch(e){} }
-    var used=done?MIN:Math.round((MIN*60-left)/60);
-    var endD=done?new Date(startAt+MIN*60*1000):new Date();
+    var usedS=done?(mode===&#x27;down&#x27;?total:elapsed):(mode===&#x27;down&#x27;?total-left:elapsed);
+    var used=Math.round(usedS/60);
+    var endD=done?new Date(t0+(mode===&#x27;down&#x27;?total*1000:elapsed*1000)):new Date();
     var endM=endD.getHours()*60+endD.getMinutes();
     run=false; paused=false;
     if(used&gt;=1){
@@ -4946,11 +5070,12 @@ body{
       save(); paintLog();
       try{ log.scrollTop=log.scrollHeight; }catch(e){}
     }
-    left=MIN*60; num.classList.add(&#x27;done&#x27;);
-    num.textContent=two(MIN)+&#x27;:00&#x27;; ring(0);
-    unit.textContent=(used&gt;=1? &#x27;刻下 &#x27;+used+&#x27; 分&#x27; : &#x27;一刻 · &#x27;+MIN+&#x27; 分&#x27;);
+    left=total; elapsed=0; shown=-1;
+    num.classList.add(&#x27;done&#x27;);
+    show();
+    unit.textContent=(used&gt;=1? &#x27;刻下 &#x27;+used+&#x27; 分&#x27; : label());
     icons();
-    setTimeout(function(){ if(!run&amp;&amp;!paused){ num.classList.remove(&#x27;done&#x27;); unit.textContent=&#x27;一刻 · &#x27;+MIN+&#x27; 分&#x27;; } },2600);
+    setTimeout(function(){ if(!run&amp;&amp;!paused){ num.classList.remove(&#x27;done&#x27;); unit.textContent=label(); } },2600);
     if(done){
       if(!reminded){
         reminded=true;
@@ -4965,9 +5090,13 @@ body{
   }
   function calibrate(){
     if(!run) return;
-    var end=startAt+MIN*60*1000;
-    if(Date.now()&gt;=end){ finish(true,true); return; }
-    left=(end-Date.now())/1000;
+    if(mode===&#x27;down&#x27;){
+      var end=t0+total*1000;
+      if(Date.now()&gt;=end){ finish(true,true); return; }
+      left=(end-Date.now())/1000;
+    }else{
+      elapsed=(Date.now()-t0)/1000;
+    }
     show();
     cancelAnimationFrame(raf);
     raf=requestAnimationFrame(tick);
@@ -4984,7 +5113,11 @@ body{
 
   opts.addEventListener(&#x27;click&#x27;,function(e){
     var b=e.target.closest(&#x27;b&#x27;); if(!b) return;
-    setMin(+b.dataset.m);
+    setTotal(+b.dataset.t);
+  });
+  modes.addEventListener(&#x27;click&#x27;,function(e){
+    var b=e.target.closest(&#x27;b&#x27;); if(!b||!b.dataset.m) return;
+    setMode(b.dataset.m);
   });
   goBtn.addEventListener(&#x27;click&#x27;,function(){
     if(run) pause(); else start();
@@ -4999,21 +5132,21 @@ body{
     var sy=null, s0=0, moved=false;
     mid.addEventListener(&#x27;pointerdown&#x27;,function(e){
       if(run||paused) return;
-      sy=e.clientY; s0=MIN; moved=false;
+      sy=e.clientY; s0=Math.round(total/60); moved=false;
       try{ mid.setPointerCapture(e.pointerId); }catch(err){}
     });
     mid.addEventListener(&#x27;pointermove&#x27;,function(e){
       if(sy===null) return;
       var d=sy-e.clientY;
       if(Math.abs(d)&gt;4) moved=true;
-      if(moved) setMin(s0+Math.round(d/9),true);
+      if(moved) setTotal(s0+Math.round(d/9),true);
     });
     var up=function(){ if(sy!==null&amp;&amp;moved){ try{ navigator.vibrate &amp;&amp; navigator.vibrate(3); }catch(e){} } sy=null; };
     mid.addEventListener(&#x27;pointerup&#x27;,up);
     mid.addEventListener(&#x27;pointercancel&#x27;,up);
   })();
 
-  setMin(25,true); paintLog(); icons();
+  setTotal(15,true); paintLog(); icons();
 
   (function(){
     var sh=document.querySelector(&#x27;.sheet&#x27;), ho=document.querySelector(&#x27;.holder&#x27;);
@@ -5024,8 +5157,10 @@ body{
       sh.style.setProperty(&#x27;--pk&#x27;,k);
       ho.style.width=Math.round(b*k)+&#x27;px&#x27;;
       ho.style.height=Math.round(sh.offsetHeight*k)+&#x27;px&#x27;;
+      redraw();
     }
     fit(); window.addEventListener(&#x27;resize&#x27;,fit); window.addEventListener(&#x27;load&#x27;,fit);
+    if(document.fonts &amp;&amp; document.fonts.ready){ document.fonts.ready.then(fit); }
     if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
   })();
 })();
