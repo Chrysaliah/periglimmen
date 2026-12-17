@@ -1,0 +1,12 @@
+{
+  "name": "Periglimmen · 叶隙",
+  "short_name": "Periglimmen",
+  "description": "一张纸上的日记",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F3EFE6",
+  "theme_color": "#F3EFE6",
+  "lang": "zh-CN"
+}
