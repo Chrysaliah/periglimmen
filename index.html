@@ -43,11 +43,54 @@
     font-family:"Noto Serif SC",Georgia,serif;font-size:12px;line-height:1.5;letter-spacing:.06em;
     text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
   #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* 整本的抽屉：只盖纸面，底部五入口始终露着 */
+  #bkV{position:absolute;inset:0;z-index:780;background:rgba(58,52,42,.05);
+    opacity:0;pointer-events:none;transition:opacity .2s ease}
+  #bkV.on{opacity:1;pointer-events:auto}
+  #bk{position:absolute;top:0;right:0;bottom:0;z-index:800;box-sizing:border-box;
+    width:min(86vw,360px);padding:30px 24px calc(24px + env(safe-area-inset-bottom,0px));
+    background:#F6F0E4;border-radius:1.5px 0 0 1.5px;
+    box-shadow:0 6px 26px rgba(58,52,42,.14);
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+    transform:translateX(101%);transition:transform .26s cubic-bezier(.24,.9,.3,1);
+    font-family:"Noto Serif SC",Georgia,serif;color:rgba(58,52,42,.88)}
+  #bk::-webkit-scrollbar{display:none}
+  #bk.on{transform:translateX(0)}
+  #bk.kb{bottom:auto}
+  .bk-h{margin:0 0 20px;font-weight:400;font-size:8.6px;letter-spacing:.34em;text-indent:.34em;
+    color:rgba(58,52,42,.62)}
+  .bk-line{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:11px;line-height:2.15;letter-spacing:.08em;color:rgba(58,52,42,.74)}
+  .bk-line em{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;
+    font-size:12px;letter-spacing:.04em;color:rgba(58,52,42,.86)}
+  .bk-sep{height:.5px;background:rgba(58,52,42,.10);margin:15px 0}
+  .bk-act{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 0;
+    background:none;border:0;text-align:left;font-family:inherit;font-weight:300;
+    font-size:12px;line-height:1.5;letter-spacing:.12em;color:rgba(58,52,42,.86);
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .bk-act:active{color:rgba(58,52,42,.52)}
+  .bk-act.red{color:rgba(150,72,56,.86)}
+  .bk-note{margin:9px 0 0;font-size:9.2px;line-height:1.95;letter-spacing:.05em;
+    color:rgba(58,52,42,.46)}
+  .bk-ta{display:block;width:100%;box-sizing:border-box;min-height:76px;margin:4px 0 0;
+    padding:7px 0;border:0;border-bottom:.5px solid rgba(58,52,42,.16);border-radius:0;
+    background:transparent;resize:none;outline:none;font-family:inherit;font-weight:300;
+    font-size:11px;line-height:1.8;letter-spacing:.02em;color:rgba(58,52,42,.82);
+    white-space:pre-wrap;word-break:break-all}
+  .bk-ta::placeholder{color:rgba(58,52,42,.32)}
+  .bk-msg{margin:0 0 12px;font-size:11.5px;line-height:2;letter-spacing:.05em;
+    color:rgba(58,52,42,.84);white-space:pre-wrap;word-break:break-word}
+  .bk-time{font-family:"Cormorant Garamond",Georgia,serif;font-size:11px;
+    letter-spacing:.08em;color:rgba(58,52,42,.56);margin:0 0 14px}
 </style>
 </head>
 <body data-p="jian">
 <div id="stage">
 <div id="toast" role="status" aria-live="polite"></div>
+<div id="bkV"></div>
+<div id="bk" aria-hidden="true"><div id="bkIn"></div></div>
+<input id="bkFile" type="file" accept=".json,application/json" style="display:none">
 <iframe id="fj" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;zh-CN&quot;&gt;
 &lt;head&gt;
@@ -1077,6 +1120,15 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   window.addEventListener(&#x27;message&#x27;,function(e){
     var d=e.data||{};
     if(d.t===&#x27;kb&#x27;){ kbH=Math.max(0,+d.h||0); if(kbH&gt;0) setTimeout(fitOpen,50); }
+    if(d.t===&#x27;flush&#x27;){                       /* 外面要备份：把延迟的那次保存立刻落下去 */
+      var ok=true;
+      if(loadBroken){ ok=false; yxFail(); }
+      else{
+        if(st){ clearTimeout(st); st=null; }
+        ok=yxWrite(SK,{n:notes,s:strokes});
+      }
+      try{ if(window.parent!==window) parent.postMessage({t:&#x27;flushed&#x27;,ok:ok},&#x27;*&#x27;); }catch(err){}
+    }
   });
 
   function glide(tx,ty,tvs){
@@ -1623,7 +1675,7 @@ function render(){
     daysWith=0;
     for(let dn=1;dn&lt;=lastDay;dn++){ const a=mst[pad(m+1)+&#x27;-&#x27;+pad(dn)]; if(Array.isArray(a)&amp;&amp;a.length) daysWith++; }
   }
-  if(mn) mn.textContent = mr.ok ? (daysWith? (&#x27;写了 &#x27;+daysWith+&#x27; 天&#x27;) : &#x27;这个月还没有落笔&#x27;) : &#x27;记录暂时读不出来&#x27;;
+  if(mn) mn.textContent = mr.ok ? (daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;这个月还没有落笔&#x27;) : &#x27;记录暂时读不出来&#x27;;
   if(window.__paintRuler) window.__paintRuler();
 /* ===== 拖着一条积木换日子：时间不变，只换日 ===== */
 (function blkDrag(){
@@ -4164,7 +4216,7 @@ function render(dir){
   }
 
   const yn=document.getElementById(&#x27;ynote&#x27;);
-  if(yn) yn.textContent = storeBroken ? &#x27;记录暂时读不出来&#x27; : (daysWith? (&#x27;写了 &#x27;+daysWith+&#x27; 天&#x27;) : &#x27;这一年还没有落笔&#x27;);
+  if(yn) yn.textContent = storeBroken ? &#x27;记录暂时读不出来&#x27; : (daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;这一年还没有落笔&#x27;);
 
   if(dir){ g.classList.remove(&#x27;in&#x27;,&#x27;inR&#x27;); void g.offsetWidth; g.classList.add(dir&gt;0?&#x27;inR&#x27;:&#x27;in&#x27;); }
 }
@@ -6001,6 +6053,11 @@ body{
 .mnote{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
   font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
   color:rgba(58,52,42,.52);white-space:nowrap}
+/* 右下角的「备份」：两个字，点击区撑到约 44×44 */
+.bnote{position:absolute;right:8.5%;bottom:2.2%;z-index:8;line-height:1;cursor:pointer;
+  font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
+  color:rgba(58,52,42,.52);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.bnote::before{content:&quot;&quot;;position:absolute;left:-18px;right:-18px;top:-22px;bottom:-22px}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -6011,6 +6068,7 @@ body{
     &lt;div class=&quot;brand&quot; id=&quot;brand&quot;&gt;&lt;span&gt;叶&lt;br&gt;隙&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;stack&quot; id=&quot;stack&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;mnote&quot; id=&quot;mnote&quot;&gt;&lt;/div&gt;
+    &lt;div class=&quot;bnote&quot; id=&quot;bnote&quot;&gt;备份&lt;/div&gt;
   &lt;/div&gt;
  &lt;/div&gt;
 &lt;/div&gt;
@@ -6126,7 +6184,7 @@ function render(){
   }
 
   const mn=document.getElementById(&#x27;mnote&#x27;);
-  if(mn) mn.textContent = storeBroken ? &#x27;记录暂时读不出来&#x27; : (daysWith? (&#x27;写了 &#x27;+daysWith+&#x27; 天&#x27;) : &#x27;还没有落笔&#x27;);
+  if(mn) mn.textContent = storeBroken ? &#x27;记录暂时读不出来&#x27; : (daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;还没有落笔&#x27;);
 }
 
 /* 点一张纸：掀起来一下，再进那个月 */
@@ -6140,6 +6198,13 @@ document.getElementById(&#x27;stack&#x27;).addEventListener(&#x27;click&#x27;,fu
     if(window.parent!==window){ try{ parent.postMessage({t:&#x27;openMonth&#x27;,ym:ym},&#x27;*&#x27;); }catch(e){} return; }
     location.href=&#x27;paper-month.html?d=&#x27;+ym+&#x27;-01&#x27;;
   },200);
+});
+
+/* 右下角的「备份」：交给外面开抽屉 */
+document.getElementById(&#x27;bnote&#x27;).addEventListener(&#x27;click&#x27;,function(e){
+  e.stopPropagation();
+  if(window.parent===window) return;
+  try{ parent.postMessage({t:&#x27;openBackup&#x27;},&#x27;*&#x27;); }catch(err){}
 });
 
 render();
@@ -6196,6 +6261,7 @@ render();
   function paint(){ [].forEach.call(nav.children,function(b){ b.className = (b.dataset.go===cur?'on':''); }); }
   var cur='jian';
   function go(p){
+    if(window.__bkClose) window.__bkClose();
     cur=p; hideAll();
     if(p!=='jian'){ document.body.dataset.dark='0'; }
     try{ pages[p].contentWindow.postMessage({t:'askTone'},'*'); }catch(err){}
@@ -6242,6 +6308,576 @@ render();
       try{ fy.contentWindow.postMessage({t:'setYear',y:m.y},'*'); }catch(err){} }
     else if(m.t==='jianDark'){ document.body.dataset.dark = m.v?'1':'0'; }
   });
+  /* ============ 整本：把四样收进一个文件，也能从文件还回来 ============ */
+  (function(){
+    var K={jian:'yejian_v3',mai:'yexiday_v1',ke:'yexike_v1',bei:'yexibei_v1',budget:'yexibei_budget'};
+    var LBL={jian:'笺',mai:'脉',ke:'刻',bei:'贝'};
+    var UNIT={jian:'张',mai:'天',ke:'条',bei:'笔'};
+    var ALL=['jian','mai','ke','bei','budget'];
+    var bkEl=document.getElementById('bk'), bkV=document.getElementById('bkV'),
+        bkIn=document.getElementById('bkIn'), bkFile=document.getElementById('bkFile');
+    var isOpen=false, parsed=null, armedBtn=null, armT=0, bkFlushCb=null;
+    var srcdocOf={};
+    [fj,fm,fd,fy,fk,fb,fi].forEach(function(f){ try{ srcdocOf[f.id]=f.getAttribute('srcdoc'); }catch(e){} });
+
+    function mk(tag,cls,text){ var d=document.createElement(tag); if(cls)d.className=cls; if(text!=null)d.textContent=text; return d; }
+    function sep(){ return mk('div','bk-sep'); }
+    function act(text,fn){ var b=mk('button','bk-act',text); b.type='button';
+      b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); fn(); }); return b; }
+    function row(k,val){ var r=mk('div','bk-line'); r.appendChild(mk('span',null,LBL[k])); r.appendChild(mk('em',null,val)); return r; }
+    function pad2(n){ return (n<10?'0':'')+n; }
+    function fmtTime(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+
+    /* ---------- 读现在的：读不出来就是读不出来，不当空 ---------- */
+    function raw(key){ try{ return {ok:true,v:localStorage.getItem(key)}; }catch(e){ return {ok:false,e:e}; } }
+    function readParsed(key){
+      var r=raw(key);
+      if(!r.ok) return {ok:false};
+      if(r.v==null) return {ok:true,empty:true};
+      try{ return {ok:true,data:JSON.parse(r.v)}; }catch(e){ return {ok:false}; }
+    }
+    function cleanJian(d){
+      if(!d||typeof d!=='object'||Array.isArray(d)) return {bad:true};
+      var out={n:[],s:[]}, skip=0;
+      (Array.isArray(d.n)?d.n:[]).forEach(function(x){
+        if(x&&typeof x==='object'&&x.id!=null&&isFinite(+x.x)&&isFinite(+x.y)) out.n.push(x); else skip++;
+      });
+      (Array.isArray(d.s)?d.s:[]).forEach(function(x){
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d) out.s.push(x); else skip++;
+      });
+      return {data:out,skip:skip};
+    }
+    function cleanMai(d){
+      if(!d||typeof d!=='object'||Array.isArray(d)) return {bad:true};
+      var out={}, skip=0;
+      Object.keys(d).forEach(function(k){
+        if(!/^\d{2}-\d{2}$/.test(k)){ skip++; return; }
+        var a=d[k];
+        if(!Array.isArray(a)){ skip++; return; }
+        var list=[];
+        a.forEach(function(b){
+          if(b&&typeof b==='object'&&isFinite(+b.s)&&isFinite(+b.e)&&typeof b.n==='string'&&b.n)
+            list.push({s:+b.s,e:+b.e,n:b.n,c:(typeof b.c==='string'?b.c:'#B9C4CE'),done:!!b.done});
+          else skip++;
+        });
+        if(list.length) out[k]=list;
+      });
+      return {data:out,skip:skip};
+    }
+    function cleanKe(d){
+      if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.r)) return {bad:true};
+      var out=[], skip=0;
+      d.r.forEach(function(x){
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d&&isFinite(+x.s)&&isFinite(+x.e))
+          out.push({d:x.d,s:+x.s,e:+x.e,m:(isFinite(+x.m)?+x.m:Math.max(0,+x.e-+x.s))});
+        else skip++;
+      });
+      return {data:out,skip:skip};
+    }
+    function cleanBei(d){
+      var arr=Array.isArray(d)?d:(d&&typeof d==='object'&&Array.isArray(d.i)?d.i:null);
+      if(!arr) return {bad:true};
+      var out=[], skip=0;
+      arr.forEach(function(x){
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d&&isFinite(+x.a))
+          out.push({id:(x.id!=null?x.id:null),d:x.d,t:String(x.t==null?'':x.t),w:String(x.w==null?'':x.w),
+                    a:+x.a,g:(x.g==null?undefined:x.g)});
+        else skip++;
+      });
+      return {data:out,skip:skip};
+    }
+    function countOf(data){
+      return {
+        jian:(data.jian&&Array.isArray(data.jian.n))?data.jian.n.length:0,
+        mai:(data.mai&&typeof data.mai==='object')?Object.keys(data.mai).length:0,
+        ke:(data.ke&&Array.isArray(data.ke.r))?data.ke.r.length:0,
+        bei:(data.bei&&Array.isArray(data.bei.i))?data.bei.i.length:0
+      };
+    }
+    function bkReadAll(){
+      var fail=[], skip=0;
+      var jr=readParsed(K.jian), jc;
+      if(!jr.ok) fail.push('jian');
+      else if(jr.empty) jc={data:{n:[],s:[]},skip:0};
+      else { jc=cleanJian(jr.data); if(jc.bad) fail.push('jian'); else skip+=jc.skip; }
+      var mr=readParsed(K.mai), mc;
+      if(!mr.ok) fail.push('mai');
+      else if(mr.empty) mc={data:{},skip:0};
+      else { mc=cleanMai(mr.data); if(mc.bad) fail.push('mai'); else skip+=mc.skip; }
+      var kr=readParsed(K.ke), kc;
+      if(!kr.ok) fail.push('ke');
+      else if(kr.empty) kc={data:[],skip:0};
+      else { kc=cleanKe(kr.data); if(kc.bad) fail.push('ke'); else skip+=kc.skip; }
+      var br=readParsed(K.bei), bc;
+      if(!br.ok) fail.push('bei');
+      else if(br.empty) bc={data:[],skip:0};
+      else { bc=cleanBei(br.data); if(bc.bad) fail.push('bei'); else skip+=bc.skip; }
+      var tr=raw(K.budget), budget=null;
+      if(!tr.ok) fail.push('budget');
+      else if(tr.v!=null){ var bv=parseFloat(tr.v); if(isFinite(bv)&&bv>0) budget=bv; }
+      var data={
+        jian:(jc?jc.data:{n:[],s:[]}),
+        mai:(mc?mc.data:{}),
+        ke:{r:(kc?kc.data:[])},
+        bei:{i:(bc?bc.data:[]),budget:budget}
+      };
+      var counts={
+        jian:data.jian.n.length,
+        mai:Object.keys(data.mai).length,
+        ke:data.ke.r.length,
+        bei:data.bei.i.length
+      };
+      return {ok:!fail.length,fail:fail,data:data,counts:counts,skipped:skip};
+    }
+
+    /* ---------- 认备份 ---------- */
+    function bkParse(text){
+      var o;
+      try{ o=JSON.parse(text); }catch(e){ return {err:'认不出这份备份'}; }
+      if(o&&typeof o==='object'&&!Array.isArray(o)&&o.format!==undefined){
+        if(o.format!=='periglimmen.backup') return {err:'认不出这份备份'};
+        var v=Number(o.v==null?1:o.v);
+        if(isFinite(v)&&v>1) return {err:'来自更新版本，现在读不了'};
+        var d=o.data;
+        if(!d||typeof d!=='object') return {err:'认不出这份备份'};
+        var j=cleanJian(d.jian), m=cleanMai(d.mai), k=cleanKe(d.ke), b=cleanBei(d.bei);
+        if(j.bad||m.bad||k.bad||b.bad) return {err:'认不出这份备份'};
+        var budget=null;
+        if(d.bei&&d.bei.budget!=null){ var bv=parseFloat(d.bei.budget); if(isFinite(bv)&&bv>0) budget=bv; }
+        var data={jian:j.data,mai:m.data,ke:{r:k.data},bei:{i:b.data,budget:budget}};
+        var counts=countOf(data);
+        if(!counts.jian&&!counts.mai&&!counts.ke&&!counts.bei&&!(budget>0)) return {err:'这份备份是空的'};
+        return {kind:'new',at:o.exportedAt,data:data,counts:counts,skip:j.skip+m.skip+k.skip+b.skip};
+      }
+      var arr=null;
+      if(Array.isArray(o)) arr=o;
+      else if(o&&typeof o==='object'&&Array.isArray(o.i)) arr=o.i;
+      if(arr){
+        var bb=cleanBei(arr);
+        if(bb.bad) return {err:'认不出这份备份'};
+        if(!bb.data.length) return {err:'这份备份是空的'};
+        return {kind:'legacy',data:{jian:{n:[],s:[]},mai:{},ke:{r:[]},bei:{i:bb.data,budget:null}},
+                counts:{jian:0,mai:0,ke:0,bei:bb.data.length},skip:bb.skip};
+      }
+      return {err:'认不出这份备份'};
+    }
+
+    /* ---------- 合并：只补不改 ---------- */
+    function nearNote(x,y,arr){
+      for(var i=0;i<arr.length;i++){
+        if(Math.abs(+arr[i].x-x)<344 && Math.abs(+arr[i].y-y)<270) return true;
+      }
+      return false;
+    }
+    function bkMerge(cur,inc,incSkip){
+      var changed=[], add={jian:0,mai:0,ke:0,bei:0}, skip=(incSkip||0);
+      var notes=(cur.jian.n||[]).slice(), strokes=(cur.jian.s||[]).slice();
+      var seenN={}, seenS={};
+      notes.forEach(function(n){ seenN['i'+n.id]=1; });
+      strokes.forEach(function(s){ seenS[s.d]=1; });
+      (inc.jian.n||[]).forEach(function(n){
+        var key='i'+n.id;
+        if(seenN[key]) return;
+        var px=+n.x, py=+n.y, t=0;
+        while(t<12 && nearNote(px,py,notes)){ px+=28; py+=28; t++; }   /* 只挪新来的，挪不动就叠着 */
+        var c={}; Object.keys(n).forEach(function(k){ c[k]=n[k]; }); c.x=px; c.y=py;
+        notes.push(c); seenN[key]=1; add.jian++;
+      });
+      (inc.jian.s||[]).forEach(function(s){ if(!seenS[s.d]){ seenS[s.d]=1; strokes.push(s); } });
+      if(add.jian) changed.push('jian');
+
+      var outM={}, daysAdd=0;
+      Object.keys(cur.mai||{}).forEach(function(k){ outM[k]=(cur.mai[k]||[]).slice(); });
+      Object.keys(inc.mai||{}).forEach(function(k){
+        var base=outM[k]||[], seen={}, got=false;
+        base.forEach(function(b){ seen[b.s+'|'+b.e+'|'+b.n]=1; });
+        (inc.mai[k]||[]).forEach(function(b){
+          var key=b.s+'|'+b.e+'|'+b.n;
+          if(seen[key]) return;
+          base.push(b); seen[key]=1; got=true;
+        });
+        if(got){ base.sort(function(a,b){ return a.s-b.s; }); daysAdd++; }
+        if(base.length) outM[k]=base;
+      });
+      if(daysAdd){ changed.push('mai'); add.mai=daysAdd; }
+
+      var outK=(cur.ke.r||[]).slice(), seenK={};
+      outK.forEach(function(x){ seenK[x.d+'|'+x.s+'|'+x.e]=1; });
+      (inc.ke.r||[]).forEach(function(x){
+        var key=x.d+'|'+x.s+'|'+x.e;
+        if(seenK[key]) return;
+        seenK[key]=1; outK.push(x); add.ke++;
+      });
+      if(add.ke) changed.push('ke');
+
+      var outB=(cur.bei.i||[]).slice(), seenB={};
+      function ident(x){ return x.d+'|'+x.t+'|'+(x.w||'')+'|'+x.a; }
+      outB.forEach(function(x){ seenB[ident(x)]=1; if(x.id!=null) seenB['i'+x.id]=1; });
+      (inc.bei.i||[]).forEach(function(x){
+        var id=ident(x);
+        if(seenB[id]||(x.id!=null&&seenB['i'+x.id])) return;
+        var c={}; Object.keys(x).forEach(function(k){ c[k]=x[k]; });
+        if(c.id==null) c.id='m'+Date.now()+Math.floor(Math.random()*9000+1000);
+        outB.push(c); seenB[id]=1; seenB['i'+c.id]=1; add.bei++;
+      });
+      if(add.bei) changed.push('bei');
+
+      var budget=cur.bei.budget;
+      if(!(budget>0) && inc.bei.budget>0){ budget=inc.bei.budget; changed.push('budget'); }
+
+      return {data:{jian:{n:notes,s:strokes},mai:outM,ke:{r:outK},bei:{i:outB,budget:budget}},
+              changed:changed,added:add,skip:skip};
+    }
+
+    /* ---------- 写：先拍快照，写一个读回一个，失败整本退 ---------- */
+    function isQuota(e){
+      var n=(e&&e.name)||'';
+      return n==='QuotaExceededError'||n==='NS_ERROR_DOM_QUOTA_REACHED'||(e&&e.code===22)||(e&&e.code===1014);
+    }
+    function bkEntries(data,set){
+      var arr=[];
+      if(set.jian) arr.push({key:K.jian,cls:'jian',value:JSON.stringify({n:data.jian.n,s:data.jian.s})});
+      if(set.mai) arr.push({key:K.mai,cls:'mai',value:JSON.stringify(data.mai)});
+      if(set.ke) arr.push({key:K.ke,cls:'ke',value:JSON.stringify({r:data.ke.r})});
+      if(set.bei) arr.push({key:K.bei,cls:'bei',value:JSON.stringify({i:data.bei.i})});
+      if(set.budget) arr.push({key:K.budget,cls:'budget',value:(data.bei.budget==null?null:String(data.bei.budget))});
+      return arr;
+    }
+    function bkRollback(done,snap){
+      var bad=[];
+      for(var i=done.length-1;i>=0;i--){
+        var e=done[i], orig=snap[e.key], ok=false;
+        try{
+          if(orig===null) localStorage.removeItem(e.key); else localStorage.setItem(e.key,orig);
+          ok=(localStorage.getItem(e.key)===orig);
+        }catch(err){ ok=false; }
+        if(!ok) bad.push(e.cls||e.key);
+      }
+      return bad;
+    }
+    function bkWritePlan(entries,changed,mode,added,skipped){
+      var snap={}, i, r;
+      for(i=0;i<ALL.length;i++){
+        r=raw(K[ALL[i]]);
+        if(!r.ok){ bkResult('读不到现在的记录，先不恢复。'); return; }
+        snap[K[ALL[i]]]=r.v;
+      }
+      var done=[], failErr=null, mismatch=false;
+      for(i=0;i<entries.length;i++){
+        var e=entries[i], wrote=false, back;
+        try{
+          if(e.value===null) localStorage.removeItem(e.key); else localStorage.setItem(e.key,e.value);
+          wrote=true;
+        }catch(err){ failErr=err; }
+        if(!wrote) break;
+        done.push(e);
+        try{ back=localStorage.getItem(e.key); }catch(err){ back=undefined; }
+        if(back!==(e.value===null?null:e.value)){ mismatch=true; break; }
+      }
+      if(!failErr&&!mismatch){ bkAfterWrite(changed,mode,added,skipped); return; }
+      var rb=bkRollback(done,snap);
+      if(!rb.length){
+        bkResult(isQuota(failErr)
+          ? '没写进去（空间不够）。已经整本退回原样，什么都没丢。'
+          : '没写进去，已经整本退回原样，什么都没丢。');
+      }else{
+        var names=rb.map(function(k){ return k==='budget'?'预算':LBL[k]; });
+        bkResult('没退干净：'+names.join('、')+'已经变了，其余没变。先把现在的抄下来。');
+      }
+    }
+    function bkAfterWrite(changed,mode,added,skipped){
+      var pages=[];
+      changed.forEach(function(k){
+        if(k==='jian') pages.push('fj');
+        else if(k==='mai') pages.push('fm','fd','fy','fi');
+        else if(k==='ke') pages.push('fk');
+        else pages.push('fb');
+      });
+      var msg;
+      if(mode==='overwrite'){
+        msg='换好了：笺 '+added.jian+' 张、脉 '+added.mai+' 天、刻 '+added.ke+' 条、贝 '+added.bei+' 笔。';
+      }else{
+        msg='补进来：笺 '+added.jian+' 张、脉 '+added.mai+' 天、刻 '+added.ke+' 条、贝 '+added.bei+' 笔。';
+        if(changed.indexOf('budget')>=0) msg+='\n预算用的是备份里的。';
+      }
+      if(skipped>0) msg+='\n跳过 '+skipped+' 条读不懂的。';
+      bkResult(msg);
+      bkReload(pages);
+    }
+    function bkReload(ids){
+      var seen={};
+      ids.forEach(function(id){
+        if(seen[id]) return; seen[id]=1;
+        var f=document.getElementById(id); if(!f) return;
+        try{ f.contentWindow.location.reload(); return; }catch(e){}
+        try{ if(srcdocOf[id]!=null){ f.srcdoc=srcdocOf[id]; return; } }catch(e){}
+        try{ location.reload(); }catch(e){}
+      });
+    }
+
+    /* ---------- 导出 ---------- */
+    function bkFlush(){
+      return new Promise(function(resolve){
+        var done=false;
+        function fin(ok){ if(done) return; done=true; if(bkFlushCb===fin) bkFlushCb=null; resolve(ok!==false); }
+        bkFlushCb=fin;
+        try{ fj.contentWindow.postMessage({t:'flush'},'*'); }catch(e){ fin(true); return; }
+        setTimeout(function(){ fin(true); },1500);
+      });
+    }
+    function bkExport(){
+      bkFlush().then(function(ok){
+        if(!ok){ bkResult('刚写的那张没存下来，先别备份。'); return; }
+        var cur=bkReadAll();
+        if(!cur.ok){
+          var names=cur.fail.map(function(k){ return k==='budget'?'预算':LBL[k]; });
+          bkResult('有记录读不出来（'+names.join('、')+'），先不导出。');
+          return;
+        }
+        var counts=cur.counts;
+        if(!counts.jian&&!counts.mai&&!counts.ke&&!counts.bei&&!(cur.data.bei.budget>0)){
+          bkResult('现在还没有可备份的内容。');
+          return;
+        }
+        var now=new Date();
+        var name='periglimmen-'+now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(now.getDate())+
+                 '-'+pad2(now.getHours())+pad2(now.getMinutes())+'.json';
+        var text=JSON.stringify({
+          format:'periglimmen.backup',v:1,exportedAt:now.toISOString(),
+          counts:{jian:counts.jian,mai:counts.mai,ke:counts.ke,bei:counts.bei},
+          data:{jian:{n:cur.data.jian.n,s:cur.data.jian.s},mai:cur.data.mai,ke:{r:cur.data.ke.r},
+                bei:{i:cur.data.bei.i,budget:(cur.data.bei.budget==null?null:cur.data.bei.budget)}}
+        });
+        bkSaveFile(text,name,cur.skipped);
+      });
+    }
+    function bkSaveFile(text,name,skipped){
+      var f=null;
+      try{ f=new File([text],name,{type:'application/json'}); }catch(e){ f=null; }
+      if(f&&navigator.canShare&&navigator.share){
+        var can=false;
+        try{ can=navigator.canShare({files:[f]}); }catch(e){ can=false; }
+        if(can){
+          var p=null;
+          try{ p=navigator.share({files:[f],title:'叶隙备份'}); }catch(e){ p=null; }
+          if(p&&p.then){
+            p.then(function(){ bkResult('已经存出去了。',{skip:skipped}); })
+             .catch(function(err){
+               if(err&&err.name==='AbortError') bkResult('没存，还在。',{skip:skipped});
+               else bkDownload(text,name,skipped);
+             });
+            return;
+          }
+        }
+      }
+      bkDownload(text,name,skipped);
+    }
+    function bkDownload(text,name,skipped){
+      try{
+        var blob=new Blob([text],{type:'application/json'});
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=url; a.download=name; a.style.display='none';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} },10000);
+        bkResult('已经存出去了。',{skip:skipped});
+      }catch(e){ bkCopy(text,skipped); }
+    }
+    function bkCopy(text,skipped){
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){
+            bkResult('已经复制备份文字，粘到能存的地方就行。',{skip:skipped,json:text});
+          }).catch(function(){
+            bkResult('没法直接存文件，这段文字可以全选复制。',{skip:skipped,json:text});
+          });
+          return;
+        }
+      }catch(e){}
+      bkResult('没法直接存文件，这段文字可以全选复制。',{skip:skipped,json:text});
+    }
+
+    /* ---------- 恢复 ---------- */
+    function bkSpaceEnough(bytes){
+      return new Promise(function(res){
+        var p;
+        try{ p=navigator.storage&&navigator.storage.estimate?navigator.storage.estimate():null; }catch(e){ p=null; }
+        if(!p||!p.then){ res(true); return; }
+        p.then(function(est){
+          var q=+((est&&est.quota)||0), u=+((est&&est.usage)||0);
+          res(!q||(q-u)>bytes*1.5);
+        }).catch(function(){ res(true); });
+      });
+    }
+    function bkApply(mode){
+      if(!parsed) return;
+      bkFlush().then(function(ok){
+        if(!ok){ bkResult('刚写的那张没存下来，先别恢复。'); return; }
+        var cur=bkReadAll();
+        if(!cur.ok){ bkResult('现在有记录读不出来，先不恢复。'); return; }
+        var entries, changed, added, skipped=(parsed.skip||0);
+        if(mode==='overwrite'&&parsed.kind==='new'){
+          entries=bkEntries(parsed.data,{jian:1,mai:1,ke:1,bei:1,budget:1});
+          changed=['jian','mai','ke','bei','budget'];
+          added=parsed.counts;
+        }else{
+          var m=bkMerge(cur.data,parsed.data,parsed.skip);
+          skipped+=(cur.skipped||0);
+          if(!m.changed.length){ bkResult('没有新的，都是重复的。',{skip:skipped}); return; }
+          var set={}; m.changed.forEach(function(k){ set[k]=1; });
+          entries=bkEntries(m.data,set);
+          changed=m.changed;
+          added=m.added;
+        }
+        var bytes=0;
+        entries.forEach(function(e){ bytes+=(e.value?e.value.length:0)*2+96; });
+        bkSpaceEnough(bytes).then(function(enough){
+          if(!enough){ bkAskSpace(function(){ bkWritePlan(entries,changed,mode,added,skipped); }); return; }
+          bkWritePlan(entries,changed,mode,added,skipped);
+        });
+      });
+    }
+
+    /* ---------- 抽屉 ---------- */
+    function bkOverview(){
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      var r=bkReadAll(), fail={};
+      if(!r.ok) r.fail.forEach(function(k){ fail[k]=1; });
+      ['jian','mai','ke','bei'].forEach(function(k){
+        bkIn.appendChild(row(k, fail[k]?'读不出来':((r.counts[k]||0)+' '+UNIT[k])));
+      });
+      if(!r.ok) bkIn.appendChild(mk('p','bk-note','有记录读不出来，先别备份。'));
+      bkIn.appendChild(mk('p','bk-note','备份是明文，存到哪儿由你决定。'));
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('存一份到文件',bkExport));
+      bkIn.appendChild(act('从文件恢复',function(){ try{ bkFile.click(); }catch(e){ bkResult('这份文件读不出来。'); } }));
+      bkIn.appendChild(act('取消',bkClose));
+      bkIn.appendChild(sep());
+      var ta=mk('textarea','bk-ta');
+      ta.placeholder='把备份文字粘进来'; ta.setAttribute('spellcheck','false');
+      ta.addEventListener('focus',function(){ setTimeout(kbSync,300); });
+      ta.addEventListener('blur',function(){ setTimeout(kbSync,140); });
+      bkIn.appendChild(ta);
+      bkIn.appendChild(act('读这段文字',function(){ bkTakeText(ta.value); }));
+      bkIn.appendChild(mk('p','bk-note','也可以把备份文字直接粘在上面。'));
+    }
+    function bkView(){
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      if(parsed.kind==='new'&&parsed.at){
+        var d=new Date(parsed.at);
+        bkIn.appendChild(mk('p','bk-time','备份于 '+(isNaN(d.getTime())?String(parsed.at):fmtTime(d))));
+      }
+      var c=parsed.counts;
+      ['jian','mai','ke','bei'].forEach(function(k){ bkIn.appendChild(row(k,c[k]+' '+UNIT[k])); });
+      if(parsed.kind==='legacy') bkIn.appendChild(mk('p','bk-note','这是旧版的账本备份，只有贝。'));
+      if(parsed.skip>0) bkIn.appendChild(mk('p','bk-note','跳过 '+parsed.skip+' 条读不懂的。'));
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('并进来',function(){ bkApply('merge'); }));
+      bkIn.appendChild(mk('p','bk-note','现在的都留着，缺的补上，重复的跳过。'));
+      if(parsed.kind==='new'){
+        var b=mk('button','bk-act red','整本换掉'); b.type='button';
+        b.addEventListener('click',function(e){
+          e.preventDefault(); e.stopPropagation();
+          if(armedBtn===b){ armedBtn=null; clearTimeout(armT); bkApply('overwrite'); return; }
+          armedBtn=b; b.textContent='再点一下，换掉';
+          clearTimeout(armT);
+          armT=setTimeout(function(){ if(armedBtn===b){ armedBtn=null; b.textContent='整本换掉'; } },4000);
+        });
+        bkIn.appendChild(b);
+        bkIn.appendChild(mk('p','bk-note','用备份替换现在的四样，现在会被清掉。'));
+      }
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('返回',bkOverview));
+    }
+    function bkResult(msg,opt){
+      opt=opt||{};
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      bkIn.appendChild(mk('p','bk-msg',msg));
+      if(opt.skip>0) bkIn.appendChild(mk('p','bk-note','跳过 '+opt.skip+' 条读不懂的。'));
+      if(opt.json){
+        var ta=mk('textarea','bk-ta'); ta.value=opt.json; ta.readOnly=true;
+        bkIn.appendChild(ta);
+        var sel=mk('button','bk-act','全选这段'); sel.type='button';
+        sel.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation();
+          try{ ta.focus(); ta.select(); }catch(err){} });
+        bkIn.appendChild(sel);
+      }
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('好',bkClose));
+    }
+    function bkAskSpace(retry){
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      bkIn.appendChild(mk('p','bk-msg','空间可能不够，要试吗？'));
+      bkIn.appendChild(act('要试',retry));
+      bkIn.appendChild(act('算了',bkView));
+    }
+    function bkTakeText(text){
+      text=String(text==null?'':text).replace(/^\uFEFF/,'').trim();
+      parsed=null;
+      if(!text){ bkResult('这份备份是空的。'); return; }
+      var p=bkParse(text);
+      if(p.err){ bkResult(p.err); return; }
+      parsed=p; bkView();
+    }
+    function bkFileRead(f){
+      var fr=new FileReader();
+      fr.onload=function(){ bkTakeText(String(fr.result||'')); };
+      fr.onerror=function(){ bkResult('这份文件读不出来。'); };
+      try{ fr.readAsText(f,'utf-8'); }catch(e){ bkResult('这份文件读不出来。'); }
+    }
+
+    function kbSync(){
+      if(!isOpen) return;
+      var vv=window.visualViewport;
+      if(!vv) return;
+      var covered=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+      if(covered>80){
+        var st=document.getElementById('stage').getBoundingClientRect().top;
+        bkEl.classList.add('kb');
+        bkEl.style.top=Math.max(0,Math.round(vv.offsetTop-st))+'px';
+        bkEl.style.maxHeight=Math.round(vv.height-10)+'px';
+      }else{
+        bkEl.classList.remove('kb');
+        bkEl.style.top=''; bkEl.style.maxHeight='';
+      }
+    }
+    function bkOpen(){
+      isOpen=true;
+      bkEl.classList.add('on'); bkV.classList.add('on');
+      bkEl.setAttribute('aria-hidden','false');
+      bkOverview(); kbSync();
+    }
+    function bkClose(){
+      isOpen=false;
+      bkEl.classList.remove('on','kb'); bkV.classList.remove('on');
+      bkEl.setAttribute('aria-hidden','true');
+      bkEl.style.top=''; bkEl.style.maxHeight='';
+      parsed=null; armedBtn=null; clearTimeout(armT);
+    }
+    window.__bkClose=bkClose;
+
+    bkV.addEventListener('click',bkClose);
+    bkFile.addEventListener('change',function(){
+      var f=bkFile.files&&bkFile.files[0];
+      try{ bkFile.value=''; }catch(e){}
+      if(f) bkFileRead(f);
+    });
+    window.addEventListener('message',function(e){
+      var m=e.data||{};
+      if(m.t==='openBackup'){ bkOpen(); return; }
+      if(m.t==='flushed'){ if(bkFlushCb) bkFlushCb(!!m.ok); return; }
+    });
+    if(window.visualViewport){
+      window.visualViewport.addEventListener('resize',kbSync);
+      window.visualViewport.addEventListener('scroll',kbSync);
+    }
+    window.addEventListener('resize',kbSync);
+  })();
+
   /* 键盘高度：告诉笺页，好把正在写的那张纸抬上去 */
   function kbReport(){
     var vv=window.visualViewport;
