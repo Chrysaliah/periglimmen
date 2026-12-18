@@ -1512,9 +1512,9 @@ body.kb #datewrap,body.kb #rule,body.kb #count,body.kb #marks,body.kb .brand,bod
   setTimeout(kbReport,600);
   go('jian');
 
-  /* 缓存壳：先能用，再在后台把其余六页和正文宋体攒进离线缓存 */
+  /* 缓存壳：先能用，再在后台把其余六页和正文宋体攒进离线缓存；更新检查直接问网络 */
   if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js').then(function(){
+    navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(function(){
       return navigator.serviceWorker.ready;
     }).then(function(reg){
       if(reg.active) reg.active.postMessage({t:'warm'});
