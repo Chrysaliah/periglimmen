@@ -100,6 +100,8 @@ function cacheFirst(req, fallback) {
 
 self.addEventListener('fetch', function (e) {
   var req = e.request;
+  /* 预览页放行：只走网络，不进缓存，也不拦截 */
+  try { if (new URL(req.url).pathname.indexOf('/preview/') >= 0) return; } catch (err) {}
   if (req.method !== 'GET') return;
   var url;
   try { url = new URL(req.url); } catch (err) { return; }

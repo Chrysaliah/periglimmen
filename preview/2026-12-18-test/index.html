@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>叶隙 · 预览通道测试</title>
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{min-height:100vh;display:flex;align-items:center;justify-content:center;
+    font-family:"Noto Serif SC","Songti SC",Georgia,serif;
+    -webkit-text-size-adjust:100%}
+  main{box-sizing:border-box;width:100%;max-width:420px;padding:32px 26px}
+  h1{margin:0 0 26px;font-weight:400;font-size:18px;line-height:1.6;letter-spacing:.08em}
+  p{margin:0 0 12px;font-weight:300;font-size:13px;line-height:2;letter-spacing:.05em}
+  p:last-child{margin-bottom:0;color:rgba(34,34,34,.72)}
+  time{font-family:"Cormorant Garamond",Georgia,serif;letter-spacing:.04em}
+</style>
+</head>
+<body>
+<main>
+  <h1>叶隙 · 预览通道测试</h1>
+  <p>当前北京时间：<time id="now">—</time></p>
+  <p>这是 GitHub Pages 预览目录的测试页。</p>
+</main>
+<script>
+(function(){
+  var el=document.getElementById('now');
+  try{
+    el.textContent=new Date().toLocaleString('sv-SE',{timeZone:'Asia/Shanghai',hour12:false});
+  }catch(e){
+    el.textContent=new Date().toLocaleString('zh-CN',{hour12:false});
+  }
+})();
+</script>
+</body>
+</html>
