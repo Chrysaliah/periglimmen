@@ -6312,7 +6312,8 @@ render();
       if(!d||typeof d!=='object'||Array.isArray(d)) return {bad:true};
       var out={n:[],s:[]}, skip=0;
       (Array.isArray(d.n)?d.n:[]).forEach(function(x){
-        if(x&&typeof x==='object'&&x.id!=null&&isFinite(+x.x)&&isFinite(+x.y)) out.n.push(x); else skip++;
+        /* 整页纸之后的便签没有坐标，认文字；老便签认坐标 */
+        if(x&&typeof x==='object'&&x.id!=null&&(typeof x.v==='string'||(isFinite(+x.x)&&isFinite(+x.y)))) out.n.push(x); else skip++;
       });
       (Array.isArray(d.s)?d.s:[]).forEach(function(x){
         if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d) out.s.push(x); else skip++;
