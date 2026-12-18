@@ -1,0 +1,88 @@
+{
+ "label": "new-local",
+ "url": "http://127.0.0.1:8099/index.html",
+ "net": "local",
+ "offline": false,
+ "warmInfo": null,
+ "loadWall": 283,
+ "typeableAt": 137,
+ "frameReadyAt": 143,
+ "quietAt": 451,
+ "netIdleAt": null,
+ "fcp": 88,
+ "lcp": null,
+ "lcpEl": "",
+ "dcl": 73,
+ "load": 139,
+ "ttfb": 3,
+ "transferred": 0,
+ "resCount": 3,
+ "sw": true,
+ "tbt": 0,
+ "longCount": 0,
+ "byGroup": {
+  "doc": {
+   "n": 2,
+   "bytes": 17632
+  },
+  "css": {
+   "n": 2,
+   "bytes": 904
+  },
+  "icon": {
+   "n": 4,
+   "bytes": 521
+  },
+  "other": {
+   "n": 2,
+   "bytes": 0
+  },
+  "paper": {
+   "n": 2,
+   "bytes": 50411
+  },
+  "font": {
+   "n": 4,
+   "bytes": 9118
+  }
+ },
+ "reqs": [
+  {
+   "url": "assets/paper.webp",
+   "status": 200,
+   "size": 50411,
+   "fromSW": false,
+   "fromCache": false
+  },
+  {
+   "url": "index.html",
+   "status": 200,
+   "size": 17632,
+   "fromSW": false,
+   "fromCache": false
+  },
+  {
+   "url": "assets/fonts/cormorant-400.woff2",
+   "status": 200,
+   "size": 9118,
+   "fromSW": false,
+   "fromCache": false
+  },
+  {
+   "url": "assets/fonts.css",
+   "status": 200,
+   "size": 904,
+   "fromSW": false,
+   "fromCache": false
+  },
+  {
+   "url": "manifest.webmanifest",
+   "status": 200,
+   "size": 521,
+   "fromSW": false,
+   "fromCache": false
+  }
+ ],
+ "pages": null,
+ "write": null
+}

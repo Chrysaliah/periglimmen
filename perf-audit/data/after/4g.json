@@ -1,0 +1,81 @@
+{
+ "label": "new-4g",
+ "url": "http://127.0.0.1:8099/index.html",
+ "net": "4g",
+ "offline": false,
+ "warmInfo": null,
+ "loadWall": 1682,
+ "typeableAt": 282,
+ "frameReadyAt": 1406,
+ "quietAt": 1714,
+ "netIdleAt": null,
+ "fcp": 84,
+ "lcp": null,
+ "lcpEl": "",
+ "dcl": 71,
+ "load": 1373,
+ "ttfb": 2,
+ "transferred": 0,
+ "resCount": 3,
+ "sw": true,
+ "tbt": 0,
+ "longCount": 0,
+ "byGroup": {
+  "doc": {
+   "n": 2,
+   "bytes": 17632
+  },
+  "css": {
+   "n": 2,
+   "bytes": 904
+  },
+  "icon": {
+   "n": 4,
+   "bytes": 521
+  },
+  "other": {
+   "n": 2,
+   "bytes": 0
+  },
+  "paper": {
+   "n": 2,
+   "bytes": 0
+  },
+  "font": {
+   "n": 4,
+   "bytes": 1338549
+  }
+ },
+ "reqs": [
+  {
+   "url": "assets/fonts/serif.woff2",
+   "status": 200,
+   "size": 1338549,
+   "fromSW": false,
+   "fromCache": false
+  },
+  {
+   "url": "index.html",
+   "status": 200,
+   "size": 17632,
+   "fromSW": false,
+   "fromCache": false
+  },
+  {
+   "url": "assets/fonts.css",
+   "status": 200,
+   "size": 904,
+   "fromSW": false,
+   "fromCache": false
+  },
+  {
+   "url": "manifest.webmanifest",
+   "status": 200,
+   "size": 521,
+   "fromSW": false,
+   "fromCache": false
+  }
+ ],
+ "pages": null,
+ "write": null
+}
