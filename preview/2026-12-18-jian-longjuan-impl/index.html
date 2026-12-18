@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>笺 · 长卷＋分段 真机实现预览 · 2026-12-18</title>
+<style>
+  :root{--paper:#FBFAF6;--ink:#222;--ink2:rgba(34,34,34,.62);--line:rgba(34,34,34,.16)}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75;letter-spacing:.01em}
+  main{max-width:820px;margin:0 auto;padding:26px 20px 64px}
+  .kicker{margin:0 0 10px;font-size:11px;letter-spacing:.22em;color:var(--ink2)}
+  h1{margin:0 0 8px;font-family:"Noto Serif SC","Songti SC",Georgia,serif;
+    font-size:23px;font-weight:600;line-height:1.45;letter-spacing:.02em}
+  .sub{margin:0;color:var(--ink2);font-size:13px}
+  .note{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--line);
+    color:var(--ink2);font-size:12.5px}
+  section{padding:26px 0 4px;border-top:1px solid var(--line);margin-top:26px}
+  h2{margin:0 0 8px;font-family:"Noto Serif SC","Songti SC",Georgia,serif;
+    font-size:18px;font-weight:600;letter-spacing:.02em}
+  p{margin:0 0 8px}
+  b{font-weight:600}
+  .pair{display:grid;grid-template-columns:1fr;gap:16px;margin:14px 0 4px}
+  .pair2{display:grid;grid-template-columns:1fr;gap:16px;margin:14px 0 4px}
+  @media (min-width:700px){
+    .pair{grid-template-columns:1fr 1fr}
+    .pair2{grid-template-columns:1fr 1fr}
+  }
+  figure{margin:0}
+  figure img{display:block;width:100%;height:auto;border:1px solid var(--line);background:#F6F0E4}
+  figcaption{margin:6px 0 0;font-size:12px;line-height:1.65;color:var(--ink2)}
+  .one{max-width:390px;margin:16px 0 0}
+  .zoom img{background:#F6F0E4}
+  ul{margin:10px 0 0;padding:0;list-style:none}
+  li{margin:0;padding:8px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  li:last-child{border-bottom:0}
+  li::before{content:"—";margin-right:8px;color:var(--ink2)}
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--ink2)}
+  @media print{
+    body{background:#fff}
+    main{max-width:none;padding:0}
+    section{break-inside:avoid}
+    figure img{border-color:#999}
+  }
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">叶隙 PERIGLIMMEN · 笺</p>
+  <h1>笺 · 一天一条长纸：接下去写，不再翻张</h1>
+  <p class="sub">2026-12-18 · 手机 390×844 · 11 张图 · 真应用里跑出来的画面</p>
+  <p class="note">这一页只是静态说明，不是能点的应用；不装任何东西，也不读写你的记录。图里是演示文字，不是真实日记。下面的图都是在应用里实际截的，包含底部那排入口。</p>
+
+  <section>
+    <h2>一、现在 与 改后</h2>
+    <div class="pair">
+      <figure>
+        <img src="01-before.png" alt="改前：一张纸只显示一段，右上角写着第 3 张 / 共 3 张，右侧有三个小点，底部是取消与记下">
+        <figcaption>改前：一张纸只放一次。右上角写着「第 3 张 / 共 3 张」，右边一列小点，点一下换一张。写第二回就得多翻一页，回头看早上写的要往回翻。</figcaption>
+      </figure>
+      <figure>
+        <img src="02-after.png" alt="改后：同一天的几段连在一张长纸上，每段开头一个小时间，段与段之间一条细线">
+        <figcaption>改后：一天就是一张纸，从上往下接。每段开头一个小时间，段与段之间一条极细的线，像两张纸接起来。没有页码，也没有卡片。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>二、刚打开：一张空纸，只有今天</h2>
+    <div class="one">
+      <figure>
+        <img src="03-blank.png" alt="空白：纸上方是日期 12.18，正文处只有一行小时间，底部一行是加号、换纸、取消、记下">
+        <figcaption>还没写的时候，纸上只有今天这个日期和一行等你落笔的小时间，别的什么都不放。底下那行是接一段、换纸、取消、记下。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>三、段与段之间那道接缝</h2>
+    <div class="one zoom">
+      <figure>
+        <img src="04-seam.png" alt="放大：上一段最后一行下面有一条横贯的细线，线下面是下一段的小时间与第一行">
+        <figcaption>把接缝放大看：就一条线，从左通到右，比纸上的行线略深一点点。不是边框，不是卡片，也没有阴影和圆角。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>四、点一段可以改，也可以删</h2>
+    <div class="one">
+      <figure>
+        <img src="05-delete.png" alt="删掉中间那段之后：早上九点十二分那段下面直接接上十点零七分那段，中间没有空档">
+        <figcaption>手指点到哪一段，光标就落在哪一段，能单独改。删掉中间那段之后，下面的段落自己往上接，接缝合上，中间不留空档、不留白。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>五、键盘弹起来的时候</h2>
+    <div class="one">
+      <figure>
+        <img src="06-keyboard.png" alt="键盘弹起：上面是正在写的正文，下面整块是系统键盘，正在写的一行完整留在键盘上方">
+        <figcaption>键盘一弹，日期和页头先退场，把地方让给正文。正在写的那一行始终停在键盘上方，下面还留着整整一行空位，不会贴着键盘写。图下面那块灰的是手机自己的键盘，不是应用画上去的。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>六、写长了一直往下接，重开落回末尾</h2>
+    <div class="one">
+      <figure>
+        <img src="07-longtext.png" alt="长文：整页写满，画面停在最下面一段和最后一行等写的小时间">
+        <figcaption>写长了就往下滚，不切页、不分栏。关掉再打开，直接落在最末尾那一行，接着写就行，不用自己翻到底。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>七、四种纸样：一天只用一种，接缝处不换纸</h2>
+    <p>素白、横线、方格、四格，和原来一样点「换纸」就换，只是换的是这一整天这张纸，接缝不会一半一种。</p>
+    <div class="pair2">
+      <figure>
+        <img src="08-paper-plain.png" alt="素白：整张纸只有纸色，没有行线，靠字自己排">
+        <figcaption>素白：什么都没有，最安静。</figcaption>
+      </figure>
+      <figure>
+        <img src="09-paper-line.png" alt="横线：每隔一行一条极淡的横线，字坐在线上">
+        <figcaption>横线：字坐在线上，像平时的本子。</figcaption>
+      </figure>
+      <figure>
+        <img src="10-paper-grid.png" alt="方格：横竖都是极淡的细线，一小格一个字的位置">
+        <figcaption>方格：横竖都有，写小字、记数字方便。</figcaption>
+      </figure>
+      <figure>
+        <img src="11-paper-quad.png" alt="四格：一页分成四块，每块一段，各带自己的小时间">
+        <figcaption>四格：一页四块，每块就是一段，各带自己的小时间。写满四块再往下一页接。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <h2>八、以前记的东西怎么处理</h2>
+    <ul>
+      <li>以前一张一张的便签、分过页的、四格的，第一次打开会按当时的时间并成今天的段落。</li>
+      <li>并的时候只搬字，一句不改、一句不丢；四格原来分在四块里的，也照原样留着。</li>
+      <li>纸样沿用你最后用的那张，接缝处不会突然变。</li>
+      <li>备份和恢复也跟着改了：备份里存的是这条长纸，恢复回来还是这条长纸，纸样一起带回来。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>九、上手机怎么验</h2>
+    <ul>
+      <li>打开笺，写一句，再点加号接一段，看接缝是不是一条线。</li>
+      <li>点早上那一段改两个字，再点一下「删」，看下面的段是不是自己合上来。</li>
+      <li>点一下正文把键盘叫出来，看正在写的那行在不在键盘上方，下面有没有留一行。</li>
+      <li>换四种纸各看一眼，接缝上下是不是同一种纸。</li>
+      <li>关掉重开，看是不是落在末尾那一行。</li>
+    </ul>
+  </section>
+
+  <footer>
+    <p>这一批只上线了这页预览；应用里的改动还在工作区，没并进正式版。你看过没问题，再走合并与上线。</p>
+    <p>纸色 #F6F0E4、墨色用同一支墨的深浅、正文宋体；没有渐变、圆角、彩色描边、发光和图标。</p>
+  </footer>
+</main>
+</body>
+</html>
