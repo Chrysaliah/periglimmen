@@ -970,7 +970,7 @@ function keBlocks(ds){
   const r=yxRead(&#x27;yexike_v1&#x27;,{});
   const arr=(r.ok&amp;&amp;r.data&amp;&amp;Array.isArray(r.data.r))?r.data.r:[];
   return arr.filter(x=&gt;x&amp;&amp;x.d===ds&amp;&amp;isFinite(+x.s)&amp;&amp;isFinite(+x.e))
-    .map(x=&gt;({s:+x.s,e:+x.e,n:(typeof x.note===&#x27;string&#x27;?x.note:&#x27;&#x27;),c:&#x27;#8A8073&#x27;,ke:1,m:+x.m||0}));
+    .map(x=&gt;({s:+x.s,e:+x.e,n:(typeof x.note===&#x27;string&#x27;&amp;&amp;x.note)?x.note:(&#x27;刻 &#x27;+(+x.m||Math.round(x.e-x.s))+&#x27; 分&#x27;),c:&#x27;#8A8073&#x27;,ke:1,done:true,m:+x.m||0}));
 }
 function dayBlocks(d){
   const k=pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate());
@@ -1258,7 +1258,10 @@ function render(){
   const mst=(mr.ok&amp;&amp;mr.data&amp;&amp;typeof mr.data===&#x27;object&#x27;)?mr.data:{};
   if(mr.ok){
     daysWith=0;
-    for(let dn=1;dn&lt;=lastDay;dn++){ const a=mst[pad(m+1)+&#x27;-&#x27;+pad(dn)]; if(Array.isArray(a)&amp;&amp;a.length) daysWith++; }
+    for(let dn=1;dn&lt;=lastDay;dn++){
+      const a=mst[pad(m+1)+&#x27;-&#x27;+pad(dn)];
+      if((Array.isArray(a)&amp;&amp;a.length)||keBlocks(cur.getFullYear()+&#x27;-&#x27;+pad(m+1)+&#x27;-&#x27;+pad(dn)).length) daysWith++;
+    }
   }
   if(mn) mn.textContent = mr.ok ? (daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;这个月还没有落笔&#x27;) : &#x27;记录暂时读不出来&#x27;;
   if(window.__paintRuler) window.__paintRuler();
@@ -1384,6 +1387,7 @@ window.addEventListener(&#x27;message&#x27;,function(e){
     var t=new Date(a[0],(a[1]||1)-1,1);
     if(!isNaN(t)){ cur=t; try{ render(); }catch(err){} }
   }
+  if(mm.t===&#x27;show&#x27;){ try{ render(); }catch(err){} }
 });
 }
 
@@ -2157,14 +2161,14 @@ const ORDER=&#x27;name&#x27;;            /* 块外的标签：name=名字在前�
 let SKIPLBL=false;
 function layout(b){
   const min=b.e-b.s, h=min*PXM();
-  const realH=Math.max(h,1.2), hitH=Math.max(realH,16);
+  const realH=Math.max(h,b.ke?22:1.2), hitH=Math.max(realH,16);
   if(b.wrap){
     b.wrap.style.top=(yOf(b.s)+realH/2-hitH/2)+&#x27;px&#x27;;
     b.wrap.style.height=hitH+&#x27;px&#x27;;
   }
   b.el.style.top=((hitH-realH)/2)+&#x27;px&#x27;;
   b.el.style.height=realH+&#x27;px&#x27;;                 /* 多短都按真实高度，不撑高 */
-  const t=tierOf(min); b.tier=t;
+  const t=b.ke?&#x27;split&#x27;:tierOf(min); b.tier=t;
   const row=b.el.querySelector(&#x27;.row&#x27;);
   const tmE=b.el.querySelector(&#x27;.tm&#x27;), nmE=b.el.querySelector(&#x27;.nm&#x27;);
   const endE=b.el.querySelector(&#x27;.end&#x27;);
@@ -2893,7 +2897,7 @@ function keBlocks(ds){
   const r=yxRead(&#x27;yexike_v1&#x27;,{});
   const arr=(r.ok&amp;&amp;r.data&amp;&amp;Array.isArray(r.data.r))?r.data.r:[];
   return arr.filter(x=&gt;x&amp;&amp;x.d===ds&amp;&amp;isFinite(+x.s)&amp;&amp;isFinite(+x.e))
-    .map(x=&gt;({s:+x.s,e:+x.e,n:(typeof x.note===&#x27;string&#x27;?x.note:&#x27;&#x27;),c:&#x27;#8A8073&#x27;,ke:1,m:+x.m||0}));
+    .map(x=&gt;({s:+x.s,e:+x.e,n:(typeof x.note===&#x27;string&#x27;&amp;&amp;x.note)?x.note:(&#x27;刻 &#x27;+(+x.m||Math.round(x.e-x.s))+&#x27; 分&#x27;),c:&#x27;#8A8073&#x27;,ke:1,done:true,m:+x.m||0}));
 }
 function saveDay(){
   const r=yxRead(SK,{});
@@ -3438,6 +3442,8 @@ window.addEventListener(&#x27;mouseup&#x27;,()=&gt;{ pan=null; vp.style.cursor=&
 
 /* 起来 */
 renderDate();
+/* 每次切回这一页，重新读一遍再画：刻刚落的记录不用刷新就能看见 */
+window.addEventListener(&#x27;message&#x27;,function(e){ var m=e.data||{}; if(m.t===&#x27;show&#x27;){ try{ renderDate(); }catch(err){} } });
 window.addEventListener(&#x27;load&#x27;,()=&gt;relayout());
 window.addEventListener(&#x27;resize&#x27;,relayout);
 setInterval(()=&gt;{ syncNow(); paintAll(); placeNow(); },30000);
@@ -3967,6 +3973,7 @@ sheet.addEventListener(&#x27;pointercancel&#x27;,()=&gt;{ drag=false; k=0; });
 window.addEventListener(&#x27;message&#x27;,function(e){
   var mm=e.data||{};
   if(mm.t===&#x27;setYear&#x27;&amp;&amp;mm.y){ curY=Number(mm.y)||curY; render(0); }
+  if(mm.t===&#x27;show&#x27;){ try{ refreshStore(); render(0); }catch(err){} }
 });
 
 render(0);
@@ -6210,6 +6217,7 @@ document.getElementById(&#x27;bnote&#x27;).addEventListener(&#x27;click&#x27;,fu
 });
 
 render();
+window.addEventListener(&#x27;message&#x27;,function(e){ var m=e.data||{}; if(m.t===&#x27;show&#x27;){ try{ refreshStore(); render(); }catch(err){} } });
 &lt;/script&gt;
 
 
@@ -6273,6 +6281,7 @@ render();
     else if(p==='ke'){ fk.style.display='block'; document.body.dataset.p='ke'; }
     else if(p==='bei'){ fb.style.display='block'; document.body.dataset.p='bei'; }
     else if(p==='me'){ fi.style.display='block'; document.body.dataset.p='me'; }
+    try{ pages[p].contentWindow.postMessage({t:'show'},'*'); }catch(err){}
     paint();
   }
   nav.addEventListener('click',function(e){
