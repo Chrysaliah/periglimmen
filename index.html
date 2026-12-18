@@ -1232,9 +1232,11 @@ function render(){
             const rp=parseInt(hx.slice(0,2),16),gp=parseInt(hx.slice(2,4),16),bp=parseInt(hx.slice(4,6),16);
             el.style.background=&#x27;rgba(&#x27;+rp+&#x27;,&#x27;+gp+&#x27;,&#x27;+bp+&#x27;,&#x27;+al.toFixed(2)+&#x27;)&#x27;;
             el.style.color=&#x27;rgba(48,52,42,.95)&#x27;;
-            if(bk.done){
+            /* 今天这一格不套 dn 的透明底：光斑占着正中，留着这条浅色积木才看得见落笔。
+               完成的色斑只点在其他日子上 */
+            if(bk.done&amp;&amp;!isToday(d)){
               el.classList.add(&#x27;dn&#x27;);
-              if(!isToday(d)) cell.insertBefore(blotOf(bk.c||&#x27;#C9D6BF&#x27;, dayNo*37.3+i*11.9+(m+1)*3.1, i, spread, isToday(d)?&#x27;today&#x27;:(bk.s&lt;720?&#x27;rim&#x27;:&#x27;near&#x27;), (bk.e-bk.s)&gt;=60?((bk.e-bk.s)&gt;=120?1.85:1.5):1), cell.lastChild);
+              cell.insertBefore(blotOf(bk.c||&#x27;#C9D6BF&#x27;, dayNo*37.3+i*11.9+(m+1)*3.1, i, spread, bk.s&lt;720?&#x27;rim&#x27;:&#x27;near&#x27;, (bk.e-bk.s)&gt;=60?((bk.e-bk.s)&gt;=120?1.85:1.5):1), cell.lastChild);
             }
             el.dataset.dk=dayNo;
             el.dataset.hk=hk;
