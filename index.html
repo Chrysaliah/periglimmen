@@ -965,12 +965,20 @@ const pad=n=&gt;String(n).padStart(2,&#x27;0&#x27;);
 const clamp=(v,a,b)=&gt;Math.max(a,Math.min(b,v));
 const WK=[&#x27;日&#x27;,&#x27;一&#x27;,&#x27;二&#x27;,&#x27;三&#x27;,&#x27;四&#x27;,&#x27;五&#x27;,&#x27;六&#x27;];
 
+/* 刻的记录另存 yexike_v1：只在这里读出来，并进当天的时段，不改那边的存储 */
+function keBlocks(ds){
+  const r=yxRead(&#x27;yexike_v1&#x27;,{});
+  const arr=(r.ok&amp;&amp;r.data&amp;&amp;Array.isArray(r.data.r))?r.data.r:[];
+  return arr.filter(x=&gt;x&amp;&amp;x.d===ds&amp;&amp;isFinite(+x.s)&amp;&amp;isFinite(+x.e))
+    .map(x=&gt;({s:+x.s,e:+x.e,n:(typeof x.note===&#x27;string&#x27;?x.note:&#x27;&#x27;),c:&#x27;#8A8073&#x27;,ke:1,m:+x.m||0}));
+}
 function dayBlocks(d){
   const k=pad(d.getMonth()+1)+&#x27;-&#x27;+pad(d.getDate());
   const r=yxRead(SK,{});
   const st=(r.ok&amp;&amp;r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{};
   const memo=st[k];
-  return (Array.isArray(memo)?memo:[]).map(x=&gt;Object.assign({},x));
+  return (Array.isArray(memo)?memo:[]).map(x=&gt;Object.assign({},x))
+    .concat(keBlocks(d.getFullYear()+&#x27;-&#x27;+k));
 }
 /* 这天要画哪几条：今天只画此刻那半天 */
 function planBlocks(d){
@@ -2375,14 +2383,16 @@ function buildBlocks(){
     b.wrap=wrap; b.el=el;
     const lb=document.createElement(&#x27;div&#x27;); lb.className=&#x27;lbl&#x27;; axis.appendChild(lb);
     let lp0=0;
-    lb.addEventListener(&#x27;pointerdown&#x27;,ev=&gt;{ lp0=performance.now(); });
-    lb.addEventListener(&#x27;pointerup&#x27;,ev=&gt;{
-      ev.stopPropagation();
-      if(performance.now()-lp0&gt;1000){ disarm(b); startEdit(b); return; }
-      tapBlock(b,true);
-    });
+    if(!b.ke){
+      lb.addEventListener(&#x27;pointerdown&#x27;,ev=&gt;{ lp0=performance.now(); });
+      lb.addEventListener(&#x27;pointerup&#x27;,ev=&gt;{
+        ev.stopPropagation();
+        if(performance.now()-lp0&gt;1000){ disarm(b); startEdit(b); return; }
+        tapBlock(b,true);
+      });
+    }
     b.lbl=lb;
-    attachDrag(b);
+    if(!b.ke) attachDrag(b);
     layout(b); paint(b);
   });
   syncBlank();
@@ -2878,11 +2888,18 @@ function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); r
 function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
 function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
 
+/* 刻的记录另存 yexike_v1：只在这里读出来，并进当天，不改那边的存储 */
+function keBlocks(ds){
+  const r=yxRead(&#x27;yexike_v1&#x27;,{});
+  const arr=(r.ok&amp;&amp;r.data&amp;&amp;Array.isArray(r.data.r))?r.data.r:[];
+  return arr.filter(x=&gt;x&amp;&amp;x.d===ds&amp;&amp;isFinite(+x.s)&amp;&amp;isFinite(+x.e))
+    .map(x=&gt;({s:+x.s,e:+x.e,n:(typeof x.note===&#x27;string&#x27;?x.note:&#x27;&#x27;),c:&#x27;#8A8073&#x27;,ke:1,m:+x.m||0}));
+}
 function saveDay(){
   const r=yxRead(SK,{});
   if(!r.ok) return;                         /* 原记录读不出来：不拿空数据盖掉它 */
   const o=(r.data&amp;&amp;typeof r.data===&#x27;object&#x27;)?r.data:{};
-  o[pad(cur.getMonth()+1)+&#x27;-&#x27;+pad(cur.getDate())]=blocks.map(b=&gt;({s:b.s,e:b.e,n:b.n,c:b.c,done:!!b.done}));
+  o[pad(cur.getMonth()+1)+&#x27;-&#x27;+pad(cur.getDate())]=blocks.filter(b=&gt;!b.ke).map(b=&gt;({s:b.s,e:b.e,n:b.n,c:b.c,done:!!b.done}));
   yxWrite(SK,o);
 }
 let AX0=0, AX1=1440, FULLAX=false;
@@ -2935,7 +2952,8 @@ function renderDate(){
   const kr=yxRead(SK,{});
   const kst=(kr.ok&amp;&amp;kr.data&amp;&amp;typeof kr.data===&#x27;object&#x27;)?kr.data:{};
   const memo=kst[k];
-  blocks=(Array.isArray(memo)?memo:[]).map(x=&gt;Object.assign({},x));
+  blocks=(Array.isArray(memo)?memo:[]).map(x=&gt;Object.assign({},x))
+    .concat(keBlocks(cur.getFullYear()+&#x27;-&#x27;+k));
   const em=document.getElementById(&#x27;empty&#x27;);
   if(em) em.textContent=kr.ok?&#x27;这一天还是空的&#x27;:&#x27;记录暂时读不出来&#x27;;
   calcRange();
@@ -3624,7 +3642,14 @@ refreshStore();
 function blocksOf(mo,doy){
   const k=mo+&#x27;-&#x27;+pad(doy);
   const memo=store[k];
-  return Array.isArray(memo)?memo:[];
+  const list=Array.isArray(memo)?memo:[];
+  /* 刻的记录按日期并进这一天，只读 */
+  const kr=yxRead(&#x27;yexike_v1&#x27;,{});
+  const karr=(kr.ok&amp;&amp;kr.data&amp;&amp;Array.isArray(kr.data.r))?kr.data.r:[];
+  const ds=curY+&#x27;-&#x27;+pad(mo)+&#x27;-&#x27;+pad(doy);
+  const ke=karr.filter(x=&gt;x&amp;&amp;x.d===ds&amp;&amp;isFinite(+x.s)&amp;&amp;isFinite(+x.e))
+    .map(x=&gt;({s:+x.s,e:+x.e,n:(typeof x.note===&#x27;string&#x27;?x.note:&#x27;&#x27;),c:&#x27;#8A8073&#x27;,ke:1,m:+x.m||0}));
+  return list.concat(ke);
 }
 function mixColor(bs){
   const w={}; let total=0;
@@ -6091,7 +6116,14 @@ refreshStore();
 function blocksOf(mo,doy){
   const k=mo+&#x27;-&#x27;+pad(doy);
   const memo=store[k];
-  return Array.isArray(memo)?memo:[];
+  const list=Array.isArray(memo)?memo:[];
+  /* 刻的记录按日期并进这一天，只读 */
+  const kr=yxRead(&#x27;yexike_v1&#x27;,{});
+  const karr=(kr.ok&amp;&amp;kr.data&amp;&amp;Array.isArray(kr.data.r))?kr.data.r:[];
+  const ds=curY+&#x27;-&#x27;+pad(mo)+&#x27;-&#x27;+pad(doy);
+  const ke=karr.filter(x=&gt;x&amp;&amp;x.d===ds&amp;&amp;isFinite(+x.s)&amp;&amp;isFinite(+x.e))
+    .map(x=&gt;({s:+x.s,e:+x.e,n:(typeof x.note===&#x27;string&#x27;?x.note:&#x27;&#x27;),c:&#x27;#8A8073&#x27;,ke:1,m:+x.m||0}));
+  return list.concat(ke);
 }
 function mixColor(bs){
   const w={};
