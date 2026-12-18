@@ -27,10 +27,6 @@ body{
 .geo{position:absolute;left:8.5%;top:5.6%;z-index:7;
   font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.6px;
   letter-spacing:.16em;color:rgba(58,52,42,.60)}
-.brand{position:absolute;right:8.6%;top:5.4%;z-index:7;display:flex;flex-direction:column;align-items:center;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;line-height:1.7;
-  letter-spacing:.1em;color:rgba(58,52,42,.58);text-align:center;white-space:nowrap}
-
 /* 一叠缩小的纸：一年十二张，摊在桌上 */
 .stack{position:absolute;left:8.5%;right:8.5%;top:11%;bottom:14%;z-index:5;
   display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,auto);
@@ -59,10 +55,14 @@ body{
 .ltag{position:absolute;left:0;right:0;bottom:-11px;text-align:center;
   font-family:"Cormorant Garamond",Georgia,serif;font-size:7.4px;letter-spacing:.1em;
   color:rgba(58,52,42,.58);line-height:1;pointer-events:none}
+/* 最厚的一月：月份数字下面一道极短横线 */
+.leaf.thick .ltag::after{content:"";position:absolute;left:50%;margin-left:-3px;top:calc(100% + 2px);
+  width:6px;height:1px;background:rgba(58,52,42,.55)}
 
 .mnote{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;letter-spacing:.1em;
   color:rgba(58,52,42,.62);white-space:nowrap}
+.mnote .wcnt{color:rgba(58,52,42,.46)}
 
 /* 备份入口与落款：位置、字号、颜色都照旧 */
 .bnote{position:absolute;right:8.5%;bottom:7.4%;z-index:8;line-height:1;cursor:pointer;
@@ -80,9 +80,8 @@ body{
  <div class="holder">
   <div class="sheet" id="sheet">
     <div class="geo" id="geo">N 26°48′ · E 112°07′</div>
-    <div class="brand" id="brand"><span>叶<br>隙</span></div>
     <div class="stack" id="stack"></div>
-    <div class="mnote" id="mnote"></div>
+    <div class="mnote" id="mnote"><span id="mnoteBase"></span><span class="wcnt" id="wcnt"></span></div>
     <div class="bnote" id="bnote">备份</div>
     <div class="sign">叶隙 Periglimmen</div>
   </div>
@@ -135,8 +134,8 @@ refreshStore();
 
 
 function blocksOf(mo,doy){
-  const k=mo+'-'+pad(doy);
-  const memo=store[k];
+  const k=pad(mo)+'-'+pad(doy);
+  const memo=(store[k]!==undefined)?store[k]:store[mo+'-'+pad(doy)];
   const list=Array.isArray(memo)?memo:[];
   /* 刻的记录按日期并进这一天，只读 */
   const kr=yxRead('yexike_v1',{});
@@ -157,11 +156,62 @@ function hex2rgb(h){
   return [(n>>16)&255,(n>>8)&255,n&255];
 }
 
+/* 01：笺的 t 只有「月.日 时:分」，没有年份字段；
+   所以按整本笺能确定的范围算正文合计，不断言年份。
+   正文字数 = 去掉空白后的字符数（含标点）；四格纸取四格之和。 */
+function jianChars(){
+  var raw=null;
+  try{ raw=localStorage.getItem('yejian_v3'); }catch(e){ return 0; }
+  if(!raw) return 0;
+  var o=null;
+  try{ o=JSON.parse(raw); }catch(e){ return 0; }
+  var arr=(o&&Array.isArray(o.n))?o.n:[];
+  var total=0;
+  arr.forEach(function(n){
+    if(!n) return;
+    var s='';
+    if(n.c&&n.c.length){
+      s=(n.p==='quad')?n.c.join(''):(typeof n.v==='string'?n.v:'');
+    }else if(Array.isArray(n.pgs)&&n.pgs.length){
+      n.pgs.forEach(function(g){
+        if(!g) return;
+        if(g.p==='quad'&&Array.isArray(g.c)) s+=g.c.join('');
+        else if(typeof g.v==='string') s+=g.v;
+      });
+    }else if(typeof n.v==='string'){
+      s=n.v;
+    }
+    total+=s.replace(/\s+/g,'').length;
+  });
+  return total;
+}
+
+/* 05：只看脉的每日记录（yexiday_v1）。键只有「月-日」，
+   不断言年份；块数并列时取先出现的那个月；没有数据返回 0。 */
+function thickMonth(){
+  if(storeBroken) return 0;
+  var sums={}, k, m, arr, mm;
+  for(k in store){
+    if(!Object.prototype.hasOwnProperty.call(store,k)) continue;
+    mm=/^(\d{1,2})-\d{1,2}$/.exec(k);
+    if(!mm) continue;
+    m=+mm[1];
+    if(m<1||m>12) continue;
+    arr=store[k];
+    if(Array.isArray(arr)) sums[m]=(sums[m]||0)+arr.length;
+  }
+  var best=0, bestM=0;
+  for(m=1;m<=12;m++){ if((sums[m]||0)>best){ best=sums[m]; bestM=m; } }
+  return best>0?bestM:0;
+}
+
 const ROTS=[-1.5,.9,.5,-.8,1.3,-.6,1.0,-1.2,.7,-.7,1.4,-1.0];
 
 function render(){
   refreshStore();
   const y=curY;
+  const thick=thickMonth();
+  const chars=jianChars();
   const t=new Date(); const td={y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()};
   const stack=document.getElementById('stack');
   stack.innerHTML='';
@@ -173,6 +223,7 @@ function render(){
     const leaf=document.createElement('div');
     leaf.className='leaf'+((y===td.y&&m+1===td.m)?' now':'');
     leaf.dataset.m=m+1;
+    if(m+1===thick) leaf.classList.add('thick');
     let dw=0;
     for(let q=1;q<=lastDay;q++){ const bb=blocksOf(m+1,q); if(bb&&bb.length) dw++; }
     leaf.style.background='rgba(252,247,238,'+(0.22+Math.min(dw,14)*0.028).toFixed(3)+')';
@@ -206,8 +257,20 @@ function render(){
     stack.appendChild(leaf);
   }
 
-  const mn=document.getElementById('mnote');
-  if(mn) mn.textContent = storeBroken ? '记录暂时读不出来' : (daysWith? ('记了 '+daysWith+' 张') : '还没有落笔');
+  const mb=document.getElementById('mnoteBase'), wc=document.getElementById('wcnt');
+  if(storeBroken){
+    if(mb) mb.textContent='记录暂时读不出来';
+    if(wc) wc.textContent='';
+  }else if(daysWith){
+    if(mb) mb.textContent='记了 '+daysWith+' 张';
+    if(wc) wc.textContent=(chars>0?(' · 整本 '+chars+' 字'):'');
+  }else if(chars>0){
+    if(mb) mb.textContent='整本 '+chars+' 字';
+    if(wc) wc.textContent='';
+  }else{
+    if(mb) mb.textContent='还没有落笔';
+    if(wc) wc.textContent='';
+  }
 }
 
 /* 点一张纸：掀起来一下，再进那个月 */
