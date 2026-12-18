@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1">
+<title>我</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:#F6F0E4;
+  font-family:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+  color:#2F3129;overflow:hidden;-webkit-tap-highlight-color:transparent;
+}
+/* 一整张纸：一色，一道静态边影 */
+.wall{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:#F6F0E4 url("assets/paper.webp") center/cover no-repeat}
+.wall::after{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.holder{margin:auto;flex:none;position:relative}
+.sheet{position:relative;width:min(92vw,420px);aspect-ratio:.68;transform:scale(var(--pk,1));transform-origin:0 0;
+  background-color:transparent;overflow:hidden;
+  user-select:none;-webkit-user-select:none}
+
+.geo{position:absolute;left:8.5%;top:5.6%;z-index:7;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.6px;
+  letter-spacing:.16em;color:rgba(58,52,42,.60)}
+.brand{position:absolute;right:8.6%;top:5.4%;z-index:7;display:flex;flex-direction:column;align-items:center;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;line-height:1.7;
+  letter-spacing:.1em;color:rgba(58,52,42,.58);text-align:center;white-space:nowrap}
+
+/* 一叠缩小的纸：一年十二张，摊在桌上 */
+.stack{position:absolute;left:8.5%;right:8.5%;top:11%;bottom:14%;z-index:5;
+  display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,auto);
+  column-gap:3.6%;row-gap:5.2%;align-content:center}
+.leaf{position:relative;aspect-ratio:.70;
+  background:rgba(252,247,238,.34);
+  box-shadow:0 0 0 .5px rgba(120,100,70,.07), 0 1px 1.6px rgba(60,48,36,.06), 0 2px 5px rgba(60,48,36,.035);
+  border-radius:1.4px;
+  transform:rotate(var(--rot,0deg)) translateY(var(--dy,0));
+  transition:transform .18s cubic-bezier(.3,.7,.3,1),box-shadow .18s;
+  cursor:pointer}
+.leaf.now{background:rgba(255,252,242,.56);
+  box-shadow:0 0 0 .6px rgba(120,100,70,.13), 0 1px 2.4px rgba(60,48,36,.09), 0 3px 7px rgba(60,48,36,.05)}
+.leaf.push{transform:rotate(0deg) scale(1.06);
+  box-shadow:0 0 0 .7px rgba(120,100,70,.18), 0 3px 10px rgba(60,48,36,.14)}
+.lgrid{position:absolute;inset:9% 9.5% 8.5% 9.5%;
+  display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);
+  gap:1.5px}
+.d{position:relative;border-radius:.9px;background:transparent}
+.d.off{background:transparent}
+.d.blank{background:transparent}
+.d.has{width:84%;aspect-ratio:1;place-self:center;border-radius:1.2px}
+.d.today{box-shadow:0 0 0 .9px rgba(66,54,38,.62)}
+
+/* 月份的小字，压在纸片下沿外一点点，像写在纸背上 */
+.ltag{position:absolute;left:0;right:0;bottom:-11px;text-align:center;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:7.4px;letter-spacing:.1em;
+  color:rgba(58,52,42,.58);line-height:1;pointer-events:none}
+
+.mnote{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;letter-spacing:.1em;
+  color:rgba(58,52,42,.62);white-space:nowrap}
+
+/* 备份入口与落款：位置、字号、颜色都照旧 */
+.bnote{position:absolute;right:8.5%;bottom:7.4%;z-index:8;line-height:1;cursor:pointer;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
+  color:rgba(58,52,42,.52);white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.bnote::before{content:"";position:absolute;left:-18px;right:-18px;top:-12px;bottom:-12px}
+.sign{position:absolute;right:8.5%;bottom:2.2%;z-index:8;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.4px;letter-spacing:.12em;
+  color:rgba(58,52,42,.28);white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="wall" aria-hidden="true"></div>
+<div class="viewport">
+ <div class="holder">
+  <div class="sheet" id="sheet">
+    <div class="geo" id="geo">N 26°48′ · E 112°07′</div>
+    <div class="brand" id="brand"><span>叶<br>隙</span></div>
+    <div class="stack" id="stack"></div>
+    <div class="mnote" id="mnote"></div>
+    <div class="bnote" id="bnote">备份</div>
+    <div class="sign">叶隙 Periglimmen</div>
+  </div>
+ </div>
+</div>
+
+<script>
+/* ============ 我：把写过的那一叠纸缩小，摊在面前 ============ */
+const SK='yexiday_v1';
+/* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+var yxParseSaidAt=0;
+function yxSay(m){
+  m=m||'这次没存上';
+  try{ if(window.parent!==window){ parent.postMessage({t:'saveFail',m:m},'*'); return; } }catch(e){}
+  try{ var d=document.createElement('div'); d.textContent=m;
+    d.style.cssText='position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em';
+    document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+}
+function yxFail(e){
+  var n=(e&&e.name)||'', m='这次没存上';
+  if(n==='QuotaExceededError'||n==='NS_ERROR_DOM_QUOTA_REACHED'||(e&&e.code===22)) m+=' · 浏览器存储满了';
+  else if(n==='SecurityError'||(e&&e.code===18)) m+=' · 浏览器不许存储';
+  yxSay(m);
+}
+function yxRead(key,fallback){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw==null) return {ok:true,data:fallback};
+    try{ return {ok:true,data:JSON.parse(raw)}; }
+    catch(pe){ if(Date.now()-yxParseSaidAt>1500){ yxParseSaidAt=Date.now(); yxSay('原有记录读不出来，先没有覆盖它'); } return {ok:false,data:fallback}; }
+  }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+}
+function yxReadText(key,fallback){
+  try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+  catch(e){ yxFail(e); return fallback; }
+}
+function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
+
+const pad=n=>String(n).padStart(2,'0');
+let curY=new Date().getFullYear();
+let store={}, storeBroken=false;
+function refreshStore(){
+  const r=yxRead(SK,{});
+  storeBroken=!r.ok;
+  store=(r.ok&&r.data&&typeof r.data==='object')?r.data:{};
+}
+refreshStore();
+
+
+function blocksOf(mo,doy){
+  const k=mo+'-'+pad(doy);
+  const memo=store[k];
+  const list=Array.isArray(memo)?memo:[];
+  /* 刻的记录按日期并进这一天，只读 */
+  const kr=yxRead('yexike_v1',{});
+  const karr=(kr.ok&&kr.data&&Array.isArray(kr.data.r))?kr.data.r:[];
+  const ds=curY+'-'+pad(mo)+'-'+pad(doy);
+  const ke=karr.filter(x=>x&&x.d===ds&&isFinite(+x.s)&&isFinite(+x.e))
+    .map(x=>({s:+x.s,e:+x.e,n:(typeof x.note==='string'?x.note:''),c:'#8A8073',ke:1,m:+x.m||0}));
+  return list.concat(ke);
+}
+function mixColor(bs){
+  const w={};
+  bs.forEach(b=>{ const m=Math.max(1,b.e-b.s); w[b.c]=(w[b.c]||0)+m; });
+  const arr=Object.keys(w).sort((a,b)=>w[b]-w[a]);
+  return arr[0]||'#B9C4CE';
+}
+function hex2rgb(h){
+  const n=parseInt(h.slice(1),16);
+  return [(n>>16)&255,(n>>8)&255,n&255];
+}
+
+const ROTS=[-1.5,.9,.5,-.8,1.3,-.6,1.0,-1.2,.7,-.7,1.4,-1.0];
+
+function render(){
+  refreshStore();
+  const y=curY;
+  const t=new Date(); const td={y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()};
+  const stack=document.getElementById('stack');
+  stack.innerHTML='';
+  let daysWith=0;
+
+  for(let m=0;m<12;m++){
+    const lastDay=new Date(y,m+1,0).getDate();
+    const lead=new Date(y,m,1).getDay();
+    const leaf=document.createElement('div');
+    leaf.className='leaf'+((y===td.y&&m+1===td.m)?' now':'');
+    leaf.dataset.m=m+1;
+    let dw=0;
+    for(let q=1;q<=lastDay;q++){ const bb=blocksOf(m+1,q); if(bb&&bb.length) dw++; }
+    leaf.style.background='rgba(252,247,238,'+(0.22+Math.min(dw,14)*0.028).toFixed(3)+')';
+    leaf.style.setProperty('--rot',ROTS[m]+'deg');
+    leaf.style.setProperty('--dy',(m%2?0.6:-0.6)+'px');
+
+    const g=document.createElement('div'); g.className='lgrid';
+    const total=Math.ceil((lead+lastDay)/7)*7;
+    for(let i=0;i<Math.max(total,42);i++){
+      const d=document.createElement('div');
+      const doy=i-lead+1;
+      if(i<lead||doy>lastDay){ d.className='d off'; g.appendChild(d); continue; }
+      const bs=blocksOf(m+1,doy);
+      if(bs&&bs.length){
+        daysWith++;
+        const col=hex2rgb(mixColor(bs));
+        const n=bs.length;
+        const a=n>=3?.92:(n===2?.82:.70);
+        d.className='d has';
+        d.style.background='rgba('+col[0]+','+col[1]+','+col[2]+','+a+')';
+      }else{
+        d.className='d blank';
+      }
+      if(y===td.y&&m+1===td.m&&doy===td.d) d.classList.add('today');
+      g.appendChild(d);
+    }
+    leaf.appendChild(g);
+
+    const tag=document.createElement('div'); tag.className='ltag'; tag.textContent=pad(m+1);
+    leaf.appendChild(tag);
+    stack.appendChild(leaf);
+  }
+
+  const mn=document.getElementById('mnote');
+  if(mn) mn.textContent = storeBroken ? '记录暂时读不出来' : (daysWith? ('记了 '+daysWith+' 张') : '还没有落笔');
+}
+
+/* 点一张纸：掀起来一下，再进那个月 */
+document.getElementById('stack').addEventListener('click',function(e){
+  const leaf=e.target.closest&&e.target.closest('.leaf');
+  if(!leaf) return;
+  leaf.classList.add('push');
+  setTimeout(function(){
+    leaf.classList.remove('push');
+    var ym=curY+'-'+pad(+leaf.dataset.m);
+    if(window.parent!==window){ try{ parent.postMessage({t:'openMonth',ym:ym},'*'); }catch(e){} return; }
+    location.href='paper-month.html?d='+ym+'-01';
+  },200);
+});
+
+/* 右下角的「备份」：交给外面开抽屉 */
+document.getElementById('bnote').addEventListener('click',function(e){
+  e.stopPropagation();
+  if(window.parent===window) return;
+  try{ parent.postMessage({t:'openBackup'},'*'); }catch(err){}
+});
+
+render();
+window.addEventListener('message',function(e){ var m=e.data||{}; if(m.t==='show'){ try{ refreshStore(); render(); }catch(err){} } });
+</script>
+
+
+<script>
+(function(){
+  var sh=document.querySelector('.sheet'), ho=document.querySelector('.holder');
+  if(!sh||!ho) return;
+  function fit(){
+    var b=sh.offsetWidth;
+    if(!b) return;
+    var k=Math.min(window.innerWidth*.965,560)/b;
+    k=Math.max(1,Math.min(2,k));
+    sh.style.setProperty('--pk',k);
+    ho.style.width=Math.round(b*k)+'px';
+    ho.style.height=Math.round(sh.offsetHeight*k)+'px';
+  }
+  fit(); window.addEventListener('resize',fit); window.addEventListener('load',fit);
+  if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
+})();
+</script>
+<script>
+/* 告诉外面这一页的底色，底部导航跟着变 */
+(function(){
+  function tone(){
+    try{
+      var b=getComputedStyle(document.body).backgroundColor;
+      var h=getComputedStyle(document.documentElement).backgroundColor;
+      var c=b&&b.indexOf('rgb')===0&&b!=='rgba(0, 0, 0, 0)'?b:(h&&h.indexOf('rgb')===0?h:'');
+      if(!c) return;
+      var m=c.match(/\d+/g); if(!m) return;
+      if(window.parent!==window) parent.postMessage({t:'tone',c:[+m[0],+m[1],+m[2]]},'*');
+    }catch(e){}
+  }
+  window.addEventListener('load',function(){ setTimeout(tone,60); });
+  window.addEventListener('message',function(e){ if(e.data&&e.data.t==='askTone') tone(); });
+  setTimeout(tone,120);
+})();
+</script>
+</body>
+</html>
