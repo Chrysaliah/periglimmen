@@ -6013,9 +6013,6 @@ body{
 .geo{position:absolute;left:8.5%;top:5.6%;z-index:7;
   font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:400;font-size:8.6px;
   letter-spacing:.16em;color:rgba(58,52,42,.60)}
-.brand{position:absolute;right:8.6%;top:5.4%;z-index:7;display:flex;flex-direction:column;align-items:center;
-  font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:8.4px;line-height:1.7;
-  letter-spacing:.1em;color:rgba(58,52,42,.58);text-align:center;white-space:nowrap}
 
 /* 一叠缩小的纸：一年十二张，摊在桌上 */
 .stack{position:absolute;left:8.5%;right:8.5%;top:11%;bottom:14%;z-index:5;
@@ -6070,7 +6067,6 @@ body{
  &lt;div class=&quot;holder&quot;&gt;
   &lt;div class=&quot;sheet&quot; id=&quot;sheet&quot;&gt;
     &lt;div class=&quot;geo&quot; id=&quot;geo&quot;&gt;N 26°48′ · E 112°07′&lt;/div&gt;
-    &lt;div class=&quot;brand&quot; id=&quot;brand&quot;&gt;&lt;span&gt;叶&lt;br&gt;隙&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;stack&quot; id=&quot;stack&quot;&gt;&lt;/div&gt;
     &lt;div class=&quot;mnote&quot; id=&quot;mnote&quot;&gt;&lt;span id=&quot;mnoteBase&quot;&gt;&lt;/span&gt;&lt;span class=&quot;wcnt&quot; id=&quot;wcnt&quot;&gt;&lt;/span&gt;&lt;/div&gt;
     &lt;div class=&quot;bnote&quot; id=&quot;bnote&quot;&gt;备份&lt;/div&gt;
@@ -6249,8 +6245,19 @@ function render(){
   }
 
   const mb=document.getElementById(&#x27;mnoteBase&#x27;), wc=document.getElementById(&#x27;wcnt&#x27;);
-  if(mb) mb.textContent = storeBroken ? &#x27;记录暂时读不出来&#x27; : (daysWith? (&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;) : &#x27;还没有落笔&#x27;);
-  if(wc) wc.textContent = (chars&gt;0&amp;&amp;!storeBroken) ? (&#x27; · 整本 &#x27;+chars+&#x27; 字&#x27;) : &#x27;&#x27;;
+  if(storeBroken){
+    if(mb) mb.textContent=&#x27;记录暂时读不出来&#x27;;
+    if(wc) wc.textContent=&#x27;&#x27;;
+  }else if(daysWith){
+    if(mb) mb.textContent=&#x27;记了 &#x27;+daysWith+&#x27; 张&#x27;;
+    if(wc) wc.textContent=(chars&gt;0?(&#x27; · 整本 &#x27;+chars+&#x27; 字&#x27;):&#x27;&#x27;);
+  }else if(chars&gt;0){
+    if(mb) mb.textContent=&#x27;整本 &#x27;+chars+&#x27; 字&#x27;;
+    if(wc) wc.textContent=&#x27;&#x27;;
+  }else{
+    if(mb) mb.textContent=&#x27;还没有落笔&#x27;;
+    if(wc) wc.textContent=&#x27;&#x27;;
+  }
 }
 
 /* 点一张纸：掀起来一下，再进那个月 */
