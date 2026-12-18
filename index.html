@@ -1017,7 +1017,7 @@ body.kb #datewrap,body.kb #rule,body.kb #count,body.kb #marks,body.kb .brand,bod
         }
         var j=pick('jian',cleanJian,d&&d.jian?d.jian:null,{n:[],s:[]});
         var m=pick('mai',cleanMai,d&&d.mai?d.mai:null,{});
-        var k=pick('ke',cleanKe,d&&d.ke?d.ke:null,{r:[]});
+        var k=pick('ke',cleanKe,d&&d.ke?d.ke:null,[]);   /* 刻的空位也是数组：给 {r:[]} 会让合并时取到对象、直接抛错 */
         var b=pick('bei',cleanBei,d&&d.bei?d.bei:null,[]);   /* 贝的空位是数组，不是 {i:[]}，否则合并时取不到 .i */
         if(j.bad||m.bad||k.bad||b.bad) return {err:'认不出这份备份'};
         var budget=null, budgetText=null;
