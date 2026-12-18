@@ -758,7 +758,8 @@ window.__onKB=function(h){
 function loadState(s){
   S.state=s; S.cur=0; S.caretIdx=null;
   S.segs=seed(s);
-  if(s==='multi'||s==='kb') S.cur=Math.min(1,S.segs.length-1);
+  if(s==='multi') S.cur=S.segs.length-1;
+  if(s==='kb') S.cur=Math.min(1,S.segs.length-1);
   if(s==='write'||s==='kb') S.caretIdx=S.cur;
   render();
   setKB(s==='kb'?300:0);
