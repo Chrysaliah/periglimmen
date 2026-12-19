@@ -80,7 +80,7 @@ def build():
     for i, name in enumerate(['现在', '改后']):
         cx = lb + big_pt * SS / 2 + i * (big_pt * SS + big_gap * SS)
         parts.append(('text', name, (cx - tw(d0, name, f_lab) / 2, lab2), f_lab, (34, 34, 34, 160)))
-    note2 = '图案缩到原来的 55%，去掉英文，只留中文。'
+    note2 = '图案缩到原来的 55%，只留图案，不放字。'
     parts.append(('text', note2, ((W - tw(d0, note2, f_note)) / 2, lab2 + 54), f_note, (34, 34, 34, 135)))
     end2 = lab2 + 54 + 46
 
@@ -109,7 +109,7 @@ def build():
         parts.append(('img', im, None, (int(cx - size / 2), int(zoom_y))))
         parts.append(('edge', (int(cx - size / 2), int(zoom_y), int(cx + size / 2) - 1, int(zoom_y + size) - 1)))
     y_end = zoom_y + 192 + 44
-    note3 = '16 / 32 只留图案，不放中文；缝隙和边缘按像素重画过。'
+    note3 = '16 / 32 同样是纯图案，放大到约七成、缝隙保底、边缘重画。'
     parts.append(('text', note3, ((W - tw(d0, note3, f_note)) / 2, y_end), f_note, (34, 34, 34, 135)))
     y_end += 50
 
