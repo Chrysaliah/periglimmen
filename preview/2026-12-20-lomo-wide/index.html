@@ -40,9 +40,9 @@ h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10
   letter-spacing:.05em;color:rgba(58,52,42,.76)}
 .write p.sm{font-size:10.4px;letter-spacing:.06em;color:rgba(58,52,42,.52);margin-top:12px}
 
-/* Instax Wide：相纸 108×86 → 188×150；画面 99×62 → 172×108；
-   左右 8，上 9（约 5mm），下 33（约 19mm，真的 Wide 下边更宽） */
-.photo{position:absolute;left:101px;top:460px;width:188px;height:150px;z-index:3;
+/* Instax Wide：相纸 108×86 → 224×179；画面 99×62 → 206×129；
+   左右 9，上 10（约 5mm），下 40（约 19mm，真的 Wide 下边更宽） */
+.photo{position:absolute;left:83px;top:411px;width:224px;height:179px;z-index:3;
   background:#FBF8EF;
   box-shadow:0 0 0 .5px rgba(58,52,42,.15), inset -1px 0 0 rgba(255,255,255,.55),
              inset 0 -1.5px 0 rgba(186,176,158,.95),
@@ -51,7 +51,7 @@ h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10
 .photo::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:1px;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 1px 0 0 rgba(255,255,255,.5),
              inset -1px 0 0 rgba(168,156,136,.22), inset 0 -1px 0 rgba(168,156,136,.34)}
-.frame{position:absolute;left:8px;top:9px;width:172px;height:108px;overflow:hidden;
+.frame{position:absolute;left:9px;top:10px;width:206px;height:129px;overflow:hidden;
   background:#E3E6DF;contain:paint;
   box-shadow:inset 0 2px 2px rgba(58,52,42,.3), inset 0 -1px 0 rgba(255,255,255,.5),
              inset 0 0 0 1px rgba(58,52,42,.14)}
@@ -72,11 +72,11 @@ h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10
   background:linear-gradient(118deg,rgba(255,255,255,.2),rgba(255,255,255,0) 44%);
   mix-blend-mode:soft-light;opacity:.5}
 
-/* Lomo'Instant Wide：宽 328，前脸 213，可见高度从 274 收到 234 */
-.cam-layer{position:absolute;left:31px;top:610px;width:328px;height:300px;z-index:5;
+/* Lomo'Instant Wide：宽 390 铺满屏，前脸 253，可见 254（整个前脸） */
+.cam-layer{position:absolute;left:0;top:590px;width:390px;height:356.7px;z-index:5;
   opacity:0;pointer-events:none;
   filter:drop-shadow(0 3px 5px rgba(58,52,42,.16));will-change:opacity,transform}
-.cam{display:block;width:328px;height:300px}
+.cam{display:block;width:390px;height:356.7px}
 
 .entries{position:absolute;left:0;right:0;top:762px;height:44px;z-index:6;
   display:flex;align-items:center;justify-content:center;transition:opacity .22s ease}
@@ -116,14 +116,14 @@ h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10
 <main>
   <div class="kicker">笺 · Lomo'Instant Wide · 2026-12-20</div>
   <h1>机顶出片，相纸是真正的 Instax Wide</h1>
-  <p class="lead">点「照片」：纸的下缘显出一台 Lomo'Instant Wide 朝前的半个机身，片仓口在机顶；Instax Wide 相纸从口里往上长，宽度顶到片仓口（占屏 48.2%），吐完挂一下，相机淡掉，照片落到纸上，从乳白偏青灰慢慢出像。</p>
+  <p class="lead">点「照片」：纸的下缘显出一台 Lomo'Instant Wide，左右铺满屏；Instax Wide 相纸从机顶片仓口往上长，宽度到真机比例上限（224 = 屏宽 57.4%），落纸时朝镜头推近 ×1.10，成片 246 = 屏宽 63.2%，不变形、不超纸边；从乳白偏青灰慢慢出像。</p>
 
   <div class="stage-wrap" id="wrap">
     <div class="phone" id="phone">
       <div class="hdr"><span class="geo">20 · XII · 2026</span><span class="kk">笺</span></div>
       <div class="rule"></div>
-      <div class="ref">Lomo'Instant Wide · Instax Wide · 相纸占屏 48.2%</div>
-      <div class="ref2">片仓口内宽 188 = 相纸宽，已到上限</div>
+      <div class="ref">Lomo'Instant Wide · 成片占屏 63.2%</div>
+      <div class="ref2">相纸 224（57.4%）· 落纸 ×1.10 → 246</div>
 
       <div class="write">
         <p>下午三点的光斜进来，落在桌上。</p>
@@ -443,12 +443,12 @@ h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10
   </div>
 
   <div class="note">
-    <p><b>机型</b>　Lomo'Instant Wide（黑）。真机 188 × 122 × 96.5 mm，正面 188×122（1.54），90mm 镜头、机顶片仓、闪光窗、正面左上近摄框、框下红快门、镜头右侧遥控窗、皮革与塑料接缝都按真机位置；相机宽 328（占屏 84%），可见高度从 274 收到 234，机头下移 40px，只露朝前的半个机身。</p>
-    <p><b>相纸</b>　Instax Wide 相纸 108×86 mm，画面 99×62 mm。按片仓口实际宽度摆：相纸 188×150，占屏 48.2%；画面 172×108；左右 8、上 9、下 33（约 5 / 19mm，下边本来就宽）。白边比画面高、相纸厚 1.5px、一层轻磨砂；比例、留白、显影都没动。</p>
-    <p><b>出纸</b>　片仓口内宽 188，和相纸同宽；金属唇 196，压住两侧各 4px。照片先露下边，往上长 150px；吐完在口边挂 220ms，相机 130ms 淡掉。</p>
-    <p><b>为什么不能再大</b>　相纸已经顶到片仓口：188px 就是口的内宽。真机 108mm 片宽 ÷ 188mm 机身 = 57.4%，落在 328px 机身上正好 188px。再宽只有两条路：把片仓口画宽（假），或把相机放大（和这次“相机不再加大”相反）；屏幕左右也只剩 101px 纸边。</p>
-    <p><b>落纸/显影</b>　照片落 24px、280ms；显影 1100ms，从乳白偏青灰（#E6E8E0）一点点出像，最后是窗边桌上的一杯水；不发光，边影只有贴纸档一层。</p>
-    <p class="fine">五张状态图 + 一张 3× 特写，图里都标了机型名和相纸占屏 48.2%。这稿只做相机、相纸和显影；贴纸仍未进，显影之后留纸还是化成星也仍然不讨论。前几稿目录都没有覆盖。</p>
+    <p><b>机型</b>　Lomo'Instant Wide（黑）。真机 188 × 122 × 96.5 mm，正面 188×122（1.54），90mm 镜头、机顶片仓、闪光窗、正面左上近摄框、框下红快门、镜头右侧遥控窗、皮革与塑料接缝都按真机位置；相机铺满 390 屏宽，前脸 253，可见 254，刚好整个前脸；材质和部件没动。</p>
+    <p><b>相纸</b>　Instax Wide 相纸 108×86 mm，画面 99×62 mm。相纸 224×179（成片 246×197）；画面 206×129；左右 9、上 10、下 40（约 5 / 19mm，下边本来就宽）。比例、留白、厚度、磨砂、显影都没改。</p>
+    <p><b>出纸</b>　片仓口内宽 223.5（188 SVG 单位 × 390/328），相纸 224，等于口宽；金属唇 233，两侧各压 4.7px。照片先露下边，往上长 179px；吐完在口边挂 220ms，相机 130ms 淡掉。</p>
+    <p><b>为什么不能再大</b>　224 已经是相机铺满 390 时、真机 108/188 比例下的上限；要过六成只能靠落纸推近：×1.10 得 246.4 = 63.2%。推得更多就不像落在同一张纸上，白边、影子也会对不上；留白和比例都不许动，所以停在这里。</p>
+    <p><b>落纸/显影</b>　照片落 24px、280ms，同时朝镜头推近 ×1.10（等比，不变形）；显影 1100ms，从乳白偏青灰（#E6E8E0）一点点出像，最后是窗边桌上的一杯水；不发光，边影只有贴纸档一层。</p>
+    <p class="fine">五张状态图 + 一张 3× 特写，图里都标了机型名和成片占屏 63.2%。这稿只做相机、相纸和显影；贴纸仍未进，显影之后留纸还是化成星也仍然不讨论。前几稿目录都没有覆盖。</p>
   </div>
 </main>
 
@@ -463,7 +463,7 @@ h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10
 
   var EJECT_AT=420, DUR={eject:420,hang:220,drop:280,dev:1100};
   var DROP_AT=1080, DEV_AT=1360, TOTAL=2460;
-  var PHOTO={l:101,t:460,landT:484,r:-2.4};
+  var PHOTO={l:83,t:411,landT:435,r:-2.4,push:1.10};
 
   var active=null, raf=0, label='', frozen=false, autoTimer=0;
 
@@ -473,7 +473,7 @@ h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10
   function resetPhoto(){
     photo.style.top=PHOTO.t+'px';
     photo.style.transform='none';
-    photo.style.clipPath='inset(150px 0 0 0)';
+    photo.style.clipPath='inset(179px 0 0 0)';
     photo.style.zIndex=3;
     photo.style.setProperty('--o',.52);
     photo.style.setProperty('--b','7px');
@@ -509,23 +509,24 @@ h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10
   }
   function renderPhoto(t){
     var clip;
-    if(t<EJECT_AT) clip=150;
-    else if(t<DROP_AT) clip=150*(1-clamp((t-EJECT_AT)/DUR.eject,0,1));
+    if(t<EJECT_AT) clip=179;
+    else if(t<DROP_AT) clip=179*(1-clamp((t-EJECT_AT)/DUR.eject,0,1));
     else clip=0;
     photo.style.clipPath='inset('+clip.toFixed(2)+'px 0 0 0)';
     photo.style.opacity=1;
 
-    var dy=0,rot=0;
+    var dy=0,rot=0,sc=1;
     if(t>=DROP_AT){
       var p=clamp((t-DROP_AT)/DUR.drop,0,1);
       var e=Math.pow(p,2.2);
       dy=(PHOTO.landT-PHOTO.t)*e;
       rot=PHOTO.r*e;
+      sc=1+(PHOTO.push-1)*e;
       photo.style.zIndex=6;
     }else{
       photo.style.zIndex=3;
     }
-    photo.style.transform='translate3d(0,'+dy.toFixed(2)+'px,0) rotate('+rot.toFixed(2)+'deg)';
+    photo.style.transform='translate3d(0,'+dy.toFixed(2)+'px,0) rotate('+rot.toFixed(2)+'deg) scale('+sc.toFixed(4)+')';
 
     var d=clamp((t-DEV_AT)/DUR.dev,0,1), k=smooth(d);
     photo.style.setProperty('--b',(7*Math.pow(1-k,1.35)).toFixed(2)+'px');
