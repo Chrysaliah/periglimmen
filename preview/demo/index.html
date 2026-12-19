@@ -150,8 +150,7 @@
   #stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:transparent}
   #fj{height:100%}
 
-  #fj{height:100%}
-  #stage #fd,#stage #fy,#stage #fi,#stage #fk,#stage #fb,#stage #fm{display:none}
+  #stage #fd,#stage #fy,#stage #fi,#stage #fk,#stage #fb,#stage #fm,#stage #fs{display:none}
   /* 底部五入口：不铺自己的颜色，露出外层同一张纸的色 */
   #nav{position:relative;flex:none;z-index:900;background:transparent;
     display:flex;align-items:center;justify-content:center;gap:44px;
@@ -395,6 +394,8 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   color:rgba(var(--ui),.44);user-select:none;-webkit-user-select:none}
 .seg .bd{min-height:31px;outline:none;white-space:pre-wrap;word-break:break-word;
   caret-color:rgba(var(--ui),.85);user-select:text;-webkit-user-select:text}
+/* 从「找」落过来的那一段：一点墨，落一下就散 */
+.seg .bd.found{background:rgba(var(--ui),.10);transition:background .35s ease}
 /* 接缝：一张纸接到下一张，只有一条线，不是卡片 */
 .seg+.seg::before{content:&quot;&quot;;position:absolute;left:0;right:0;top:-1px;height:1px;
   background:rgba(var(--ui),.26)}
@@ -1058,6 +1059,18 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
       if(+d.nav&gt;0) NAVH=+d.nav;
       applyKb(); }
     else if(d.t===&#x27;askTone&#x27;){ paintSky(); }
+    else if(d.t===&#x27;findSeg&#x27;){
+      /* 从「找」过来：翻到那一段，让它停在纸的上半部，落一点墨 */
+      var fw=segEl(String(d.id||&#x27;&#x27;));
+      if(fw){
+        var fbd=fw.querySelector(&#x27;.bd&#x27;);
+        sheet.scrollTop=Math.max(0,fw.offsetTop-62);
+        if(fbd){
+          fbd.classList.add(&#x27;found&#x27;);
+          setTimeout(function(){ fbd.classList.remove(&#x27;found&#x27;); },1900);
+        }
+      }
+    }
     else if(d.t===&#x27;flush&#x27;){
       stash();
       if(st){ clearTimeout(st); st=null; }
@@ -1209,6 +1222,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
 <iframe id="fk"></iframe>
 <iframe id="fb"></iframe>
 <iframe id="fi"></iframe>
+<iframe id="fs"></iframe>
 </div>
 <div id="nav"><b data-go="jian" class="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/> <path d="M15.8 4.4V9h4.6"/> <path d="M8 12h6.4M8 15.6h4.2"/> </svg></b><b data-go="mai"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/> <path d="M4.2 10.2h15.6"/> <path d="M8.6 3.6v3.4M15.4 3.6v3.4"/> </svg></b><b data-go="ke"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12.2" r="8"/> <path d="M12 7.6v4.9l3.4 2.1"/> </svg></b><b data-go="bei"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/> <path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/> <path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/> </svg></b><b data-go="me"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="7.9" r="3.9"/> <path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/> </svg></b></div>
 
@@ -1216,9 +1230,9 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   var fj=document.getElementById('fj'), fm=document.getElementById('fm'),
       fd=document.getElementById('fd'), fy=document.getElementById('fy'),
       fk=document.getElementById('fk'), fb=document.getElementById('fb'),
-      fi=document.getElementById('fi'), nav=document.getElementById('nav');
+      fi=document.getElementById('fi'), fs=document.getElementById('fs'), nav=document.getElementById('nav');
   var pages={jian:fj, mai:fm, ke:fk, bei:fb, me:fi};
-  function hideAll(){ [fj,fm,fd,fy,fk,fb,fi].forEach(function(x){ x.style.display='none'; }); }
+  function hideAll(){ [fj,fm,fd,fy,fk,fb,fi,fs].forEach(function(x){ x.style.display='none'; }); }
   function paint(){ [].forEach.call(nav.children,function(b){ b.className = (b.dataset.go===cur?'on':''); }); }
   var cur='jian';
   /* 天色：--sky 是压在纸上的那一层正片叠底，白 = 不染。
@@ -1228,10 +1242,11 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     document.documentElement.style.setProperty('--tone',c||'#F6F0E4');
   }
 
-  /* 首屏只建笺页；其余六页放在 pages/ 里，点开再取。取到之前发给它的消息先排队 */
+  /* 首屏只建笺页；其余七页放在 pages/ 里，点开再取。取到之前发给它的消息先排队 */
   var SRC={fm:'pages/fm.html', fd:'pages/fd.html', fy:'pages/fy.html',
-           fk:'pages/fk.html', fb:'pages/fb.html', fi:'pages/fi.html'};
-  var EL={fm:fm, fd:fd, fy:fy, fk:fk, fb:fb, fi:fi};
+           fk:'pages/fk.html', fb:'pages/fb.html', fi:'pages/fi.html',
+           fs:'pages/fs.html'};
+  var EL={fm:fm, fd:fd, fy:fy, fk:fk, fb:fb, fi:fi, fs:fs};
   var ready={}, loading={}, queue={};
   function loadPage(id){
     if(ready[id]||loading[id]||!EL[id]) return;
@@ -1250,6 +1265,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     }).then(function(t){ f.srcdoc=t; }).catch(function(){ loading[id]=0; });
   }
   function post(id,msg){
+    if(id==='fj'){ try{ fj.contentWindow.postMessage(msg,'*'); }catch(err){} return; }   /* 笺页一直在 */
     var f=EL[id]; if(!f) return;
     if(ready[id]){ try{ f.contentWindow.postMessage(msg,'*'); }catch(err){} }
     else { (queue[id]=queue[id]||[]).push(msg); loadPage(id); }
@@ -1274,6 +1290,22 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     var b=e.target.closest('b'); if(!b) return;
     go(b.dataset.go);
   });
+
+  /* 找：从「我」里进来，是一张自己的纸，不是弹窗；底部五入口照旧露着 */
+  function openSearch(){
+    if(window.__bkClose) window.__bkClose();
+    try{ if(cur==='ke') fk.contentWindow.postMessage({t:'keBlur'},'*'); }catch(err){}
+    cur='me';
+    hideAll();
+    document.body.dataset.dark='0';
+    document.documentElement.style.setProperty('--tone','#F6F0E4');
+    loadPage('fs');
+    fs.style.display='block';
+    document.body.dataset.p='me';
+    paint();
+    post('fs',{t:'show'});
+    kbReport();
+  }
   var TONE0='#F3EFE6';
   var toastEl=document.getElementById('toast'), toastT=0;
   function say(msg){
@@ -1306,6 +1338,24 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     else if(m.t==='openYear'){ show('fy','mai'); post('fy',{t:'setYear',y:m.y}); }
     else if(m.t==='go'&&pages[m.p]){ go(m.p); }
     else if(m.t==='jianDark'){ if(cur==='jian') document.body.dataset.dark = m.v?'1':'0'; }
+    else if(m.t==='openSearch'){ openSearch(); }
+    else if(m.t==='back'){ go('me'); }
+    else if(m.t==='find'){
+      /* 四类结果落到各自的纸上：笺那一段、日页那一天、贝那一天 */
+      if(m.src==='jian'){
+        go('jian');
+
+  /* 演示本：把其余几页也先取下来，断网时照样能翻 */
+  setTimeout(function(){ Object.keys(SRC).forEach(function(id){ loadPage(id); }); }, 500);
+        post('fj',{t:'findSeg',id:m.id});
+      }else if(m.src==='bei'){
+        show('fb','bei');
+        post('fb',{t:'setDate',d:m.d});
+      }else{
+        show('fd','mai');
+        post('fd',{t:'setDate',d:m.d,hl:m.hl||null});
+      }
+    }
   });
   /* ============ 整本：把四样收进一个文件，也能从文件还回来 ============ */
   (function(){
@@ -1961,6 +2011,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     var vis=vv? Math.max(0,Math.round(vv.height+vv.offsetTop)) : window.innerHeight;
     try{ pages.jian.contentWindow.postMessage({t:'kb',h:h},'*'); }catch(e){}
     try{ pages.ke.contentWindow.postMessage({t:'kb',h:h,vh:vis},'*'); }catch(e){}
+    try{ if(ready.fs) fs.contentWindow.postMessage({t:'kb',h:h},'*'); }catch(e){}
   }
   if(window.visualViewport){
     window.visualViewport.addEventListener('resize',kbReport);
@@ -1970,9 +2021,6 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   window.addEventListener('orientationchange',function(){ setTimeout(kbReport,260); });
   setTimeout(kbReport,600);
   go('jian');
-
-  /* 演示本：把其余几页也先取下来，断网时照样能翻 */
-  setTimeout(function(){ Object.keys(SRC).forEach(function(id){ loadPage(id); }); }, 500);
 
 </script>
 </body>

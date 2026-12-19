@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<script>
+/* 演示本的存储隔离层。
+   只做一件事：把当前页面的 localStorage 全部改写到 demo. 前缀下。
+   正式记录（yejian_v3 / yexiday_v1 / yexike_v1 / yexibei_v1 / 习惯等）不会被读写。
+   由 tools/build-demo.py 内联进 index.html / pages/*.html / 笺的 srcdoc。 */
+(function(){
+  'use strict';
+  var P='demo.';
+  var real=null;
+  try{ real=window.localStorage; }catch(e){}
+
+  /* 真实存储不可用时退回内存，演示照样能点，只是刷新后重置 */
+  var mem={};
+
+  function kk(k){
+    k=String(k);
+    return k.slice(0,P.length)===P?k:P+k;
+  }
+  function has(o,k){ return Object.prototype.hasOwnProperty.call(o,k); }
+  function each(fn){
+    var seen={}, i, k;
+    try{
+      if(real){
+        for(i=0;i<real.length;i++){
+          k=real.key(i);
+          if(k && k.indexOf(P)===0){ seen[k]=1; fn(k); }
+        }
+      }
+    }catch(e){}
+    for(k in mem){ if(has(mem,k) && !has(seen,k)) fn(k); }
+  }
+
+  var S={
+    getItem:function(k){
+      k=kk(k);
+      try{ if(real) return real.getItem(k); }catch(e){}
+      return has(mem,k)?mem[k]:null;
+    },
+    setItem:function(k,v){
+      k=kk(k); v=String(v);
+      /* 演示本把 92 天的笺放在同一个连续长卷里；正式版的保存只写 tm，
+         这里按 id 把原来的 t（月.日 时:分）补回去，改完再打开不会乱序。 */
+      if(k===P+'yejian_v3'){
+        try{
+          var oldRaw=real?real.getItem(k):(has(mem,k)?mem[k]:null);
+          if(oldRaw){
+            var oldO=JSON.parse(oldRaw), newO=JSON.parse(v);
+            if(oldO&&newO&&Array.isArray(oldO.n)&&Array.isArray(newO.n)){
+              var tmap={}, i, n, m;
+              for(i=0;i<oldO.n.length;i++){
+                n=oldO.n[i];
+                if(n&&n.id!=null&&typeof n.t==='string') tmap[n.id]=n.t;
+              }
+              for(i=0;i<newO.n.length;i++){
+                m=newO.n[i];
+                if(m&&m.id!=null&&!m.t&&tmap[m.id]) m.t=tmap[m.id];
+                /* 有 t 就不要 tm：正式版的迁移函数见到 tm 会跳过日期解析 */
+                if(m&&m.t) delete m.tm;
+              }
+              v=JSON.stringify(newO);
+            }
+          }
+        }catch(e){}
+      }
+      try{ if(real){ real.setItem(k,v); return; } }catch(e){}
+      mem[k]=v;
+    },
+    removeItem:function(k){
+      k=kk(k);
+      try{ if(real) real.removeItem(k); }catch(e){}
+      delete mem[k];
+    },
+    clear:function(){
+      var ds=[];
+      each(function(k){ ds.push(k); });
+      for(var i=0;i<ds.length;i++){
+        try{ if(real) real.removeItem(ds[i]); }catch(e){}
+        delete mem[ds[i]];
+      }
+    },
+    key:function(i){
+      var a=[];
+      each(function(k){ a.push(k); });
+      return i>=0&&i<a.length?a[i]:null;
+    },
+    get length(){
+      var n=0;
+      each(function(){ n++; });
+      return n;
+    }
+  };
+
+  try{
+    Object.defineProperty(window,'localStorage',{configurable:true,get:function(){ return S; }});
+  }catch(e){}
+
+  /* 只删 demo. 前缀的键，然后重载；即使隔离层没生效也绝不会动真实记录 */
+  window.__demoReset=function(){
+    var ds=[];
+    try{
+      if(real){
+        for(var i=0;i<real.length;i++){
+          var k=real.key(i);
+          if(k && k.indexOf(P)===0) ds.push(k);
+        }
+      }
+    }catch(e){}
+    for(var j=0;j<ds.length;j++){
+      try{ real.removeItem(ds[j]); }catch(e){}
+    }
+    try{ location.reload(); }catch(e){}
+  };
+
+  window.__demoIsolated=(function(){
+    try{ return window.localStorage===S; }catch(e){ return false; }
+  })();
+})();
+</script>
+
+<meta name="robots" content="noindex,nofollow">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1,viewport-fit=cover">
+<title>找</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{
+  background:#F6F0E4;
+  font-family:"Noto Serif SC",Georgia,serif;
+  color:rgba(58,52,42,.88);
+  overflow:hidden;-webkit-tap-highlight-color:transparent;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;
+}
+/* 一整张纸：一色，一道静态边影 —— 和「我」同一张 */
+.wall{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:#F6F0E4 url("assets/paper.webp") center/cover no-repeat}
+.wall::after{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+
+.page{position:fixed;inset:0;z-index:1;display:flex;flex-direction:column;
+  padding:0 8.5% calc(0px + env(safe-area-inset-bottom,0px))}
+
+/* 页头：左边一个「找」，右边「返回」 */
+.top{flex:none;display:flex;align-items:baseline;justify-content:space-between;
+  padding-top:calc(24px + env(safe-area-inset-top,0px));height:calc(42px + env(safe-area-inset-top,0px))}
+.h{font-size:8.6px;font-weight:400;letter-spacing:.34em;text-indent:.34em;color:rgba(58,52,42,.48)}
+.back{position:relative;font-size:8.6px;font-weight:400;letter-spacing:.16em;
+  color:rgba(58,52,42,.54);padding:4px 0;cursor:pointer}
+.back::before{content:"";position:absolute;left:-16px;right:-16px;top:-15px;bottom:-15px}
+
+/* 一行输入：只有纸和墨，没有框 */
+.inrow{flex:none;display:flex;align-items:center;gap:12px;margin-top:16px;
+  border-bottom:.5px solid rgba(58,52,42,.22);padding-bottom:10px}
+#q{flex:1 1 auto;min-width:0;margin:0;padding:0;border:0;outline:none;background:transparent;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:400;font-size:17px;line-height:1.5;
+  letter-spacing:.02em;color:rgba(58,52,42,.90);caret-color:rgba(58,52,42,.72);
+  -webkit-user-select:text;user-select:text;border-radius:0;-webkit-appearance:none;appearance:none}
+#q::placeholder{color:rgba(58,52,42,.30);letter-spacing:.04em}
+#clr{flex:none;display:none;position:relative;font-size:8.6px;letter-spacing:.16em;
+  color:rgba(58,52,42,.46);padding:7px 0 7px 6px;cursor:pointer}
+#clr.on{display:block}
+#clr::before{content:"";position:absolute;left:-14px;right:-14px;top:-14px;bottom:-14px}
+
+/* 条数：靠右，极轻 */
+.meta{flex:none;height:26px;display:flex;align-items:center;justify-content:flex-end;
+  font-size:8px;letter-spacing:.10em;color:rgba(58,52,42,.40)}
+.meta b{font-weight:400;font-family:"Cormorant Garamond",Georgia,serif;font-size:10px;
+  letter-spacing:.06em;margin-right:3px;color:rgba(58,52,42,.52)}
+
+/* 结果：一条一行，纸上的分录 */
+#list{flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:none;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+  padding:0 0 calc(26px + var(--kb,0px))}
+#list::-webkit-scrollbar{display:none}
+.row{position:relative;padding:12px 0 13px;border-bottom:.5px solid rgba(58,52,42,.085);cursor:pointer}
+.row:active{background:rgba(58,52,42,.032)}
+.row .ln{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden;
+  font-size:8.4px;letter-spacing:.10em;color:rgba(58,52,42,.44)}
+.row .ln .dt{flex:none;min-width:38px;font-family:"Cormorant Garamond",Georgia,serif;font-size:11px;
+  letter-spacing:.06em;color:rgba(58,52,42,.62)}
+.row .ln .src{flex:none;color:rgba(58,52,42,.52);letter-spacing:.14em}
+.row .ln .tm{flex:none;font-family:"Cormorant Garamond",Georgia,serif;font-size:10px;
+  letter-spacing:.05em;color:rgba(58,52,42,.40)}
+.row .tx{margin-top:4px;font-size:13px;line-height:1.72;letter-spacing:.01em;
+  color:rgba(58,52,42,.80);word-break:break-word;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.row .tx i{font-style:normal;color:rgba(58,52,42,.42)}
+.row .tx b{font-weight:400;color:rgba(58,52,42,.98);background:rgba(58,52,42,.13)}
+
+/* 空输入 / 搜不到：一句安静的话 */
+#state{position:absolute;left:8.5%;right:8.5%;top:36%;z-index:2;text-align:center;
+  font-size:10.2px;line-height:2;letter-spacing:.16em;color:rgba(58,52,42,.42);
+  pointer-events:none;white-space:pre-line}
+/* 只列出前这么多条时，末尾说一声 */
+.more{padding:15px 0 4px;text-align:center;font-size:8.4px;letter-spacing:.14em;
+  color:rgba(58,52,42,.38)}
+</style>
+</head>
+<body>
+<div class="wall" aria-hidden="true"></div>
+<div class="page" id="page">
+  <div class="top">
+    <span class="h">找</span>
+    <span class="back" id="back">返回</span>
+  </div>
+  <div class="inrow">
+    <input id="q" type="text" inputmode="search" enterkeyhint="search"
+           placeholder="找一段字" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <span id="clr" role="button" aria-label="清空">清</span>
+  </div>
+  <div class="meta" id="meta"></div>
+  <div id="list"></div>
+  <div id="state">写下想找的字。</div>
+</div>
+
+<script>
+(function(){
+  'use strict';
+  var K={jian:'yejian_v3', mai:'yexiday_v1', ke:'yexike_v1', bei:'yexibei_v1'};
+  var MAX=100;                       /* 一次最多铺这么多条，剩下的靠多写几个字收窄 */
+  var list=document.getElementById('list'), q=document.getElementById('q'),
+      stateEl=document.getElementById('state'), meta=document.getElementById('meta'),
+      clr=document.getElementById('clr'), back=document.getElementById('back');
+  var rows=[], composing=false, timer=0, showToken=0;
+
+  function two(n){ return (n<10?'0':'')+n; }
+  function read(key){
+    try{ var raw=localStorage.getItem(key); if(raw==null) return null; return JSON.parse(raw); }
+    catch(e){ return null; }
+  }
+  function dateMs(y,m,d){
+    if(!(y>=1900&&y<=2200&&m>=1&&m<=12&&d>=1&&d<=31)) return 0;
+    var t=new Date(y,m-1,d);
+    if(t.getMonth()!==m-1||t.getDate()!==d) return 0;
+    return t.getTime();
+  }
+  function hm(min){
+    min=Math.round(+min||0);
+    return two(Math.floor(min/60)%24)+':'+two(min%60);
+  }
+  function push(r){
+    r.low=r.text.toLowerCase();
+    if(r.alt) r.altLow=r.alt.toLowerCase();
+    rows.push(r);
+  }
+
+  /* ---------- 笺：一段是一行；日期在段 id 的落笔时间里 ---------- */
+  /* 老纸的几种存法（一叠四格、分页）先并成一段字，和笺页里的迁移同一套读法 */
+  function noteText(s){
+    var v=(typeof s.v==='string')?s.v:'', out='';
+    var cells=null;
+    if(s.c&&s.c.length) cells=s.c.slice(0,4);
+    if(!cells&&s.pgs&&s.pgs.length){
+      cells=['','','',''];
+      s.pgs.forEach(function(g){
+        if(!g) return;
+        if(g.p==='quad'){ (g.c||[]).forEach(function(x,i){ cells[i]=(cells[i]?cells[i]+'\n':'')+(x||''); }); }
+        else if(g.v){ v+=(v?'\n':'')+g.v; }
+      });
+    }
+    out=v;
+    if(cells){
+      var q=cells.filter(function(x){ return x&&x.trim(); });
+      if(q.length) out=(out&&out.trim()?out+'\n\n':'')+q.join('\n\n');
+    }
+    return out;
+  }
+  function buildJian(){
+    var o=read(K.jian);
+    if(!o||typeof o!=='object'||!Array.isArray(o.n)) return;
+    var now=new Date(), y0=now.getFullYear();
+    var today=new Date(y0,now.getMonth(),now.getDate()).getTime();
+    o.n.forEach(function(s){
+      if(!s||typeof s!=='object') return;
+      var v=noteText(s);
+      if(!v||!v.trim()) return;
+      var ts=0, m=/^s(\d{13})/.exec(String(s.id||''));
+      if(m){
+        var t=+m[1];
+        if(t>946684800000&&t<4102444800000) ts=t;     /* 2000—2100 之间才认 */
+      }
+      /* 更老的便签没有带时间的 id，只有「月.日 时:分」这样的字 */
+      if(!ts&&typeof s.t==='string'){
+        var md=/(\d{1,2})\.(\d{1,2})(?:\s+(\d{1,2}):(\d{2}))?/.exec(s.t);
+        if(md){
+          var d0=dateMs(y0,+md[1],+md[2]);
+          if(d0&&d0>today) d0=dateMs(y0-1,+md[1],+md[2]);
+          if(d0) ts=d0+(+md[3]||0)*3600000+(+md[4]||0)*60000;
+        }
+      }
+      push({kind:'jian', src:'笺', text:v, ts:ts, dt:ts, tm:(typeof s.tm==='string'?s.tm:''), id:String(s.id||'')});
+    });
+  }
+
+  /* ---------- 脉：键只有「月-日」，年份按最近一次出现推 ---------- */
+  function buildMai(){
+    var o=read(K.mai);
+    if(!o||typeof o!=='object') return;
+    var now=new Date(), y0=now.getFullYear();
+    var limit=new Date(y0,now.getMonth(),now.getDate()).getTime();   /* 今天以后的日子，只可能是去年 */
+    Object.keys(o).forEach(function(k){
+      var mm=/^(\d{1,2})-(\d{1,2})$/.exec(k);
+      if(!mm) return;
+      var mo=+mm[1], dy=+mm[2];
+      var t=dateMs(y0,mo,dy);
+      if(!t) return;
+      if(t>limit) t=dateMs(y0-1,mo,dy);
+      if(!t) return;
+      var arr=o[k];
+      if(!Array.isArray(arr)) return;
+      arr.forEach(function(b){
+        if(!b||typeof b!=='object') return;
+        if(typeof b.n!=='string'||!b.n.trim()) return;
+        if(!isFinite(+b.s)||!isFinite(+b.e)) return;
+        push({kind:'mai', src:'脉', text:b.n, ts:t+(+b.s)*60000, dt:t,
+              tm:hm(+b.s)+'—'+hm(+b.e), s:+b.s, e:+b.e, n:b.n});
+      });
+    });
+  }
+
+  /* ---------- 刻：工作名在 note 里；没有写的不是一条记录，不进结果 ---------- */
+  function buildKe(){
+    var o=read(K.ke);
+    var arr=(o&&Array.isArray(o.r))?o.r:null;
+    if(!arr) return;
+    arr.forEach(function(r){
+      if(!r||typeof r!=='object') return;
+      if(typeof r.d!=='string') return;
+      var a=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(r.d), t=0;
+      if(a) t=dateMs(+a[1],+a[2],+a[3]);
+      else{
+        var b=/^(\d{1,2})-(\d{1,2})$/.exec(r.d);
+        if(b) t=dateMs(new Date().getFullYear(),+b[1],+b[2]);
+      }
+      if(!t) return;
+      var note=(typeof r.note==='string'?r.note:'').trim();
+      if(!note) return;
+      var s=+r.s, e=+r.e;
+      if(!isFinite(s)||!isFinite(e)) return;
+      push({kind:'ke', src:'专注', text:note, ts:t+s*60000, dt:t,
+            tm:hm(s)+'—'+hm(e), s:s, e:e, n:note});
+    });
+  }
+
+  /* ---------- 贝：项目与分类；日期可能是老的五位「月-日」 ---------- */
+  function buildBei(){
+    var o=read(K.bei);
+    var arr=(o&&Array.isArray(o.i))?o.i:(Array.isArray(o)?o:null);
+    if(!arr) return;
+    var y0=new Date().getFullYear();
+    arr.forEach(function(x){
+      if(!x||typeof x!=='object'||typeof x.d!=='string') return;
+      var a=/^(\d{4})-(\d{1,2})-(\d{1,2})$/.exec(x.d), t=0;
+      if(a) t=dateMs(+a[1],+a[2],+a[3]);
+      else{
+        var b=/^(\d{1,2})-(\d{1,2})$/.exec(x.d);
+        if(b) t=dateMs(y0,+b[1],+b[2]);
+      }
+      if(!t) return;
+      var w=(typeof x.w==='string'?x.w:'').trim();
+      var g=(typeof x.g==='string'?x.g:'').trim();
+      if(!w&&!g) return;
+      var amt=+x.a;
+      push({kind:'bei', src:'贝', text:(w||g), alt:(w&&g)?(w+' · '+g):'',
+            ts:t, dt:t, tm:(typeof x.t==='string'?x.t.slice(0,5):''),
+            tail:isFinite(amt)?amtLabel(amt):'', id:String(x.id||'')});
+    });
+  }
+  function amtLabel(v){
+    function fmt(n){ var s=n.toFixed(2).replace(/\.00$/,'');
+      var p=s.split('.'); p[0]=p[0].replace(/\B(?=(\d{3})+(?!\d))/g,','); return p.join('.'); }
+    return (v<0?'+ ¥':'− ¥')+fmt(Math.abs(v));
+  }
+
+  function build(){
+    rows=[];
+    try{ buildJian(); }catch(e){}
+    try{ buildMai(); }catch(e){}
+    try{ buildKe(); }catch(e){}
+    try{ buildBei(); }catch(e){}
+    rows.sort(function(a,b){ return b.ts-a.ts; });
+  }
+
+  /* ---------- 一段原文：取命中那一行，居中截一小段 ---------- */
+  function winOf(text, qLow){
+    var low=text.toLowerCase();
+    var i=low.indexOf(qLow);
+    if(i<0) return null;
+    var a=text.lastIndexOf('\n',i-1)+1;
+    var b=text.indexOf('\n',i);
+    if(b<0) b=text.length;
+    var line=text.slice(a,b);
+    var j=i-a, max=Math.max(48,qLow.length+18);
+    var st=Math.max(0,j-14);
+    var en=Math.min(line.length,st+max);
+    if(en-st<max) st=Math.max(0,en-max);
+    return {body:line.slice(st,en), cutL:st>0, cutR:en<line.length};
+  }
+  function putHl(parent, s, qLow){
+    var low=s.toLowerCase(), pos=0, idx;
+    while((idx=low.indexOf(qLow,pos))>=0){
+      if(idx>pos) parent.appendChild(document.createTextNode(s.slice(pos,idx)));
+      var b=document.createElement('b');
+      b.textContent=s.slice(idx,idx+qLow.length);
+      parent.appendChild(b);
+      pos=idx+qLow.length;
+    }
+    if(pos<s.length) parent.appendChild(document.createTextNode(s.slice(pos)));
+  }
+  function dateLabel(t){
+    var d=new Date(t), now=new Date();
+    var head=(d.getFullYear()===now.getFullYear())?'':d.getFullYear()+'.';
+    return head+two(d.getMonth()+1)+'.'+two(d.getDate());
+  }
+
+  function render(){
+    var qq=q.value.replace(/^\s+|\s+$/g,'');
+    var qLow=qq.toLowerCase();
+    clr.classList.toggle('on',!!qq);
+    list.innerHTML='';
+    meta.innerHTML='';
+    if(!qq){
+      stateEl.textContent='写下想找的字。';
+      stateEl.style.display='';
+      list.style.display='none';
+      return;
+    }
+    var hits=0, frag=document.createDocumentFragment();
+    for(var i=0;i<rows.length;i++){
+      var r=rows[i];
+      var body=r.text;
+      if(r.low.indexOf(qLow)<0){
+        if(r.altLow&&r.altLow.indexOf(qLow)>=0) body=r.alt;
+        else continue;
+      }
+      hits++;
+      if(hits>MAX) continue;
+      var w=winOf(body,qLow);
+      if(!w) continue;
+
+      var row=document.createElement('div');
+      row.className='row';
+      row.dataset.i=i;
+
+      var ln=document.createElement('div'); ln.className='ln';
+      var dt=document.createElement('span'); dt.className='dt';
+      dt.textContent=r.dt?dateLabel(r.dt):'';
+      ln.appendChild(dt);
+      var src=document.createElement('span'); src.className='src'; src.textContent=r.src;
+      ln.appendChild(src);
+      if(r.tm){
+        var tm=document.createElement('span'); tm.className='tm'; tm.textContent=r.tm;
+        ln.appendChild(tm);
+      }
+      row.appendChild(ln);
+
+      var tx=document.createElement('div'); tx.className='tx';
+      if(w.cutL){ var l=document.createElement('i'); l.textContent='…'; tx.appendChild(l); }
+      putHl(tx,w.body,qLow);
+      if(w.cutR){ var rr=document.createElement('i'); rr.textContent='…'; tx.appendChild(rr); }
+      if(r.tail){ var tl=document.createElement('i'); tl.textContent='　'+r.tail; tx.appendChild(tl); }
+      row.appendChild(tx);
+
+      frag.appendChild(row);
+    }
+    list.appendChild(frag);
+    stateEl.style.display = hits?'none':'';
+    stateEl.textContent = hits?'':'没有找到「'+(qq.length>12?qq.slice(0,12)+'…':qq)+'」。';
+    list.style.display = hits?'':'none';
+    if(hits){
+      meta.innerHTML='<b>'+hits+'</b>条';
+      if(hits>MAX){
+        var more=document.createElement('div'); more.className='more';
+        more.textContent='只列出前 '+MAX+' 条';
+        list.appendChild(more);
+      }
+    }
+  }
+
+  function run(){
+    /* 输入还在拼字（拼音没落定）时先不动，等它落定 */
+    if(composing) return;
+    var token=++showToken;
+    cancelAnimationFrame(run.raf||0);
+    run.raf=requestAnimationFrame(function(){
+      if(token!==showToken) return;
+      render();
+    });
+  }
+  function schedule(){
+    clearTimeout(timer);
+    timer=setTimeout(run,46);
+  }
+
+  /* ---------- 输入 ---------- */
+  q.addEventListener('input',function(){
+    if(composing){ clr.classList.toggle('on',!!q.value); return; }
+    schedule();
+  });
+  q.addEventListener('compositionstart',function(){ composing=true; });
+  q.addEventListener('compositionend',function(){ composing=false; schedule(); });
+  q.addEventListener('keydown',function(e){ if(e.key==='Enter'){ e.preventDefault(); q.blur(); } });
+  clr.addEventListener('click',function(e){
+    e.preventDefault(); e.stopPropagation();
+    q.value=''; render(); try{ q.focus(); }catch(err){}
+  });
+
+  /* ---------- 点一条：交给外壳翻到那一天 ---------- */
+  list.addEventListener('click',function(e){
+    var el=e.target;
+    var row=(el&&el.closest)?el.closest('.row'):null;
+    if(!row) return;
+    var r=rows[+row.dataset.i];
+    if(!r) return;
+    var msg={t:'find',src:r.kind};
+    if(r.kind==='jian'){
+      msg.id=r.id;
+    }else{
+      var d=new Date(r.dt);
+      msg.d=d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate());
+      if(r.kind==='mai'||r.kind==='ke') msg.hl={s:r.s,e:r.e,n:r.n};
+      if(r.kind==='ke') msg.hl.ke=1;
+    }
+    try{
+      if(window.parent!==window){ parent.postMessage(msg,'*'); return; }
+    }catch(err){}
+  });
+
+  back.addEventListener('click',function(){
+    try{
+      if(window.parent!==window){ parent.postMessage({t:'back'},'*'); return; }
+    }catch(e){}
+    try{ history.back(); }catch(e){}
+  });
+
+  /* ---------- 外壳：进来一次，重建一次索引 ---------- */
+  /* 键盘：外壳报的是整页被盖住的高度；这一页自己也缩了的话，只补差额 */
+  var H0=window.innerHeight, kbH=0;
+  function applyKb(){
+    var shrink=Math.max(0,H0-window.innerHeight);
+    var eff=Math.max(0,kbH-shrink);
+    document.documentElement.style.setProperty('--kb',eff+'px');
+  }
+  window.addEventListener('resize',applyKb);
+  window.addEventListener('message',function(e){
+    var m=e.data||{};
+    if(m.t==='show'){
+      build();
+      q.value='';
+      render();
+      setTimeout(function(){ try{ q.focus(); }catch(err){} },80);
+    }else if(m.t==='kb'){
+      kbH=Math.max(0,+m.h||0);
+      applyKb();
+    }
+  });
+
+  build();
+  render();
+})();
+</script>
+</body>
+</html>

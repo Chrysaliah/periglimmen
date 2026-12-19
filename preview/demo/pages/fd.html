@@ -216,6 +216,8 @@ body{
 /* 长按刚长出来的这一块：浮起来一点，手指没离开就能拖 */
 .blk.moving .tm{opacity:0}
 .blk.lift{z-index:6;filter:drop-shadow(0 6px 12px rgba(60,50,36,.24));box-shadow:0 0 0 .7px rgba(58,52,42,.26)}
+/* 从「找」过来：那一条记录外面落一圈极细的墨，认一下就散 */
+.blk.find{outline:.8px solid rgba(58,52,42,.42);outline-offset:1px}
 .wrap.snapping{transition:transform .22s cubic-bezier(.3,.7,.3,1)}     /* 拖动时块里那串原始时间先隐掉，上面那块小牌子说了算 */
 .blk.dragnew{z-index:6;filter:drop-shadow(0 4px 8px rgba(60,50,36,.22))}
 .blk.dragnew .fill{opacity:1!important;mask-image:none!important;-webkit-mask-image:none!important}
@@ -471,7 +473,7 @@ window.addEventListener('message',function(e){
   if(mm.t==='setDate'&&mm.d){
     var a=String(mm.d).split('-').map(Number);
     var t=new Date(a[0],a[1]-1,a[2]);
-    if(!isNaN(t)){ cur=t; try{ renderDate(); }catch(err){} }
+    if(!isNaN(t)){ cur=t; try{ renderDate(); }catch(err){}; if(mm.hl) markFind(mm.hl); }
   }
 });
 
@@ -1308,6 +1310,22 @@ function setFull(on){
   layoutLabels(); layoutNoon(); placeNow();
 }
 const yOf=m=>(m-AX0)*PXM();
+/* 「找」指过来的那一条：按起止和名字认，认到就落一圈墨 */
+function markFind(h){
+  if(!h) return;
+  setTimeout(function(){
+    for(var i=0;i<blocks.length;i++){
+      var b=blocks[i];
+      if(!b||!b.el) continue;
+      if(+h.s!==b.s||+h.e!==b.e) continue;
+      if(h.ke&&!b.ke) continue;
+      if(h.n&&b.n!==h.n) continue;
+      b.el.classList.add('find');
+      (function(el){ setTimeout(function(){ el.classList.remove('find'); },2600); })(b.el);
+      break;
+    }
+  },30);
+}
 function renderDate(){
   document.getElementById('pgn').textContent=doy(cur);
   s1.textContent=cur.getMonth()+1;
