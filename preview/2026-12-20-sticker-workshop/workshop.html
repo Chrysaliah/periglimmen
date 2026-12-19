@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>贴纸工坊 · 方向稿</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="sticker.css">
+</head>
+<body>
+<div class="stage">
+  <div class="screen">
+
+    <div class="ws-top">
+      <span class="ws-ttl">贴纸</span>
+      <span class="ws-sub">一批一批来</span>
+      <span class="ws-back" onclick="location.href='../2026-12-20-jian-sky-stars/sample.html'">回笺</span>
+    </div>
+
+    <div class="batches">
+      <div class="bt past" data-b="daxue"><b>大雪</b><span>12.06–12.12</span></div>
+      <div class="bt now" data-b="dongzhi"><b>冬至</b><span>12.13–12.21</span></div>
+      <div class="bt next" data-b="xiaohan"><b>小寒</b><span>12.22 开</span></div>
+    </div>
+    <div class="bnote"><span id="bnote">这一批 30 枚 · 还剩 18</span><em id="bnote2">12.21 收走</em></div>
+
+    <section class="grp g1">
+      <div class="gh lim"><b>时令</b><i>限 · 12.21 止</i><em>有编号 · 贴过就没了</em></div>
+      <div class="row" id="row-shiling"></div>
+    </section>
+
+    <section class="grp g2">
+      <div class="gh"><b>器物</b><i>常备 · 不限次</i><em>已贴 12 次</em></div>
+      <div class="row roll" id="row-qiwu"></div>
+    </section>
+
+    <section class="grp g3">
+      <div class="gh"><b>字句</b><i>常备 · 不限次</i><em>已贴 3 次</em></div>
+      <div class="row roll" id="row-ziju"></div>
+    </section>
+
+    <div class="bag">
+      <div class="bag-t"><b>我的</b><span id="bag-n">1 枚还没贴</span></div>
+      <div class="bag-r">
+        <div class="hint">取了的放这儿<br>点它去贴</div>
+        <div id="bag-chip"></div>
+      </div>
+    </div>
+
+    <div class="ws-foot">
+      时令这一批到 12.21 收走，没取的下次不再有；<br>
+      器物和字句常备着，想贴几次贴几次。
+    </div>
+
+    <div class="brand">叶隙</div>
+
+    <div class="mask" id="mask"></div>
+    <div class="sheet" id="sheet">
+      <div class="sh-top">
+        <div class="sh-art" id="sh-art"></div>
+        <div class="sh-txt">
+          <div class="sh-nm" id="sh-nm">—</div>
+          <div class="sh-meta" id="sh-meta"></div>
+        </div>
+        <div class="sh-x" id="sh-x">收起</div>
+      </div>
+      <div class="sh-acts">
+        <b id="sh-take">取一张</b>
+        <b id="sh-paste">去贴到笺上</b>
+      </div>
+      <div class="sh-note" id="sh-note"></div>
+    </div>
+
+  </div>
+</div>
+
+<script src="stickers.js"></script>
+<script>
+(function(){
+  var S=window.STICKERS, groups=S.groups;
+  var byId={}, byGroup={};
+  groups.forEach(function(g){byGroup[g.id]=g;g.items.forEach(function(it){byId[it.id]={it:it,g:g};});});
+
+  function paint(){
+    ['shiling','qiwu','ziju'].forEach(function(gid){
+      var g=byGroup[gid], box=document.getElementById('row-'+gid), h='';
+      g.items.forEach(function(it){h+=S.renderChip(it,g);});
+      box.innerHTML=h;
+    });
+    paintBag();
+  }
+
+  function paintBag(){
+    var own=[];
+    groups.forEach(function(g){g.items.forEach(function(it){
+      if(it.state==='owned') own.push({it:it,g:g});
+    });});
+    document.getElementById('bag-n').textContent=own.length?own.length+' 枚还没贴':'都贴上了';
+    var bx=document.getElementById('bag-chip');
+    bx.innerHTML=own.slice(0,2).map(function(o){return S.renderChip(o.it,o.g);}).join('');
+    [].forEach.call(bx.querySelectorAll('.stk-chip'),function(c){c.classList.add('paper');});
+    bx.style.visibility=own.length?'visible':'hidden';
+  }
+
+  paint();
+
+  if(location.hash) open(location.hash.slice(1));
+
+  var cur=null;
+  function open(id){
+    var r=byId[id]; if(!r) return;
+    cur=r;
+    var it=r.it,g=r.g,lim=g.kind==='limited';
+    document.getElementById('sh-art').innerHTML=S.svg(it.art);
+    document.getElementById('sh-nm').textContent=it.name;
+    var meta;
+    if(lim){
+      meta='<b>冬至 · 限量</b>　'+(it.serial||'')+' 枚<br>12.21 收走，之后不再有';
+    }else{
+      meta='<b>'+g.name+' · 常备</b>　不限次<br>'+g.count;
+    }
+    document.getElementById('sh-meta').innerHTML=meta;
+    var take=document.getElementById('sh-take');
+    if(it.state==='pasted'){take.className='off';take.textContent='已经贴过';}
+    else if(it.state==='owned'){take.className='off';take.textContent='已在你手里';}
+    else{take.className='';take.textContent='取一张';}
+    document.getElementById('sh-paste').textContent=it.state==='owned'?'去贴到笺上':'贴到笺上';
+    document.getElementById('sh-note').textContent=lim
+      ? '限量的只在这一批里，取走一枚少一枚；贴进笺以后，工坊里留一个空位。'
+      : '常备的不会走，也不会用完；贴多少枚都还在。';
+    document.getElementById('mask').classList.add('on');
+    document.getElementById('sheet').classList.add('on');
+  }
+  function close(){
+    document.getElementById('mask').classList.remove('on');
+    document.getElementById('sheet').classList.remove('on');
+  }
+
+  document.addEventListener('click',function(e){
+    var chip=e.target.closest('.stk-chip');
+    if(chip){open(chip.getAttribute('data-id'));return;}
+    if(e.target.closest('.bt')){
+      var b=e.target.closest('.bt'), k=b.getAttribute('data-b');
+      if(k==='daxue'){
+        document.getElementById('bnote').textContent='大雪 12.06–12.12 · 已收走';
+        document.getElementById('bnote2').textContent='共 30 枚 · 你取了 4';
+      }else if(k==='xiaohan'){
+        document.getElementById('bnote').textContent='小寒 12.22 开 · 还没到';
+        document.getElementById('bnote2').textContent='开的那天换一批';
+      }else{
+        document.getElementById('bnote').textContent='这一批 30 枚 · 还剩 18';
+        document.getElementById('bnote2').textContent='12.21 收走';
+      }
+      return;
+    }
+    if(e.target.closest('#sh-x')||e.target.id==='mask'){close();return;}
+    if(e.target.closest('#sh-take')){
+      if(!cur) return;
+      if(cur.it.state==='available'){
+        cur.it.state='owned';
+        paint();
+        close();
+        open(cur.it.id);
+      }
+      return;
+    }
+    if(e.target.closest('#sh-paste')){
+      if(!cur) return;
+      location.href='demo.html?s='+cur.it.id;
+    }
+  });
+})();
+</script>
+</body>
+</html>

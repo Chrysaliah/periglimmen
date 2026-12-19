@@ -1,0 +1,112 @@
+/* 贴纸落地小样：工坊 → 笺 */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#E8E1D2;font-family:"Noto Serif SC",Georgia,serif;
+  color:rgba(58,52,42,.9);-webkit-font-smoothing:antialiased}
+
+.wrap{display:flex;flex-direction:column;align-items:center;padding:22px 0 40px}
+.stage{position:relative;width:390px;height:844px;
+  box-shadow:0 0 0 .5px rgba(58,52,42,.18),0 18px 46px -22px rgba(46,38,28,.45)}
+.stage>*{position:absolute;inset:0;width:390px;height:844px}
+
+/* ---------- 工坊那一屏 ---------- */
+.ws{background:#F6F0E4;overflow:hidden;transform-origin:center}
+.ws::before{content:"";position:absolute;inset:0;
+  background:url("../../assets/paper.webp") center/cover no-repeat;opacity:.42}
+.ws-top{position:absolute;left:22px;right:22px;top:30px;display:flex;align-items:baseline}
+.ws-ttl{font-weight:300;font-size:15px;letter-spacing:.28em;text-indent:.28em;
+  color:rgba(58,52,42,.86)}
+.ws-sub{margin-left:9px;font-size:8px;letter-spacing:.16em;color:rgba(58,52,42,.34)}
+.ws-bt{position:absolute;left:22px;right:22px;top:74px;padding:10px 0 9px;text-align:center;
+  background:#FBF7ED;box-shadow:0 1px 2px rgba(60,48,36,.10),inset 0 0 0 .5px rgba(58,52,42,.28)}
+.ws-bt b{display:block;font-weight:400;font-size:11px;letter-spacing:.16em;
+  color:rgba(58,52,42,.90)}
+.ws-bt span{display:block;margin-top:6px;font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:8px;letter-spacing:.06em;color:rgba(58,52,42,.52)}
+.ws-note{position:absolute;left:22px;right:22px;top:140px;display:flex;
+  font-size:8px;letter-spacing:.10em;color:rgba(58,52,42,.34)}
+.ws-note em{margin-left:auto;font-style:normal;color:rgba(58,52,42,.28)}
+.ws-gh{position:absolute;left:22px;top:176px;display:flex;align-items:baseline}
+.ws-gh b{font-weight:400;font-size:11px;letter-spacing:.18em;color:rgba(58,52,42,.82)}
+.ws-gh i{font-style:normal;margin-left:9px;font-size:8.5px;letter-spacing:.10em;
+  color:rgba(58,52,42,.62)}
+
+/* 大的一枚：纸片 + 画 */
+.hero{position:absolute;left:129px;top:356px;width:132px;height:132px;
+  background:#FBF7ED;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  clip-path:polygon(0 0,110px 0,132px 22px,132px 100%,0 100%);
+  filter:drop-shadow(0 1px 2px rgba(60,48,36,.14))}
+.hero::before{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 .5px rgba(58,52,42,.30)}
+.hero svg{position:absolute;left:18px;top:16px;width:96px;height:96px;fill:none;
+  stroke:rgba(58,52,42,.84);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+.hero .hn{position:absolute;left:0;right:0;bottom:9px;text-align:center;
+  font-size:9px;letter-spacing:.14em;color:rgba(58,52,42,.60)}
+.hero .hf{position:absolute;left:0;right:0;top:6px;text-align:center;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:8.5px;letter-spacing:.06em;
+  color:rgba(58,52,42,.42);font-variant-numeric:tabular-nums}
+.tap{position:absolute;left:0;right:0;top:516px;text-align:center;
+  font-size:9px;letter-spacing:.20em;color:rgba(58,52,42,.36)}
+.ws-foot{position:absolute;left:22px;right:22px;bottom:52px;padding-top:14px;
+  border-top:.5px solid rgba(58,52,42,.14);font-size:8.5px;line-height:1.95;
+  letter-spacing:.08em;color:rgba(58,52,42,.36)}
+
+/* ---------- 笺那一屏 ---------- */
+.jian{opacity:0;overflow:hidden;background:#F6F0E4;pointer-events:none}
+.sky{position:absolute;left:0;right:0;top:0;height:300px;background:#262320;overflow:hidden}
+.sky i{position:absolute;width:1.5px;height:1.5px;background:rgba(246,240,228,.45)}
+.sky .st{position:absolute;width:3px;height:3px;background:rgba(248,243,232,.92);opacity:0}
+.paper2{position:absolute;left:0;right:0;top:299px;bottom:0;background:#F6F0E4}
+.paper2::before{content:"";position:absolute;inset:0;
+  background:url("../../assets/paper.webp") center/cover no-repeat;opacity:.5}
+.seam{position:absolute;left:0;right:0;top:299px;height:1px;
+  background:rgba(52,46,36,.26);box-shadow:0 1px 0 rgba(255,252,244,.40)}
+.date{position:absolute;left:33px;top:336px;font-family:"Cormorant Garamond",Georgia,serif;
+  font-weight:300;font-size:44px;line-height:1;letter-spacing:.01em;
+  color:rgba(58,52,42,.88);font-variant-numeric:lining-nums}
+.side{position:absolute;right:33px;top:345px;text-align:right}
+.side b{font-weight:300;font-size:8px;line-height:1;letter-spacing:.22em;
+  color:rgba(58,52,42,.46)}
+.rule{position:absolute;left:33px;right:33px;top:402px;height:.5px;background:rgba(58,52,42,.22)}
+.entry{position:absolute;left:33px;right:33px;top:420px}
+.entry .tm{font-family:"Cormorant Garamond",Georgia,serif;font-size:9px;letter-spacing:.16em;
+  color:rgba(58,52,42,.40)}
+.entry p{margin:7px 0 0;font-weight:300;font-size:15px;line-height:30px;
+  letter-spacing:.01em;color:rgba(46,42,34,.88)}
+.moods{position:absolute;left:33px;right:33px;bottom:96px;display:flex;align-items:baseline;
+  gap:17px}
+.moods .lbl{font-size:8.5px;letter-spacing:.2em;color:rgba(58,52,42,.40)}
+.moods b{font-weight:300;font-size:11px;letter-spacing:.1em;color:rgba(58,52,42,.40);
+  position:relative;padding-bottom:5px}
+.moods b.on{color:rgba(58,52,42,.84)}
+.moods b.on::after{content:"";position:absolute;left:0;right:.1em;bottom:0;height:.8px;
+  background:rgba(58,52,42,.52)}
+.jian .cap{position:absolute;left:27px;right:33px;bottom:34px;display:flex;align-items:center;
+  font-size:10.5px;letter-spacing:.16em;color:rgba(58,52,42,.48)}
+.jian .cap .plus{position:relative;width:26px;height:26px;margin-right:5px}
+.jian .cap .plus i{position:absolute;left:50%;top:50%;width:13px;height:1px;
+  margin:-.5px 0 0 -6.5px;background:rgba(58,52,42,.44)}
+.jian .cap .plus i::after{content:"";position:absolute;left:6px;top:-6px;width:1px;height:13px;
+  background:inherit}
+
+/* 落在纸上的那一下 */
+.fly{position:absolute;left:147px;top:572px;width:96px;height:96px;
+  opacity:0;pointer-events:none;transform-origin:50% 50%}
+.fly .card{position:absolute;inset:0;background:#FBF7ED;
+  clip-path:polygon(0 0,76px 0,96px 20px,96px 100%,0 100%);
+  box-shadow:inset 0 0 0 .5px rgba(58,52,42,.30)}
+.fly svg{position:absolute;left:8px;top:8px;width:80px;height:80px;fill:none;
+  stroke:rgba(58,52,42,.84);stroke-width:1.1;stroke-linecap:round;stroke-linejoin:round}
+
+/* ---------- 台下 ---------- */
+.controls{width:min(390px,calc(100vw - 28px));margin-top:18px;background:#FBFAF6;
+  border:.5px solid rgba(58,52,42,.22);padding:15px 18px 13px}
+.acts{display:flex;align-items:baseline;gap:22px}
+.acts b{font-weight:400;font-size:10.5px;letter-spacing:.14em;color:rgba(58,52,42,.72);
+  cursor:pointer;padding-bottom:3px;border-bottom:.5px solid rgba(58,52,42,.30);
+  -webkit-tap-highlight-color:transparent}
+.acts b:active{opacity:.5}
+.state{margin-left:auto;font-size:9px;letter-spacing:.08em;color:rgba(58,52,42,.40);
+  text-align:right}
+.tip{margin-top:12px;padding-top:11px;border-top:.5px solid rgba(58,52,42,.12);
+  font-size:9px;line-height:1.8;letter-spacing:.06em;color:rgba(58,52,42,.44)}

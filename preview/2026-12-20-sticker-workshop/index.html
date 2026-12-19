@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>贴纸工坊 · 方向稿</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="sticker.css">
+<style>
+  html,body{background:#FBFAF6}
+  body{color:#222;font-family:"Noto Serif SC",Georgia,serif;font-weight:300}
+  .doc{max-width:980px;margin:0 auto;padding:52px 34px 90px}
+  .k{font-size:10px;letter-spacing:.26em;color:rgba(58,52,42,.44)}
+  h1{margin:16px 0 0;font-weight:300;font-size:33px;letter-spacing:.12em;line-height:1.3}
+  .lead{margin:14px 0 0;max-width:620px;font-size:14px;line-height:2;color:rgba(58,52,42,.78)}
+  .meta{margin-top:14px;font-size:10px;letter-spacing:.12em;color:rgba(58,52,42,.40)}
+  section{margin-top:52px;border-top:.5px solid rgba(58,52,42,.22);padding-top:26px}
+  h2{margin:0;font-weight:400;font-size:15px;letter-spacing:.16em}
+  .sub{margin:11px 0 0;font-size:12px;line-height:1.9;color:rgba(58,52,42,.62)}
+  .grid{display:flex;gap:40px;align-items:flex-start;margin-top:26px;flex-wrap:wrap}
+  .shot{width:390px;flex:none}
+  .shot img{display:block;width:390px;height:auto;outline:.5px solid rgba(58,52,42,.16)}
+  .cap{font-size:10px;letter-spacing:.08em;color:rgba(58,52,42,.40);margin-top:9px}
+  .notes{flex:1;min-width:300px;margin:0;padding:0;list-style:none}
+  .notes li{position:relative;padding:0 0 0 16px;margin-bottom:17px;font-size:12.5px;
+    line-height:2;color:rgba(58,52,42,.80)}
+  .notes li::before{content:"";position:absolute;left:0;top:11px;width:5px;height:5px;
+    background:rgba(58,52,42,.55)}
+  .notes b{font-weight:400;color:#222}
+  .preset{margin-top:22px}
+  .prow{display:flex;align-items:flex-end;gap:18px;padding:22px 0 18px;
+    border-top:.5px solid rgba(58,52,42,.12)}
+  .prow:first-child{border-top:0}
+  .phead{width:104px;flex:none;padding-bottom:12px}
+  .phead b{display:block;font-weight:400;font-size:13px;letter-spacing:.16em;color:#222}
+  .phead span{display:block;margin-top:7px;font-size:9.5px;line-height:1.7;
+    letter-spacing:.08em;color:rgba(58,52,42,.48)}
+  .prow .chips{display:flex;gap:12px;flex-wrap:wrap}
+  .prow .stk-chip{width:92px;padding:8px 0 6px}
+  .prow .stk-art{height:58px}
+  .prow .stk-art svg{width:54px;height:54px}
+  .prow .stk-nm{margin-top:7px;font-size:10px;line-height:14px}
+  .prow .stk-ft{height:12px;line-height:12px;font-size:9px}
+  .prow .stk-chip.limited{clip-path:polygon(0 0,66px 0,92px 21px,92px 100%,0 100%)}
+  .prow .stk-chip.pasted{border-width:1px}
+  .prow .chips.chars .stk-nm,.prow .chips.chars .stk-ft{display:none}
+  .prow .chips.chars .stk-chip{width:80px;padding:12px 0 10px}
+  .prow .chips.chars .stk-art{height:52px}
+  .prow .chips.chars .stk-art svg{width:48px;height:48px}
+  .prow .chips.roll{gap:0;background:#FBF7ED;padding:0 6px;
+    box-shadow:0 1px 2px rgba(60,48,36,.08),
+      inset 0 .5px 0 rgba(58,52,42,.18),inset 0 -.5px 0 rgba(58,52,42,.18)}
+  .prow .chips.roll .stk-chip{width:97px}
+  .prow .chips.roll .stk-chip+.stk-chip::before{content:"";position:absolute;left:0;top:9px;
+    bottom:9px;border-left:.5px dashed rgba(58,52,42,.22)}
+  .prow .chips.chars.roll .stk-chip{width:92px}
+  .figrow{display:flex;gap:26px;align-items:flex-start;margin-top:30px;padding-top:24px;
+    border-top:.5px solid rgba(58,52,42,.12)}
+  .figrow img{display:block;width:262px;flex:none;outline:.5px solid rgba(58,52,42,.16)}
+  .figcap{font-size:12px;line-height:2;color:rgba(58,52,42,.62);max-width:320px}
+  .frames{display:flex;gap:22px;margin-top:24px;flex-wrap:wrap}
+  .frame{width:calc((100% - 44px)/3);min-width:190px}
+  .frame img{display:block;width:100%;outline:.5px solid rgba(58,52,42,.16)}
+  .frame .cap{margin-top:8px}
+  a{color:rgba(58,52,42,.86);text-decoration:none;border-bottom:.5px solid rgba(58,52,42,.45)}
+  a:hover{border-bottom-color:rgba(58,52,42,.8)}
+  .steps{margin:20px 0 0;padding:0;list-style:none;counter-reset:s}
+  .steps li{position:relative;padding-left:26px;margin-bottom:13px;font-size:12.5px;
+    line-height:1.95;color:rgba(58,52,42,.80);counter-increment:s}
+  .steps li::before{content:counter(s);position:absolute;left:0;top:0;
+    font-family:"Cormorant Garamond",Georgia,serif;font-size:12px;color:rgba(58,52,42,.50)}
+  .plain{margin:16px 0 0;padding:0;list-style:none}
+  .plain li{font-size:12.5px;line-height:2;color:rgba(58,52,42,.72);padding-left:14px;position:relative}
+  .plain li::before{content:"—";position:absolute;left:0;color:rgba(58,52,42,.40)}
+  .check{margin-top:24px;background:#F6F0E4;padding:22px 24px}
+  .check dl{margin:0;display:grid;grid-template-columns:78px 1fr;row-gap:12px;column-gap:14px}
+  .check dt{font-size:10px;letter-spacing:.16em;color:rgba(58,52,42,.50);padding-top:3px}
+  .check dd{margin:0;font-size:12.5px;line-height:1.95;color:rgba(58,52,42,.82)}
+  @media(max-width:760px){
+    .doc{padding:36px 20px 70px}
+    h1{font-size:26px}
+    .grid{gap:24px}
+    .shot,.shot img{width:100%;max-width:390px}
+    .prow{flex-direction:column;align-items:flex-start;gap:12px}
+    .phead{width:auto;padding-bottom:0}
+    .prow .chips{gap:6px}
+    .prow .chips.roll{gap:0;padding:0 3px}
+    .prow .stk-chip,.prow .chips.roll .stk-chip{width:50px;padding:6px 0 5px}
+    .prow .stk-art{height:38px}
+    .prow .stk-art svg{width:34px;height:34px}
+    .prow .stk-nm{margin-top:5px;font-size:8.5px;line-height:12px}
+    .prow .stk-ft{height:10px;line-height:10px;font-size:8px}
+    .prow .stk-chip.limited{clip-path:polygon(0 0,36px 0,50px 12px,50px 100%,0 100%)}
+    .prow .chips.chars .stk-chip,.prow .chips.chars.roll .stk-chip{width:48px;padding:8px 0 6px}
+    .prow .chips.chars .stk-art{height:34px}
+    .prow .chips.chars .stk-art svg{width:32px;height:32px}
+    .prow .chips.roll .stk-chip+.stk-chip::before{top:6px;bottom:6px}
+    .figrow{flex-direction:column;gap:12px}
+    .figrow img{width:100%;max-width:390px}
+    .frames{gap:14px}
+    .frame{width:calc((100% - 14px)/2);min-width:0}
+    .check dl{grid-template-columns:1fr;row-gap:5px}
+  }
+</style>
+</head>
+<body>
+<div class="doc">
+
+  <div class="k">叶隙 · 方向稿</div>
+  <h1>贴纸工坊</h1>
+  <p class="lead">贴纸从哪儿来：一个专门做贴纸的地方。一批一批地发，限量的过时就收，常备的一直在；取一张，回笺贴到纸上。</p>
+  <div class="meta">2026.12.20　只此一版　未动产品代码</div>
+
+  <section>
+    <h2>一、工坊页</h2>
+    <div class="grid">
+      <div class="shot">
+        <img src="workshop.png" alt="贴纸工坊页">
+        <div class="cap">390 × 844　点任意一枚会从底下抽出一张纸</div>
+      </div>
+      <ol class="notes">
+        <li><b>上面三张纸签，就是一批一批。</b>大雪已收、冬至这一批（12.13–12.21）、小寒 12.22 开。旧的收走，新的那天换一批，页面上永远只有这一批是亮的。</li>
+        <li><b>三行就是三类。</b>时令是限量的，器物和字句是常备的。行头写着「限 · 12.21 止」或「常备 · 不限次」，右边是这一行贴过多少次。</li>
+        <li><b>限量长成一枚一枚的纸片</b>：右上切角、单独一张、底下带编号（07/30），贴在纸上有自己的一层影。常备是<b>一整条不断的纸卷</b>：虚线齿孔分格，没有编号，撕不完。</li>
+        <li><b>三种状态一眼分开。</b>可取＝纸片＋编号；已得未贴＝实线空位，东西收到下面「我的」里；已贴＝虚线空位。点一枚，抽纸看详情，取一张，或直接去贴。</li>
+      </ol>
+    </div>
+    <div class="figrow">
+      <img src="workshop-sheet.png" alt="点开一枚">
+      <div class="figcap">点任意一枚，从底下抽出一张纸：哪一批、第几枚、什么时候收，写清楚；能取一张，也能直接去贴。</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>二、第一批预设 · 3 组 × 6 枚</h2>
+    <p class="sub">全部墨线，只有极浅的染色（不超过 5% 墨）；没有彩色、没有高光、没有厚影，也没有 emoji。</p>
+    <div class="preset" id="preset"></div>
+  </section>
+
+  <section>
+    <h2>三、从拿到到贴进笺</h2>
+    <div class="frames">
+      <div class="frame"><img src="demo-start.png" alt="在工坊里拿起"><div class="cap">1　在工坊里，一枚纸片</div></div>
+      <div class="frame"><img src="demo-fly.png" alt="飞行中纸背化掉"><div class="cap">2　抬起来，飞过去，纸背化掉</div></div>
+      <div class="frame"><img src="demo-land.png" alt="落在纸上，天上多一颗"><div class="cap">3　落在空白处，天上一颗</div></div>
+    </div>
+    <p class="sub" style="margin-top:20px"><a href="demo.html">打开能动的小样 →</a>　点那枚饺子，或点「再看一遍」。</p>
+    <ol class="steps">
+      <li>点它：纸片抬起 7px、微转 3°，投影从「贴纸」换到「浮起」——只有这两档。</li>
+      <li>工坊淡出、笺淡入；纸片沿一条弧线飞，边飞边转回正的。</li>
+      <li>飞到最后三成，纸背化掉，只剩画。</li>
+      <li>落下：从 1.03 压回 1，投影压成贴纸那一档，不弹、不发光。</li>
+      <li>落稳后天上多一颗星，只亮起来，没有光晕；纸上不动别的东西。</li>
+    </ol>
+  </section>
+
+  <section>
+    <h2>四、这一稿没做的</h2>
+    <ul class="plain">
+      <li>没做商店、挑选、购买、抽签——一批一批发，取一张就是取一张。</li>
+      <li>没做自己画贴纸，也没做贴纸编辑（旋转、缩放、改色）。</li>
+      <li>没做贴纸墙、没做收集册；「我的」只是一条纸边，放着已得未贴的。</li>
+      <li>没碰产品代码：这一批全在 preview 目录里，静态页，不读写真实数据。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>五、验收三行</h2>
+    <div class="check">
+      <dl>
+        <dt>改了哪</dt>
+        <dd>只加了一个新目录 preview/2026-12-20-sticker-workshop/：工坊页、18 枚预设、落地小样、本页。产品代码一行没动。</dd>
+        <dt>点哪看</dt>
+        <dd>先看这一页的工坊截图和 18 枚；再打开 demo.html 点那枚饺子，看它抬起来、飞过去、落在纸上。</dd>
+        <dt>什么算不对</dt>
+        <dd>1）出现彩色、高光、厚影、圆角卡片或 emoji；2）限量和常备只靠文字说明才分得出，纸片和纸卷在形状上没差别；3）贴纸落在正文上挡住当天写的话；4）落纸时弹一下、发光，或投影出现第三档；5）整页看起来像商城或任务列表，而不是一张纸上的东西。</dd>
+      </dl>
+    </div>
+  </section>
+
+</div>
+
+<script src="stickers.js"></script>
+<script>
+(function(){
+  var S=window.STICKERS;
+  var notes={
+    shiling:'限量 · 有编号<br>12.21 收走',
+    qiwu:'常备 · 不限次<br>一直在',
+    ziju:'常备 · 不限次<br>字就是画'
+  };
+  var h='';
+  S.groups.forEach(function(g){
+    h+='<div class="prow"><div class="phead"><b>'+g.name+'</b><span>'+notes[g.id]+'</span></div>'+
+       '<div class="chips'+(g.id==='ziju'?' chars':'')+(g.kind==='everyday'?' roll':'')+'">';
+    g.items.forEach(function(it){
+      var plain={id:it.id,name:it.name,art:it.art,serial:it.serial,state:'available'};
+      h+=S.renderChip(plain,g,true);
+    });
+    h+='</div></div>';
+  });
+  document.getElementById('preset').innerHTML=h;
+})();
+</script>
+</body>
+</html>
