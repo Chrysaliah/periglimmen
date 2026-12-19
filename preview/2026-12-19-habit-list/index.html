@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>习惯 · 可点原型 · 2026-12-19</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;margin:0}
+body{
+  background:#F6F0E4;
+  font-family:"Noto Serif SC",Georgia,serif;
+  color:rgba(58,52,42,.88);
+  overflow:hidden;-webkit-tap-highlight-color:transparent;
+  -webkit-text-size-adjust:100%;
+}
+/* 一整张纸：一色，一道静态边影 */
+.wall{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:#F6F0E4 url("../../assets/paper.webp") center/cover no-repeat}
+.wall::after{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.holder{margin:auto;flex:none;position:relative;
+  transform:translateY(var(--lift,0px));
+  transition:transform .2s cubic-bezier(.3,.7,.3,1)}
+.sheet{position:relative;width:min(92vw,420px);aspect-ratio:.68;
+  transform:scale(var(--pk,1));transform-origin:0 0;
+  background-color:transparent;overflow:hidden;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+input{user-select:text;-webkit-user-select:text}
+
+/* 页进来时轻轻挪一下，不动纸的缩放 */
+.holder.mIn{animation:mIn .26s cubic-bezier(.28,.7,.3,1)}
+.holder.mInR{animation:mInR .26s cubic-bezier(.28,.7,.3,1)}
+@keyframes mIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes mInR{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+/* ===== 我：示意 ===== */
+.geo{position:absolute;left:8.5%;top:5.8%;z-index:7;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.4px;
+  letter-spacing:.16em;color:rgba(58,52,42,.56);line-height:1.2}
+.demoTag{position:absolute;right:8.5%;top:5.8%;z-index:7;
+  font-size:6.4px;letter-spacing:.18em;color:rgba(58,52,42,.34);line-height:1.2}
+.stack{position:absolute;left:8.5%;right:8.5%;top:10%;bottom:19%;z-index:5;
+  display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,auto);
+  column-gap:3.6%;row-gap:5.2%;align-content:center}
+.leaf{position:relative;aspect-ratio:.70;
+  background:rgba(252,247,238,.38);
+  box-shadow:0 0 0 .5px rgba(120,100,70,.07),0 1px 1.6px rgba(60,48,36,.06),0 2px 5px rgba(60,48,36,.035);
+  border-radius:1.4px;
+  transform:rotate(var(--rot,0deg)) translateY(var(--dy,0))}
+.leaf.now{background:rgba(255,252,242,.56);
+  box-shadow:0 0 0 .6px rgba(120,100,70,.13),0 1px 2.4px rgba(60,48,36,.09),0 3px 7px rgba(60,48,36,.05)}
+.lgrid{position:absolute;inset:9% 9.5% 8.5% 9.5%;
+  display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);
+  gap:1.5px}
+.d{position:relative;border-radius:.9px;background:transparent}
+.d.today{box-shadow:0 0 0 .9px rgba(66,54,38,.62)}
+.ltag{position:absolute;left:0;right:0;bottom:-11px;text-align:center;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:7.4px;letter-spacing:.1em;
+  color:rgba(58,52,42,.58);line-height:1;pointer-events:none}
+
+/* 我页里新加的一行 */
+.entry{position:absolute;left:8.5%;right:8.5%;bottom:13.2%;z-index:9;
+  display:flex;align-items:baseline;justify-content:space-between;gap:12px;
+  padding-top:9px;border-top:.5px solid rgba(120,104,80,.24);
+  cursor:pointer;-webkit-tap-highlight-color:transparent}
+.entryName{font-size:9.8px;letter-spacing:.14em;color:rgba(58,52,42,.82);line-height:1.2}
+.entryCnt{font-size:7px;letter-spacing:.1em;color:rgba(58,52,42,.48);line-height:1.2;white-space:nowrap}
+.entryCnt i{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;font-size:9.2px;
+  letter-spacing:.04em;color:rgba(58,52,42,.62);margin-right:2px}
+.entry:active .entryName{color:rgba(58,52,42,.98)}
+.entry:active .entryCnt{color:rgba(58,52,42,.62)}
+.entry:focus-visible{outline:1px dashed rgba(58,52,42,.4);outline-offset:4px}
+.entryNote{position:absolute;left:8.5%;bottom:10.1%;z-index:8;
+  font-size:6.8px;letter-spacing:.16em;color:rgba(58,52,42,.42);line-height:1;white-space:nowrap}
+.mnote{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
+  font-size:8.4px;letter-spacing:.1em;color:rgba(58,52,42,.62);line-height:1;white-space:nowrap}
+.bnote{position:absolute;right:8.5%;bottom:7.4%;z-index:8;
+  font-size:7.6px;letter-spacing:.1em;color:rgba(58,52,42,.52);line-height:1;white-space:nowrap}
+.sign{position:absolute;right:8.5%;bottom:2.2%;z-index:8;
+  font-size:6.4px;letter-spacing:.12em;color:rgba(58,52,42,.28);line-height:1;white-space:nowrap}
+
+/* ===== 习惯 ===== */
+.hcnt{position:absolute;right:8.5%;top:5.8%;z-index:7;
+  font-size:7px;letter-spacing:.12em;color:rgba(58,52,42,.44);line-height:1.2;white-space:nowrap}
+.hcnt i{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;font-size:9.6px;
+  letter-spacing:.04em;color:rgba(58,52,42,.62);margin-right:2px}
+.hrow{position:absolute;left:8.5%;right:8.5%;top:10.8%;z-index:7;
+  display:flex;align-items:baseline;gap:9px}
+.ttl{font-size:12px;font-weight:300;letter-spacing:.11em;color:rgba(58,52,42,.78);line-height:1}
+.sep{width:3.2px;height:3.2px;border-radius:50%;background:rgba(58,52,42,.48);flex:none;margin:0 2px 2px}
+.sub{font-size:7.8px;letter-spacing:.12em;color:rgba(58,52,42,.48);line-height:1}
+
+.listWrap{position:absolute;left:8.5%;right:8.5%;top:17%;z-index:6}
+.list{border-top:.5px solid rgba(120,104,80,.20)}
+.row{position:relative;display:flex;align-items:center;min-height:36px;cursor:pointer}
+.row + .row{border-top:.5px solid rgba(120,104,80,.10)}
+.nm{font-size:10.2px;line-height:1.3;letter-spacing:.1em;color:rgba(58,52,42,.80);
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:calc(100% - 4px)}
+.row:active .nm{color:rgba(58,52,42,.98)}
+.row:focus-visible{outline:1px dashed rgba(58,52,42,.4);outline-offset:-3px}
+
+.empty{padding:16px 0 4px;
+  font-size:7.4px;letter-spacing:.14em;color:rgba(58,52,42,.38);line-height:1.5}
+
+/* 写名字：落在一条纸上横线 */
+.row.editing,.row.adding{cursor:default}
+.field{position:relative;flex:1;min-width:0;height:22px;overflow:hidden}
+.field input{position:absolute;left:0;top:-4px;width:200%;height:30px;
+  transform:scale(.5);transform-origin:0 50%;
+  border:0;outline:none;background:none;padding:0;margin:0;border-radius:0;
+  -webkit-appearance:none;appearance:none;
+  font-family:inherit;font-weight:300;font-size:19px;letter-spacing:.1em;line-height:1.2;
+  color:rgba(58,52,42,.92)}
+.field input::placeholder{color:rgba(58,52,42,.34);letter-spacing:.1em}
+.uline{position:absolute;left:0;right:0;bottom:5px;height:.5px;
+  background:rgba(120,104,80,.30);transition:background .12s}
+.field:focus-within .uline{background:rgba(120,104,80,.50)}
+.acts{display:flex;align-items:center;gap:11px;flex:none;margin-left:12px}
+.act{border:0;background:none;padding:9px 1px;margin:-9px 0;cursor:pointer;
+  font-family:inherit;font-weight:300;font-size:7.2px;letter-spacing:.1em;line-height:1;
+  color:rgba(58,52,42,.36);white-space:nowrap}
+.act.ok{color:rgba(58,52,42,.62)}
+.act:active{color:rgba(58,52,42,.92)}
+.act:focus-visible{outline:1px dashed rgba(58,52,42,.4);outline-offset:2px}
+
+/* 删了以后，原地留一句可以撤回的话 */
+.row.undo{cursor:default}
+.undoTxt{font-size:8px;letter-spacing:.06em;color:rgba(58,52,42,.44);line-height:1.2;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.undoBtn{margin:-9px -2px -9px auto;border:0;background:none;cursor:pointer;
+  padding:9px 2px;
+  font-family:inherit;font-weight:300;font-size:7.8px;letter-spacing:.12em;line-height:1;
+  color:rgba(58,52,42,.70);white-space:nowrap}
+.undoBtn:active{color:rgba(58,52,42,.96)}
+.row.undo.fade{animation:undoOut .16s ease-in both}
+@keyframes undoOut{to{opacity:0}}
+
+.addArea{margin-top:10px}
+.add{border:0;background:none;padding:8px 0;margin:0;cursor:text;display:block;text-align:left;
+  font-family:inherit;font-weight:300;font-size:8.4px;letter-spacing:.14em;line-height:1;
+  color:rgba(58,52,42,.52)}
+.add:active{color:rgba(58,52,42,.82)}
+.add:focus-visible{outline:1px dashed rgba(58,52,42,.4);outline-offset:3px}
+.capLine{padding:8px 0;
+  font-size:7.4px;letter-spacing:.1em;color:rgba(58,52,42,.40);line-height:1.6}
+
+.row.fresh{animation:fresh .22s cubic-bezier(.3,.7,.3,1) both}
+@keyframes fresh{from{opacity:0;transform:translateY(-3px)}to{opacity:1;transform:none}}
+
+/* 另放脉里，会是什么样 */
+.aside{position:absolute;left:8.5%;right:8.5%;bottom:7%;z-index:6;margin:0;
+  font-size:7.4px;line-height:1.65;letter-spacing:.05em;color:rgba(58,52,42,.42)}
+.aside b{font-weight:400;letter-spacing:.12em;color:rgba(58,52,42,.56)}
+.back{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
+  font-size:7.6px;letter-spacing:.12em;color:rgba(58,52,42,.46);line-height:1.3;
+  cursor:pointer;-webkit-tap-highlight-color:transparent}
+.back::before{content:"";position:absolute;left:-14px;right:-14px;top:-12px;bottom:-12px}
+.back:active{color:rgba(58,52,42,.82)}
+.back:focus-visible{outline:1px dashed rgba(58,52,42,.4);outline-offset:4px}
+
+/* 存不上时当场说一句 */
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:99;
+  padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);
+  font-family:"Noto Serif SC",Georgia,serif;
+  font-size:12px;letter-spacing:.05em;color:rgba(58,52,42,.88);white-space:nowrap}
+
+@media (prefers-reduced-motion:reduce){
+  .holder{transition:none}
+  .holder.mIn,.holder.mInR,.row.fresh,.row.undo.fade{animation:none}
+}
+@media (max-width:340px){
+  .row{min-height:33px}
+  .listWrap{top:16%}
+  .aside{bottom:6.4%;font-size:7px;line-height:1.55}
+}
+</style>
+</head>
+<body>
+<div class="wall" aria-hidden="true"></div>
+
+<div class="viewport">
+  <!-- 我：一行「习惯」的位置与写法 -->
+  <div class="holder" id="meholder">
+    <div class="sheet" id="mesheet">
+      <div class="geo">N 26°48′ · E 112°07′</div>
+      <div class="demoTag">我 · 示意</div>
+      <div class="stack" id="stack"></div>
+
+      <div class="entry" id="entry" role="button" tabindex="0" aria-label="习惯">
+        <span class="entryName">习惯</span>
+        <span class="entryCnt" id="entryCnt"></span>
+      </div>
+      <div class="entryNote">新加的一行 · 点它进习惯页</div>
+
+      <div class="mnote">还没有落笔</div>
+      <div class="bnote">备份</div>
+      <div class="sign">叶隙 Periglimmen</div>
+    </div>
+  </div>
+
+  <!-- 习惯：只有名字的一张纸 -->
+  <div class="holder" id="hholder" hidden>
+    <div class="sheet" id="hsheet">
+      <div class="geo">N 26°48′ · E 112°07′</div>
+      <div class="hcnt" id="hcnt"></div>
+
+      <div class="hrow"><span class="ttl">习惯</span><span class="sep"></span><span class="sub">每天的事</span></div>
+
+      <div class="listWrap">
+        <div class="list" id="list"></div>
+        <div class="addArea" id="addArea"></div>
+      </div>
+
+      <p class="aside"><b>若放进脉</b>　它们会排在日页「每天」下面，做完一件记一次。</p>
+      <div class="back" id="back" role="button" tabindex="0">回「我」</div>
+      <div class="sign">叶隙 Periglimmen</div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast" hidden></div>
+
+<script>
+/* ============ 习惯 · 可点原型 ============
+   只读写自己的键 yexi.habit.list.proto.v1；
+   不读不写笺（yejian_v3）、脉（yexiday_v1）、刻（yexike_v1）、贝（yexibei_v1）。
+   不引 manifest、不注册 Service Worker。 */
+(function(){
+'use strict';
+
+var KEY='yexi.habit.list.proto.v1';
+var CAP=8;
+var SEED=[
+  {id:'s-zao', n:'早起'},
+  {id:'s-du',  n:'读二十页'},
+  {id:'s-xing',n:'走六千步'},
+  {id:'s-shui',n:'把水喝够'}
+];
+var S={v:1,h:[]};
+var ro=false;              /* 读不出来 / 不许存时，只在眼前有效 */
+var mode=null;             /* null | {type:'add'} | {type:'edit',id} */
+var undo=null;             /* {i,n,id} */
+var undoTimer=0, undoToken=0;
+var freshId=null;
+var toastTimer=0;
+
+var pad=function(n){ return String(n).padStart(2,'0'); };
+
+/* ---------- 说一句：只用于存不上或读不出来 ---------- */
+function say(m){
+  var t=document.getElementById('toast');
+  if(!t) return;
+  t.textContent=m;
+  t.hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(function(){ t.hidden=true; },2800);
+}
+
+/* ---------- 存储 ---------- */
+function seed(){ return SEED.map(function(x){ return {id:x.id,n:x.n}; }); }
+
+function norm(o){
+  var arr=(o&&Array.isArray(o.h))?o.h:[];
+  var out=[], seen={};
+  for(var i=0;i<arr.length&&out.length<CAP;i++){
+    var x=arr[i]||{};
+    var n=String(x.n==null?'':x.n).replace(/\s+/g,' ').trim();
+    if(!n) continue;
+    var id=(typeof x.id==='string'&&x.id)?x.id:('h'+i+'-'+Date.now().toString(36));
+    if(seen[id]) id=id+'-'+out.length;
+    seen[id]=1;
+    out.push({id:id,n:n});
+  }
+  return {v:1,h:out};
+}
+function load(){
+  var raw=null;
+  try{ raw=localStorage.getItem(KEY); }
+  catch(e){ ro=true; S={v:1,h:seed()}; say('浏览器不许存储 · 只在眼前'); return; }
+  if(raw==null){ S={v:1,h:seed()}; save(); return; }
+  try{ S=norm(JSON.parse(raw)); }
+  catch(e){ ro=true; S={v:1,h:seed()}; say('原有记录读不出来，先没有覆盖它'); }
+}
+function save(){
+  if(ro) return false;
+  try{ localStorage.setItem(KEY,JSON.stringify(S)); return true; }
+  catch(e){ say('这次没存上 · 只在眼前'); return false; }
+}
+
+/* ---------- 找一条 ---------- */
+function findH(id){
+  for(var i=0;i<S.h.length;i++){ if(S.h[i].id===id) return S.h[i]; }
+  return null;
+}
+function idxH(id){
+  for(var i=0;i<S.h.length;i++){ if(S.h[i].id===id) return i; }
+  return -1;
+}
+function newId(){
+  return 'h'+Date.now().toString(36)+Math.random().toString(36).slice(2,5);
+}
+
+/* ---------- 我页背后的十二张纸 ---------- */
+var ROTS=[-1.5,.9,.5,-.8,1.3,-.6,1.0,-1.2,.7,-.7,1.4,-1.0];
+function buildStack(){
+  var stack=document.getElementById('stack');
+  var now=new Date();
+  var y=now.getFullYear(), tm=now.getMonth();
+  stack.innerHTML='';
+  for(var m=0;m<12;m++){
+    var leaf=document.createElement('div');
+    leaf.className='leaf'+(m===tm?' now':'');
+    leaf.style.setProperty('--rot',ROTS[m]+'deg');
+    leaf.style.setProperty('--dy',(m%2?0.6:-0.6)+'px');
+
+    var g=document.createElement('div');
+    g.className='lgrid';
+    var lead=new Date(y,m,1).getDay();
+    var last=new Date(y,m+1,0).getDate();
+    for(var i=0;i<42;i++){
+      var d=document.createElement('div');
+      var doy=i-lead+1;
+      if(i<lead||doy>last){ d.className='d off'; }
+      else{
+        d.className='d blank';
+        if(m===tm&&doy===now.getDate()) d.classList.add('today');
+      }
+      g.appendChild(d);
+    }
+    leaf.appendChild(g);
+
+    var tag=document.createElement('div');
+    tag.className='ltag';
+    tag.textContent=pad(m+1);
+    leaf.appendChild(tag);
+    stack.appendChild(leaf);
+  }
+}
+
+/* ---------- 画一行：只读的名字 ---------- */
+function viewRow(h){
+  var row=document.createElement('div');
+  row.className='row'+(freshId===h.id?' fresh':'');
+  row.setAttribute('role','button');
+  row.setAttribute('tabindex','0');
+  row.setAttribute('aria-label','改「'+h.n+'」');
+
+  var nm=document.createElement('span');
+  nm.className='nm';
+  nm.textContent=h.n;
+  row.appendChild(nm);
+
+  row.addEventListener('click',function(){ startEdit(h.id); });
+  row.addEventListener('keydown',function(e){
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); startEdit(h.id); }
+  });
+  return row;
+}
+
+/* ---------- 画一行：正在改名 ---------- */
+function editRow(h){
+  var row=document.createElement('div');
+  row.className='row editing';
+
+  var field=document.createElement('div');
+  field.className='field';
+  var input=document.createElement('input');
+  input.type='text';
+  input.value=h.n;
+  input.maxLength=12;
+  input.autocomplete='off';
+  input.setAttribute('autocorrect','off');
+  input.setAttribute('autocapitalize','off');
+  input.setAttribute('spellcheck','false');
+  input.setAttribute('enterkeyhint','done');
+  input.setAttribute('aria-label','改名字');
+  field.appendChild(input);
+  var ul=document.createElement('div');
+  ul.className='uline';
+  field.appendChild(ul);
+  row.appendChild(field);
+
+  var acts=document.createElement('div');
+  acts.className='acts';
+  var del=document.createElement('button');
+  del.type='button'; del.className='act'; del.textContent='删掉';
+  var ok=document.createElement('button');
+  ok.type='button'; ok.className='act ok'; ok.textContent='改好';
+  [del,ok].forEach(function(b){
+    b.addEventListener('pointerdown',function(e){ e.preventDefault(); });
+  });
+  del.addEventListener('click',function(){ deleteHabit(h.id); });
+  ok.addEventListener('click',function(){ commitEdit(); mode=null; render(); });
+  acts.appendChild(del);
+  acts.appendChild(ok);
+  row.appendChild(acts);
+
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){
+      e.preventDefault(); e.stopPropagation();
+      commitEdit(); mode=null; render();
+    }else if(e.key==='Escape'){
+      e.preventDefault(); e.stopPropagation();
+      mode=null; render();
+    }
+  });
+  input.addEventListener('blur',function(){
+    /* 让同一次点击里的另一行/按钮先走完，再来收笔 */
+    setTimeout(function(){
+      if(mode&&mode.type==='edit'&&mode.id===h.id){
+        commitEdit(); mode=null; render();
+      }
+    },0);
+  });
+  input.addEventListener('focus',function(){
+    setTimeout(function(){ liftForInput(input); },60);
+  });
+  input.addEventListener('blur',resetLift);
+  return row;
+}
+
+/* ---------- 画一行：刚删掉，可撤回 ---------- */
+function undoRow(){
+  var row=document.createElement('div');
+  row.className='row undo';
+  var t=document.createElement('span');
+  t.className='undoTxt';
+  t.textContent='删了「'+undo.n+'」';
+  row.appendChild(t);
+
+  var b=document.createElement('button');
+  b.type='button'; b.className='undoBtn'; b.textContent='撤回';
+  b.addEventListener('click',undoDelete);
+  row.appendChild(b);
+  return row;
+}
+
+/* ---------- 画一行：写新名字 ---------- */
+function addRow(){
+  var row=document.createElement('div');
+  row.className='row adding';
+
+  var field=document.createElement('div');
+  field.className='field';
+  var input=document.createElement('input');
+  input.type='text';
+  input.maxLength=12;
+  input.placeholder='写一件每天要做的事';
+  input.autocomplete='off';
+  input.setAttribute('autocorrect','off');
+  input.setAttribute('autocapitalize','off');
+  input.setAttribute('spellcheck','false');
+  input.setAttribute('enterkeyhint','done');
+  input.setAttribute('aria-label','写一件每天要做的事');
+  field.appendChild(input);
+  var ul=document.createElement('div');
+  ul.className='uline';
+  field.appendChild(ul);
+  row.appendChild(field);
+
+  var ok=document.createElement('button');
+  ok.type='button'; ok.className='act ok'; ok.textContent='落成';
+  ok.addEventListener('pointerdown',function(e){ e.preventDefault(); });
+  ok.addEventListener('click',finishAdd);
+  row.appendChild(ok);
+
+  input.addEventListener('keydown',function(e){
+    if(e.key==='Enter'){
+      e.preventDefault(); e.stopPropagation();
+      finishAdd();
+    }else if(e.key==='Escape'){
+      e.preventDefault(); e.stopPropagation();
+      mode=null; render();
+    }
+  });
+  input.addEventListener('blur',function(){
+    setTimeout(function(){
+      if(mode&&mode.type==='add') finishAdd();
+    },0);
+  });
+  input.addEventListener('focus',function(){
+    setTimeout(function(){ liftForInput(input); },60);
+  });
+  input.addEventListener('blur',resetLift);
+  return row;
+}
+
+/* ---------- 收笔 ---------- */
+function commitEdit(){
+  if(!mode||mode.type!=='edit') return;
+  var input=document.querySelector('#list .row.editing input');
+  if(!input) return;
+  var h=findH(mode.id);
+  if(!h) return;
+  var v=input.value.replace(/\s+/g,' ').trim();
+  if(v&&v!==h.n){ h.n=v; save(); }
+}
+function commitAddValue(){
+  var input=document.querySelector('#addArea .row.adding input');
+  if(!input) return false;
+  var v=input.value.replace(/\s+/g,' ').trim();
+  if(!v) return false;
+  var h={id:newId(),n:v};
+  S.h.push(h);
+  save();
+  freshId=h.id;
+  return true;
+}
+function finishAdd(){
+  if(!mode||mode.type!=='add') return;
+  commitAddValue();
+  mode=null;
+  render();
+}
+function startAdd(){
+  if(S.h.length>=CAP) return;
+  if(mode&&mode.type==='add') return;
+  if(mode&&mode.type==='edit') commitEdit();
+  mode={type:'add'};
+  render();
+  window.scrollTo(0,0);
+}
+function startEdit(id){
+  if(mode&&mode.type==='edit'&&mode.id===id) return;
+  if(mode&&mode.type==='edit') commitEdit();
+  else if(mode&&mode.type==='add') commitAddValue();
+  mode={type:'edit',id:id};
+  render();
+}
+
+/* ---------- 删与撤回 ---------- */
+function deleteHabit(id){
+  var i=idxH(id);
+  if(i<0) return;
+  var h=S.h.splice(i,1)[0];
+  save();
+  mode=null;
+  undo={i:i,n:h.n,id:h.id};
+  undoToken++;
+  clearTimeout(undoTimer);
+  var token=undoToken;
+  undoTimer=setTimeout(function(){
+    if(token!==undoToken||!undo) return;
+    var el=document.querySelector('.row.undo');
+    if(el) el.classList.add('fade');
+    setTimeout(function(){
+      if(token!==undoToken||!undo) return;
+      undo=null;
+      render();
+    },170);
+  },8000);
+  render();
+}
+function undoDelete(){
+  if(!undo) return;
+  var at=Math.max(0,Math.min(undo.i,S.h.length));
+  var h={id:undo.id,n:undo.n};
+  S.h.splice(at,0,h);
+  save();
+  freshId=h.id;
+  undo=null;
+  undoToken++;
+  clearTimeout(undoTimer);
+  render();
+}
+
+/* ---------- 画整页 ---------- */
+function renderList(){
+  var list=document.getElementById('list');
+  var addArea=document.getElementById('addArea');
+  list.innerHTML='';
+  addArea.innerHTML='';
+
+  var items=S.h.slice();
+  if(undo){
+    var at=Math.max(0,Math.min(undo.i,items.length));
+    items.splice(at,0,{__undo:true});
+  }
+
+  if(!items.length&&!(mode&&mode.type==='add')){
+    var e=document.createElement('div');
+    e.className='empty';
+    e.textContent='还没有，先写一条';
+    list.appendChild(e);
+  }
+
+  items.forEach(function(it){
+    if(it.__undo){ list.appendChild(undoRow()); return; }
+    if(mode&&mode.type==='edit'&&mode.id===it.id) list.appendChild(editRow(it));
+    else list.appendChild(viewRow(it));
+  });
+
+  if(S.h.length>=CAP){
+    var c=document.createElement('div');
+    c.className='capLine';
+    c.textContent='八条到顶了 · 先做这一轮';
+    addArea.appendChild(c);
+  }else if(mode&&mode.type==='add'){
+    addArea.appendChild(addRow());
+  }else{
+    var b=document.createElement('button');
+    b.type='button';
+    b.className='add';
+    b.textContent='加一条';
+    b.addEventListener('click',startAdd);
+    addArea.appendChild(b);
+  }
+
+  renderCounters();
+  freshId=null;
+
+  if(mode&&mode.type==='add'){
+    var ai=addArea.querySelector('input');
+    if(ai){ ai.focus(); try{ ai.setSelectionRange(ai.value.length,ai.value.length); }catch(e){} }
+  }else if(mode&&mode.type==='edit'){
+    var ei=list.querySelector('.row.editing input');
+    if(ei){ ei.focus(); try{ ei.setSelectionRange(ei.value.length,ei.value.length); }catch(e){} }
+  }
+}
+function render(){
+  resetLift();
+  renderList();
+}
+function renderCounters(){
+  var n=S.h.length;
+  var hc=document.getElementById('hcnt');
+  if(hc) hc.innerHTML='<i>'+n+'</i> 件';
+  var ec=document.getElementById('entryCnt');
+  if(ec){
+    if(n) ec.innerHTML='<i>'+n+'</i> 件 · 每天';
+    else ec.textContent='还没有';
+  }
+}
+
+/* ---------- 两页之间 ---------- */
+var meholder=document.getElementById('meholder');
+var hholder=document.getElementById('hholder');
+var mesheet=document.getElementById('mesheet');
+var hsheet=document.getElementById('hsheet');
+var viewport=document.querySelector('.viewport');
+
+function fit(sh,ho){
+  if(!sh||!ho||ho.hidden) return;
+  var b=sh.offsetWidth;
+  if(!b) return;
+  var k=Math.min(window.innerWidth*.965,560)/b;
+  k=Math.max(1,Math.min(2,k));
+  sh.style.setProperty('--pk',k);
+  ho.style.width=Math.round(b*k)+'px';
+  ho.style.height=Math.round(sh.offsetHeight*k)+'px';
+}
+
+/* 手机软键盘起来时，把整张纸往上抬一点，别让正在写的那一行被盖住 */
+function resetLift(){
+  var hs=document.querySelectorAll('.holder');
+  for(var i=0;i<hs.length;i++) hs[i].style.setProperty('--lift','0px');
+}
+function liftForInput(input){
+  if(!input||!input.closest) return;
+  var ho=input.closest('.holder');
+  if(!ho) return;
+  var vv=window.visualViewport;
+  var vh=vv?vv.height:window.innerHeight;
+  var top=vv?vv.offsetTop:0;
+  var r=input.getBoundingClientRect();
+  var limit=top+vh-18;
+  var need=r.bottom-limit;
+  var cur=parseFloat(ho.style.getPropertyValue('--lift'))||0;
+  var next=cur;
+  if(need>0) next=Math.max(-220,cur-Math.min(need,220));
+  else if(need<0) next=Math.min(0,cur-need);
+  ho.style.setProperty('--lift',Math.round(next)+'px');
+}
+if(window.visualViewport){
+  var onVV=function(){
+    var a=document.activeElement;
+    if(a&&a.tagName==='INPUT') liftForInput(a);
+  };
+  window.visualViewport.addEventListener('resize',onVV);
+  window.visualViewport.addEventListener('scroll',onVV);
+}
+function playIn(ho,cls){
+  ho.classList.remove('mIn','mInR');
+  void ho.offsetWidth;
+  ho.classList.add(cls);
+}
+function openHabits(){
+  meholder.hidden=true;
+  hholder.hidden=false;
+  fit(hsheet,hholder);
+  resetLift();
+  render();
+  if(viewport) viewport.scrollTop=0;
+  playIn(hholder,'mIn');
+}
+function closeHabits(){
+  if(mode&&mode.type==='edit') commitEdit();
+  else if(mode&&mode.type==='add') commitAddValue();
+  mode=null;
+  if(undo){ undo=null; undoToken++; clearTimeout(undoTimer); }
+  resetLift();
+  hholder.hidden=true;
+  meholder.hidden=false;
+  fit(mesheet,meholder);
+  renderCounters();
+  if(viewport) viewport.scrollTop=0;
+  playIn(meholder,'mInR');
+}
+
+/* ---------- 入口 ---------- */
+document.getElementById('entry').addEventListener('click',openHabits);
+document.getElementById('entry').addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); openHabits(); }
+});
+document.getElementById('back').addEventListener('click',closeHabits);
+document.getElementById('back').addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){ e.preventDefault(); closeHabits(); }
+});
+
+/* 往右滑回「我」 */
+(function(){
+  var p=null;
+  hsheet.addEventListener('pointerdown',function(e){
+    if(e.target.closest('input,button,.back')) return;
+    p={x:e.clientX,y:e.clientY};
+  },{passive:true});
+  window.addEventListener('pointerup',function(e){
+    if(!p) return;
+    var m=p; p=null;
+    if(mode) return;
+    var dx=e.clientX-m.x, dy=e.clientY-m.y;
+    if(dx>52&&Math.abs(dx)>Math.abs(dy)*1.4) closeHabits();
+  });
+})();
+
+/* ---------- 起手 ---------- */
+buildStack();
+load();
+render();
+fit(mesheet,meholder);
+window.addEventListener('resize',function(){
+  fit(mesheet,meholder);
+  fit(hsheet,hholder);
+});
+window.addEventListener('load',function(){
+  fit(mesheet,meholder);
+  fit(hsheet,hholder);
+});
+})();
+</script>
+</body>
+</html>
