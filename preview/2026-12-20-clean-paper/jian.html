@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>干净纸 · 笺</title>
+<link rel="stylesheet" href="ui.css">
+<style>
+  .note{top:176px;height:470px;padding:22px}
+  .entry{padding-bottom:13px}
+  .entry+.entry{border-top:.5px solid var(--line);padding-top:13px}
+  .entry .t{font-size:12px;line-height:15px;font-weight:600;letter-spacing:.08em;
+    color:var(--accent);font-variant-numeric:tabular-nums;margin-bottom:5px}
+  .entry p{margin:0;font-size:16.5px;line-height:27px;letter-spacing:.01em;color:var(--ink)}
+
+  .compose{top:668px;height:52px;border-radius:16px;display:flex;align-items:center;
+    padding:0 14px 0 12px}
+  .plus{width:28px;height:28px;border-radius:50%;background:var(--accent);color:var(--on-accent);
+    font-size:17px;line-height:28px;text-align:center;flex:none}
+  .compose b{font-size:15px;font-weight:500;color:var(--accent);margin-left:10px}
+  .compose span:last-child{margin-left:auto;font-size:14px;color:var(--ink2)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="page-title">笺</div>
+  <h1 class="big-title">12月20日</h1>
+  <div class="meta">周日 · 21:08</div>
+
+  <section class="card note">
+    <article class="entry">
+      <div class="t">07:40</div>
+      <p>醒得早，窗上有一层薄薄的雾。烧水的时候，听见楼下有人在扫地，一下，一下。</p>
+    </article>
+    <article class="entry">
+      <div class="t">12:05</div>
+      <p>中午煮了面，坐在窗边吃。太阳照到桌角，筷子影子挪了一小截。</p>
+    </article>
+    <article class="entry">
+      <div class="t">18:20</div>
+      <p>风起来了。阳台的衬衫一直晃，像有人在门外轻轻敲。</p>
+    </article>
+    <article class="entry">
+      <div class="t">21:08</div>
+      <p>现在，风小了一点。把今天写在这里，明天再来看。</p>
+    </article>
+  </section>
+
+  <div class="card compose">
+    <span class="plus">＋</span><b>接着写</b><span>换纸</span>
+  </div>
+
+  <nav class="nav">
+    <a class="on"><svg viewBox="0 0 24 24"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg><span>笺</span></a>
+    <a><svg viewBox="0 0 24 24"><rect x="4.2" y="5.6" width="15.6" height="14" rx="2.4"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg><span>脉</span></a>
+    <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/></svg><span>刻</span></a>
+    <a><svg viewBox="0 0 24 24"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg><span>贝</span></a>
+    <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg><span>我</span></a>
+  </nav>
+  <div class="homebar"></div>
+</div>
+</body>
+</html>
