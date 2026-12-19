@@ -1,0 +1,43 @@
+/* 干净纸 · 一组样子（预览专用，不参与产品） */
+*{box-sizing:border-box}
+:root{
+  --paper:#F6F0E4;
+  --card:#FBF7ED;
+  --ink:#2E2A22;
+  --ink2:rgba(58,52,42,.60);
+  --ink3:rgba(58,52,42,.40);
+  --line:rgba(58,52,42,.09);
+  --accent:#8C4A38;
+  --accent-soft:rgba(140,74,56,.10);
+  --on-accent:#FFF8EE;
+}
+html,body{margin:0;padding:0;background:#E9E9EA;overflow:hidden}
+body{display:flex;align-items:flex-start;justify-content:center;height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Noto Sans CJK SC","Noto Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased;color:var(--ink)}
+@media (min-width:430px){body{padding:28px;height:auto;min-height:100vh}}
+
+.phone{position:relative;width:390px;height:844px;background:var(--paper);overflow:hidden}
+.num{font-variant-numeric:tabular-nums}
+
+.page-title{position:absolute;left:20px;top:56px;font-size:16px;font-weight:600;letter-spacing:.02em}
+.big-title{position:absolute;left:20px;top:84px;margin:0;font-size:32px;line-height:40px;font-weight:700;letter-spacing:-.01em}
+.meta{position:absolute;left:20px;top:132px;font-size:14px;line-height:20px;color:var(--ink2);font-variant-numeric:tabular-nums}
+
+.card{position:absolute;left:20px;right:20px;background:var(--card);border-radius:18px;
+  border:.5px solid var(--line)}
+.label{font-size:12px;font-weight:500;letter-spacing:.05em;color:var(--ink2)}
+.big{font-weight:600;letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+.sub{font-size:12px;line-height:18px;color:var(--ink2)}
+.accent{color:var(--accent)}
+
+/* 底部五入口 */
+.nav{position:absolute;left:0;right:0;top:752px;height:58px;background:var(--paper);
+  border-top:.5px solid var(--line);display:flex;align-items:center}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;padding-top:6px;
+  color:var(--ink3);font-size:10px;line-height:1;letter-spacing:.02em;text-decoration:none}
+.nav svg{width:23px;height:23px;display:block;margin-bottom:4px;fill:none;stroke:currentColor;
+  stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.nav a.on{color:var(--accent)}
+.homebar{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;
+  background:rgba(58,52,42,.55)}
