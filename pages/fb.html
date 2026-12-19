@@ -256,6 +256,33 @@ body{
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10px;letter-spacing:.10em;
   color:rgba(58,52,42,.56);white-space:nowrap;transition:color .18s}
 #pad.v5 .prow{margin-top:21px}
+
+/* 票据：一行字、两个动作；有票的行尾留一个小小的相框记号 */
+.tk{display:flex;align-items:center;justify-content:center;gap:20px;margin-top:14px;min-height:22px;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.6px;letter-spacing:.16em;
+  color:rgba(58,52,42,.56)}
+.tk>span{color:rgba(58,52,42,.42);letter-spacing:.2em}
+.tk b{font-weight:300;color:rgba(58,52,42,.72);padding:5px 1px;cursor:pointer;
+  border-bottom:.5px solid rgba(58,52,42,.20)}
+.tk b:active{color:rgba(58,52,42,.4)}
+.tk i{font-style:normal;color:rgba(58,52,42,.46)}
+.row .ph{display:flex;align-items:center;justify-content:center;flex:none;width:14px;height:18px;
+  margin-left:2px;cursor:pointer}
+.row .ph svg{width:9.5px;height:11.5px;fill:none;stroke:rgba(58,52,42,.36);
+  stroke-width:1.05;stroke-linecap:round;stroke-linejoin:round}
+/* 看票据：纸上一张浮起的小照片，没有圆角、没有彩边 */
+#pv{position:fixed;inset:0;z-index:45;display:none;flex-direction:column;align-items:center;
+  justify-content:center;background:rgba(30,26,20,.78);opacity:0;transition:opacity .2s ease}
+#pv.on{display:flex;opacity:1}
+#pv img{display:block;max-width:92vw;max-height:70vh;
+  box-shadow:0 1px 2px rgba(20,16,10,.28),0 12px 30px rgba(20,16,10,.32)}
+#pv .cap{margin-top:16px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10px;
+  letter-spacing:.16em;color:rgba(246,240,228,.80);text-align:center}
+#pv .ops{display:flex;gap:34px;margin-top:20px}
+#pv .ops b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:11px;
+  letter-spacing:.2em;text-indent:.2em;color:rgba(246,240,228,.84);padding:8px 6px;cursor:pointer}
+#pv .ops b.rm{color:rgba(214,150,132,.92)}
+.pick{position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
@@ -306,9 +333,18 @@ body{
   <div class="phint" id="phint"></div>
   <input id="what" type="text" placeholder="写点什么" autocomplete="off">
   <div class="reelh" id="reelh"></div>
+  <div class="tk" id="tk"></div>
   <div class="prec" id="prec"></div>
   <div class="prow"><b id="cancel">取消</b><b id="ok" class="ok">记下</b></div>
 </div>
+
+<div id="pv" aria-hidden="true">
+  <img id="pvImg" alt="票据">
+  <div class="cap" id="pvCap"></div>
+  <div class="ops"><b class="rm" id="pvDel">删</b><b id="pvClose">关</b></div>
+</div>
+<input id="cam" class="pick" type="file" accept="image/*" capture="environment">
+<input id="alb" class="pick" type="file" accept="image/*">
 
 <script>
 (function(){
@@ -396,6 +432,8 @@ body{
         return '<div class="row'+(x.a<0?' in':'')+'" data-id="'+x.id+'">'+
                '<div class="swipe"><span class="t">'+hmShow(x.t)+'</span>'+
                (x.g?'<b class="g">'+x.g+'</b>':'')+'<span class="w">'+(x.w||'—')+'</span>'+
+               (x.p?'<b class="ph" data-ph="'+x.id+'"><svg viewBox="0 0 10 12"><rect x="1" y="1.4" width="8" height="9.2"/>'+
+                    '<circle cx="3.3" cy="4.1" r=".85"/><path d="M1.3 9l2.4-2.2 1.9 1.6 1.5-1.6 2.2 2.2"/></svg></b>':'')+
                '<span class="a">'+money(x.a)+'</span></div>'+
                '<div class="del"><svg viewBox="0 0 12 14"><path d="M1 3h10M4.4 3V1.7h3.2V3'+
                'M2.5 3l.65 9.2h5.7L9.5 3M4.9 5.6v4.6M7.1 5.6v4.6"/></svg></div></div>';
@@ -615,7 +653,8 @@ body{
     function skipT(el){
       if(!el||!el.closest) return false;
       return !!(el.closest('.drum')||el.closest('.head')||el.closest('#pmod')||el.closest('#add')||
-                el.closest('.row')||el.closest('#pad')||el.closest('#veil')||el.closest('#nav'));
+                el.closest('.row')||el.closest('#pad')||el.closest('#veil')||el.closest('#nav')||
+                el.closest('#pv'));
     }
     document.addEventListener('touchstart',function(e){
       if(e.touches.length!==1){ sy=null; return; }
@@ -775,12 +814,14 @@ body{
     }
     if(m!=='budget') el('phint').style.display='none';
     setHint();
+    pendPhoto=null; tkBusy=false; tkRender();
     Array.prototype.forEach.call(pmode.children,function(b){ b.classList.toggle('on',+b.dataset.k===kind); });
     veil.classList.add('on'); pad.classList.add('on');
     setTimeout(function(){ try{ amt.focus(); amt.select&&amt.select(); }catch(e){} },260);
   }
   function close(){
     veil.classList.remove('on'); pad.classList.remove('on'); pad.style.top='';
+    pendPhoto=null; tkBusy=false;
     try{ amt.blur(); what.blur(); }catch(e){}
   }
   function commit(){
@@ -800,12 +841,225 @@ body{
       return;
     }
     /* 记在“你正在看的那一天”，不是今天：回看旧账补一笔不会把人甩回今天 */
-    items.push({id:'n'+Date.now()+Math.round(Math.random()*900+100), d:selKey(), t:nowHM(),
-                w:(what.value||'').trim(), a:+(v*kind).toFixed(2), g:tag});
+    var rec={id:'n'+Date.now()+Math.round(Math.random()*900+100), d:selKey(), t:nowHM(),
+             w:(what.value||'').trim(), a:+(v*kind).toFixed(2), g:tag};
+    items.push(rec);
     mode=kind>0?1:-1;
-    save(); paint(); close();
+    save(); paint();
+    var pp=pendPhoto; pendPhoto=null;
+    close();
+    if(pp) mdAttach(rec,pp);
     try{ navigator.vibrate && navigator.vibrate(5); }catch(e){}
   }
+
+  /* ---------- 票据：一张照片挂在某一笔账上 ----------
+     照片只进 IndexedDB（键是这笔账的 id），localStorage 里只留一个 p 标记。
+     入库前压到长边 1600、JPEG 0.72；压不进 300KB 就当场说，不留半截。 */
+  var MD_DB='yexibei_media', MD_STORE='r', mdDb=null, mdBad=false;
+  var MD_LIMIT=300*1024, MD_LONG=1600;
+  var pendPhoto=null, tkBusy=false, tkDelArm=0, tkDelT=null;
+  var pvUrl=null, pvRow=null, pvArm=0, pvArmT=null;
+
+  function mdOpen(){
+    if(mdDb) return Promise.resolve(mdDb);
+    return new Promise(function(res,rej){
+      if(mdBad||!window.indexedDB){ mdBad=true; rej(new Error('noidb')); return; }
+      var r;
+      try{ r=indexedDB.open(MD_DB,1); }catch(e){ mdBad=true; rej(e); return; }
+      r.onupgradeneeded=function(){
+        try{ if(!r.result.objectStoreNames.contains(MD_STORE)) r.result.createObjectStore(MD_STORE,{keyPath:'id'}); }catch(e){}
+      };
+      r.onsuccess=function(){
+        mdDb=r.result;
+        try{ mdDb.onversionchange=function(){ try{ mdDb.close(); }catch(e){} mdDb=null; }; }catch(e){}
+        res(mdDb);
+      };
+      r.onerror=function(){ mdBad=true; rej(r.error||new Error('idb')); };
+      r.onblocked=function(){ mdBad=true; rej(new Error('blocked')); };
+    });
+  }
+  function mdRun(mode,fn){
+    return mdOpen().then(function(db){
+      return new Promise(function(res,rej){
+        var tx, req;
+        try{ tx=db.transaction(MD_STORE,mode); req=fn(tx.objectStore(MD_STORE)); }
+        catch(e){ rej(e); return; }
+        tx.oncomplete=function(){ res(req?req.result:undefined); };
+        tx.onerror=function(){ rej(tx.error||new Error('idb')); };
+        tx.onabort=function(){ rej(tx.error||new Error('idb')); };
+      });
+    });
+  }
+  function mdGet(id){ return mdRun('readonly',function(s){ return s.get(String(id)); }); }
+  function mdPut(row){ return mdRun('readwrite',function(s){ return s.put(row); }); }
+  function mdDel(id){ return mdRun('readwrite',function(s){ return s.delete(String(id)); }); }
+  function mdWhy(e){
+    var n=(e&&e.name)||'';
+    if(n==='QuotaExceededError'||n==='NS_ERROR_DOM_QUOTA_REACHED'||(e&&e.code===22)) return '浏览器存储满了';
+    if(!window.indexedDB||n==='SecurityError'||n==='InvalidStateError'||n==='NotFoundError') return '这台机器不让存照片';
+    return '照片没存进浏览器';
+  }
+
+  /* 解码：优先 createImageBitmap（能带方向），不行再用 <img> */
+  function mdDecode(file){
+    if(window.createImageBitmap){
+      try{
+        var p=createImageBitmap(file,{imageOrientation:'from-image'});
+        if(p&&p.then) return p.catch(function(){ return createImageBitmap(file); });
+      }catch(e){}
+    }
+    return new Promise(function(res,rej){
+      var u='', im=new Image();
+      im.onload=function(){ try{ URL.revokeObjectURL(u); }catch(e){} res(im); };
+      im.onerror=function(){ try{ URL.revokeObjectURL(u); }catch(e){} rej(new Error('decode')); };
+      try{ u=URL.createObjectURL(file); }catch(e){ rej(e); return; }
+      im.src=u;
+    });
+  }
+  function mdJpeg(img,w,h,q){
+    var c=document.createElement('canvas'); c.width=w; c.height=h;
+    var g=c.getContext('2d');
+    g.fillStyle='#fff'; g.fillRect(0,0,w,h);
+    try{ g.drawImage(img,0,0,w,h); }catch(e){ return Promise.reject(e); }
+    return new Promise(function(res,rej){
+      try{ c.toBlob(function(b){ b?res(b):rej(new Error('encode')); },'image/jpeg',q); }
+      catch(e){ rej(e); }
+    });
+  }
+  function mdCompress(file){
+    return mdDecode(file).then(function(img){
+      var sw=img.width||img.naturalWidth, sh=img.height||img.naturalHeight;
+      if(!sw||!sh) throw new Error('decode');
+      var plan=[[MD_LONG,.72],[MD_LONG,.62],[MD_LONG,.52],[1280,.60],[1100,.56],[900,.54]], i=0;
+      function go(){
+        if(i>=plan.length) return Promise.reject({tooBig:true});
+        var e=plan[i++], k=Math.min(1,e[0]/Math.max(sw,sh));
+        var w=Math.max(1,Math.round(sw*k)), h=Math.max(1,Math.round(sh*k));
+        return mdJpeg(img,w,h,e[1]).then(function(b){
+          if(b.size<=MD_LIMIT) return {blob:b,w:w,h:h,bytes:b.size};
+          return go();
+        });
+      }
+      return go();
+    });
+  }
+
+  function tkRec(){ return (padMode==='edit'&&editing)?editing:null; }
+  function tkPend(){ return !!pendPhoto && !(tkRec()&&tkRec().p); }
+  function tkRender(){
+    var box=el('tk'); if(!box) return;
+    if(padMode==='budget'){ box.style.display='none'; box.innerHTML=''; return; }
+    box.style.display='flex';
+    var has=!!pendPhoto||!!(tkRec()&&tkRec().p);
+    var h='<span>票据</span>';
+    if(tkBusy) h+='<i>正在压…</i>';
+    else if(has) h+='<b data-a="view">看</b><b data-a="del">删</b>';
+    else h+='<b data-a="cam">拍一张</b><b data-a="alb">相册</b>';
+    box.innerHTML=h;
+  }
+  function mdAttach(rec,p){
+    return mdPut({id:String(rec.id),blob:p.blob,mime:'image/jpeg',w:p.w,h:p.h,bytes:p.bytes,at:Date.now()})
+      .then(function(){ rec.p=1; save(); paint(); tkRender(); toast('票据挂上了'); })
+      .catch(function(err){ tkRender(); yxSay('票据没挂上 · '+mdWhy(err)); });
+  }
+  function mdPick(file){
+    if(!file) return;
+    if(file.type&&!/^image\//.test(file.type)){ toast('这个不是照片'); return; }
+    tkBusy=true; tkRender();
+    mdCompress(file).then(function(p){
+      tkBusy=false;
+      if(padMode==='edit'&&editing){ mdAttach(editing,p); return; }
+      pendPhoto=p; tkRender();
+    }).catch(function(err){
+      tkBusy=false; tkRender();
+      if(err&&err.tooBig) yxSay('这张太大，压不进 300KB');
+      else yxSay('这张照片读不出来，换一张试试');
+    });
+  }
+
+  function pvClose(){
+    var v=el('pv'); v.classList.remove('on'); v.setAttribute('aria-hidden','true');
+    if(pvUrl){ try{ URL.revokeObjectURL(pvUrl); }catch(e){} pvUrl=null; }
+    pvRow=null; pvArm=0; clearTimeout(pvArmT);
+    try{ el('pvImg').removeAttribute('src'); }catch(e){}
+    el('pvDel').textContent='删';
+  }
+  function showPhoto(blob,cap,rec){
+    if(pvUrl){ try{ URL.revokeObjectURL(pvUrl); }catch(e){} }
+    pvUrl=URL.createObjectURL(blob); pvRow=rec||null;
+    el('pvImg').src=pvUrl;
+    el('pvCap').textContent=cap||'';
+    el('pvDel').style.display=rec?'':'none';
+    el('pvDel').textContent='删'; pvArm=0; clearTimeout(pvArmT);
+    var v=el('pv'); v.classList.add('on'); v.setAttribute('aria-hidden','false');
+  }
+  function openPhoto(rec){
+    mdGet(rec.id).then(function(row){
+      if(!row||!row.blob){
+        if(rec.p){ delete rec.p; save(); paint(); }
+        yxSay('这张票据不在了');
+        return;
+      }
+      showPhoto(row.blob,(cn(rec.d)+' '+hmShow(rec.t)+(rec.w?' · '+rec.w:'')),rec);
+    }).catch(function(err){ yxSay('票据读不出来 · '+mdWhy(err)); });
+  }
+  function dropPhoto(rec,after){
+    mdDel(rec.id).catch(function(){}).then(function(){ after?after():null; });
+  }
+
+  el('tk').addEventListener('click',function(e){
+    var b=e.target.closest('b'); if(!b||tkBusy) return;
+    var a=b.getAttribute('data-a'), rec=tkRec();
+    if(a==='cam'){ el('cam').click(); return; }
+    if(a==='alb'){ el('alb').click(); return; }
+    if(a==='view'){
+      if(tkPend()) showPhoto(pendPhoto.blob,'还没记下 · 这张票据',null);
+      else if(rec) openPhoto(rec);
+      return;
+    }
+    if(a==='del'){
+      if(tkPend()){ pendPhoto=null; tkRender(); toast('票据不挂了'); return; }
+      if(!rec) return;
+      if(!tkDelArm){
+        tkDelArm=1; b.textContent='再点一下';
+        clearTimeout(tkDelT);
+        tkDelT=setTimeout(function(){ tkDelArm=0; tkRender(); },3200);
+        return;
+      }
+      tkDelArm=0; clearTimeout(tkDelT);
+      dropPhoto(rec,function(){
+        if(rec.p){ delete rec.p; save(); paint(); }
+        tkRender(); toast('票据删了');
+      });
+    }
+  });
+  el('cam').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];
+    try{ e.target.value=''; }catch(err){}
+    if(f) mdPick(f);
+  });
+  el('alb').addEventListener('change',function(e){
+    var f=e.target.files&&e.target.files[0];
+    try{ e.target.value=''; }catch(err){}
+    if(f) mdPick(f);
+  });
+  el('pvClose').addEventListener('click',pvClose);
+  el('pv').addEventListener('click',function(e){ if(e.target===el('pv')) pvClose(); });
+  el('pvDel').addEventListener('click',function(){
+    if(!pvRow) return;
+    if(!pvArm){
+      pvArm=1; el('pvDel').textContent='再点一下';
+      clearTimeout(pvArmT);
+      pvArmT=setTimeout(function(){ pvArm=0; el('pvDel').textContent='删'; },3200);
+      return;
+    }
+    pvArm=0; clearTimeout(pvArmT);
+    var rec=pvRow;
+    dropPhoto(rec,function(){
+      if(rec.p){ delete rec.p; save(); paint(); }
+      pvClose(); tkRender(); toast('票据删了');
+    });
+  });
 
   /* 删掉一笔之后，三秒半内还能捞回来 */
   var lastDel=null, undoT=null;
@@ -813,11 +1067,16 @@ body{
     var k=-1;
     for(var i=0;i<items.length;i++){ if(String(items[i].id)===id){ k=i; break; } }
     if(k<0) return;
+    /* 上一条还没撤回就被新删的，票据照片顺手清掉，不留孤儿 */
+    if(lastDel&&lastDel.rec&&lastDel.rec.p) mdDel(lastDel.rec.id).catch(function(){});
     lastDel={rec:items[k], at:k};
     items.splice(k,1); save(); paint();
     var n=el('undo'); n.classList.add('on');
     clearTimeout(undoT);
-    undoT=setTimeout(function(){ lastDel=null; n.classList.remove('on'); },4000);
+    undoT=setTimeout(function(){
+      if(lastDel&&lastDel.rec&&lastDel.rec.p) mdDel(lastDel.rec.id).catch(function(){});
+      lastDel=null; n.classList.remove('on');
+    },4000);
   }
   function undoDel(){
     if(!lastDel) return;
@@ -864,6 +1123,8 @@ body{
       if(!row) return;
       var r=row, amt=dx, lk=lock;
       row=null;
+      /* 相框记号算它自己的：点一下看票据，不参与双击改账 */
+      if(e.target.closest&&e.target.closest('.ph')) return;
       if(lk==='x'){
         if(amt<=-118){
           sw.style.transition='transform .2s ease,opacity .2s ease';
@@ -891,6 +1152,14 @@ body{
       tidy(row); row=null;
     });
   })();
+
+  /* 点行尾的小相框：看这张票据 */
+  list.addEventListener('click',function(e){
+    var m=e.target.closest('.ph'); if(!m) return;
+    var id=m.getAttribute('data-ph');
+    var rec=items.filter(function(o){ return String(o.id)===id; })[0];
+    if(rec) openPhoto(rec);
+  });
 
   el('add').addEventListener('click',function(e){ e.stopPropagation(); openPad('new'); });
   veil.addEventListener('click',function(){ if(Date.now()<veilLock) return; close(); });

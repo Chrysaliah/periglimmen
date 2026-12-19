@@ -99,7 +99,7 @@
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="bkV"></div>
 <div id="bk" aria-hidden="true"><div id="bkIn"></div></div>
-<input id="bkFile" type="file" accept=".json,application/json" style="display:none">
+<input id="bkFile" type="file" accept=".json,.zip,application/json,application/zip" style="display:none">
 <iframe id="fj" srcdoc="&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;zh-CN&quot;&gt;
 &lt;head&gt;
@@ -962,7 +962,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   /* ============ 整本：把四样收进一个文件，也能从文件还回来 ============ */
   (function(){
     var K={jian:'yejian_v3',mai:'yexiday_v1',ke:'yexike_v1',bei:'yexibei_v1',budget:'yexibei_budget'};
-    var LBL={jian:'笺',mai:'脉',ke:'刻',bei:'贝'};
+    var LBL={jian:'笺',mai:'脉',ke:'刻',bei:'贝',piao:'票据'};
     var UNIT={jian:'段',mai:'天',ke:'条',bei:'笔'};
     var ALL=['jian','mai','ke','bei','budget'];
     var bkEl=document.getElementById('bk'), bkV=document.getElementById('bkV'),
@@ -978,6 +978,150 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     function row(k,val){ var r=mk('div','bk-line'); r.appendChild(mk('span',null,LBL[k])); r.appendChild(mk('em',null,val)); return r; }
     function pad2(n){ return (n<10?'0':'')+n; }
     function fmtTime(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+
+    /* ---------- 票据照片 ----------
+       照片只进 IndexedDB（键是那笔账的 id），localStorage 里只有 p 标记。
+       备份不把照片转 base64 塞 JSON（体积再涨三成、几十张就打不开），
+       而是打成一个 zip：里面 backup.json 与原来完全同格式，只多一段 media 清单，
+       照片按 receipts/<id>.jpg 原样放进去。zip 只存不压——JPEG 已经压过。 */
+    var MD_DB='yexibei_media', MD_STORE='r', mdDb=null, mdBad=false;
+    function mdOpen(){
+      if(mdDb) return Promise.resolve(mdDb);
+      return new Promise(function(res,rej){
+        if(mdBad||!window.indexedDB){ mdBad=true; rej(new Error('noidb')); return; }
+        var r;
+        try{ r=indexedDB.open(MD_DB,1); }catch(e){ mdBad=true; rej(e); return; }
+        r.onupgradeneeded=function(){
+          try{ if(!r.result.objectStoreNames.contains(MD_STORE)) r.result.createObjectStore(MD_STORE,{keyPath:'id'}); }catch(e){}
+        };
+        r.onsuccess=function(){
+          mdDb=r.result;
+          try{ mdDb.onversionchange=function(){ try{ mdDb.close(); }catch(e){} mdDb=null; }; }catch(e){}
+          res(mdDb);
+        };
+        r.onerror=function(){ mdBad=true; rej(r.error||new Error('idb')); };
+        r.onblocked=function(){ mdBad=true; rej(new Error('blocked')); };
+      });
+    }
+    function mdWhy(e){
+      var n=(e&&e.name)||'';
+      if(n==='QuotaExceededError'||n==='NS_ERROR_DOM_QUOTA_REACHED'||(e&&e.code===22)) return '浏览器存储满了';
+      if(!window.indexedDB||n==='SecurityError'||n==='InvalidStateError'||n==='NotFoundError') return '这台机器不让存照片';
+      return '照片没存进浏览器';
+    }
+    function mdAll(){
+      return mdOpen().then(function(db){
+        return new Promise(function(res,rej){
+          var tx;
+          try{ tx=db.transaction(MD_STORE,'readonly'); }catch(e){ rej(e); return; }
+          var rq=tx.objectStore(MD_STORE).getAll();
+          rq.onsuccess=function(){ res(rq.result||[]); };
+          rq.onerror=function(){ rej(rq.error||new Error('idb')); };
+        });
+      });
+    }
+    function mdPutRows(list){
+      return mdOpen().then(function(db){
+        return new Promise(function(res){
+          var done=0, fail=0, why='', i=0;
+          function one(){
+            if(i>=list.length){ res({done:done,fail:fail,why:why}); return; }
+            var it=list[i++], tx;
+            try{
+              tx=db.transaction(MD_STORE,'readwrite');
+              tx.objectStore(MD_STORE).put({id:String(it.id),blob:new Blob([it.data],{type:it.mime||'image/jpeg'}),
+                mime:it.mime||'image/jpeg',w:it.w,h:it.h,bytes:it.bytes,at:Date.now()});
+            }catch(e){ fail++; why=mdWhy(e); one(); return; }
+            tx.oncomplete=function(){ done++; one(); };
+            tx.onerror=function(){ fail++; why=mdWhy(tx.error); one(); };
+            tx.onabort=function(){ fail++; why=mdWhy(tx.error); one(); };
+          }
+          one();
+        });
+      }).catch(function(e){ return {done:0,fail:list.length,why:mdWhy(e)}; });
+    }
+    function mdClear(){
+      return mdOpen().then(function(db){
+        return new Promise(function(res,rej){
+          var tx;
+          try{ tx=db.transaction(MD_STORE,'readwrite'); tx.objectStore(MD_STORE).clear(); }
+          catch(e){ rej(e); return; }
+          tx.oncomplete=function(){ res(1); };
+          tx.onerror=function(){ rej(tx.error||new Error('idb')); };
+          tx.onabort=function(){ rej(tx.error||new Error('idb')); };
+        });
+      });
+    }
+
+    /* zip：只存不压 */
+    var crcTable=null;
+    function crc32(u8){
+      if(!crcTable){
+        crcTable=new Uint32Array(256);
+        for(var n=0;n<256;n++){
+          var c=n;
+          for(var k=0;k<8;k++) c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);
+          crcTable[n]=c>>>0;
+        }
+      }
+      var c=0xFFFFFFFF;
+      for(var i=0;i<u8.length;i++) c=crcTable[(c^u8[i])&255]^(c>>>8);
+      return (c^0xFFFFFFFF)>>>0;
+    }
+    function zipMake(files){
+      var now=new Date();
+      var dt=((now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1))&0xFFFF;
+      var dd=(((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate())&0xFFFF;
+      var enc=new TextEncoder(), parts=[], cd=[], off=0;
+      files.forEach(function(f){
+        var name=enc.encode(f.name), data=f.data, crc=crc32(data), n=data.length;
+        var lh=new Uint8Array(30+name.length), lv=new DataView(lh.buffer);
+        lv.setUint32(0,0x04034b50,true); lv.setUint16(4,20,true); lv.setUint16(6,0x0800,true);
+        lv.setUint16(8,0,true); lv.setUint16(10,dt,true); lv.setUint16(12,dd,true);
+        lv.setUint32(14,crc,true); lv.setUint32(18,n,true); lv.setUint32(22,n,true);
+        lv.setUint16(26,name.length,true); lv.setUint16(28,0,true);
+        lh.set(name,30);
+        parts.push(lh,data);
+        var ch=new Uint8Array(46+name.length), cv=new DataView(ch.buffer);
+        cv.setUint32(0,0x02014b50,true); cv.setUint16(4,20,true); cv.setUint16(6,20,true);
+        cv.setUint16(8,0x0800,true); cv.setUint16(10,0,true);
+        cv.setUint16(12,dt,true); cv.setUint16(14,dd,true);
+        cv.setUint32(16,crc,true); cv.setUint32(20,n,true); cv.setUint32(24,n,true);
+        cv.setUint16(28,name.length,true); cv.setUint16(30,0,true); cv.setUint16(32,0,true);
+        cv.setUint16(34,0,true); cv.setUint16(36,0,true); cv.setUint32(38,0,true);
+        cv.setUint32(42,off,true);
+        ch.set(name,46);
+        cd.push(ch);
+        off+=lh.length+n;
+      });
+      var cdSize=cd.reduce(function(a,b){ return a+b.length; },0);
+      var end=new Uint8Array(22), ev=new DataView(end.buffer);
+      ev.setUint32(0,0x06054b50,true); ev.setUint16(4,0,true); ev.setUint16(6,0,true);
+      ev.setUint16(8,files.length,true); ev.setUint16(10,files.length,true);
+      ev.setUint32(12,cdSize,true); ev.setUint32(16,off,true); ev.setUint16(20,0,true);
+      return new Blob(parts.concat(cd,[end]),{type:'application/zip'});
+    }
+    function zipRead(buf){
+      var u8=new Uint8Array(buf), dv=new DataView(buf), len=u8.length;
+      var eocd=-1, min=Math.max(0,len-66000);
+      for(var i=len-22;i>=min;i--){ if(dv.getUint32(i,true)===0x06054b50){ eocd=i; break; } }
+      if(eocd<0) throw new Error('zip');
+      var num=dv.getUint16(eocd+10,true), p=dv.getUint32(eocd+16,true), out=[];
+      for(var k=0;k<num;k++){
+        if(p+46>len||dv.getUint32(p,true)!==0x02014b50) throw new Error('zip');
+        var method=dv.getUint16(p+10,true), usize=dv.getUint32(p+24,true);
+        var nl=dv.getUint16(p+28,true), el=dv.getUint16(p+30,true), cl=dv.getUint16(p+32,true);
+        var lo=dv.getUint32(p+42,true);
+        if(lo+30>len) throw new Error('zip');
+        var name=new TextDecoder().decode(u8.subarray(p+46,p+46+nl));
+        if(method!==0) throw new Error('zipmethod');
+        var lh=dv.getUint16(lo+26,true), le=dv.getUint16(lo+28,true), ds=lo+30+lh+le;
+        out.push({name:name,data:u8.subarray(ds,ds+usize)});
+        p+=46+nl+el+cl;
+      }
+      return out;
+    }
+
 
     /* ---------- 读现在的：读不出来就是读不出来，不当空 ---------- */
     function raw(key){ try{ return {ok:true,v:localStorage.getItem(key)}; }catch(e){ return {ok:false,e:e}; } }
@@ -1136,9 +1280,20 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
           if(isFinite(bv2)&&bv2>0){ budget=bv2; budgetText=String(bv2); }
         }
         var data={jian:j.clean.data,mai:m.clean.data,ke:{r:k.clean.data},bei:{i:b.clean.data,budget:budget}};
+        /* 票据清单：只是名字与尺寸，照片本体在 zip 里；纯文字备份没有这一段 */
+        var media=null;
+        if(o.media&&typeof o.media==='object'&&Array.isArray(o.media.receipts)){
+          media=[];
+          o.media.receipts.forEach(function(r){
+            if(r&&r.id!=null&&typeof r.file==='string'&&r.file)
+              media.push({id:String(r.id),file:r.file,mime:String(r.mime||'image/jpeg'),
+                          w:+r.w||0,h:+r.h||0,bytes:+r.bytes||0});
+          });
+          if(!media.length) media=null;
+        }
         var counts=countOf(data);
         if(!counts.jian&&!counts.mai&&!counts.ke&&!counts.bei&&!(budget>0)) return {err:'这份备份是空的'};
-        return {kind:'new',at:o.exportedAt,data:data,counts:counts,
+        return {kind:'new',at:o.exportedAt,data:data,counts:counts,media:media,
                 skip:j.clean.skip+m.clean.skip+k.clean.skip+b.clean.skip,
                 raw:{jian:j.text,mai:m.text,ke:k.text,bei:b.text,budget:budgetText}};
       }
@@ -1279,7 +1434,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
       }
       return bad;
     }
-    function bkWritePlan(entries,changed,mode,added,skipped){
+    function bkWritePlan(entries,changed,mode,added,skipped,plan){
       var snap={}, i, r;
       for(i=0;i<ALL.length;i++){
         r=raw(K[ALL[i]]);
@@ -1298,7 +1453,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
         try{ back=localStorage.getItem(e.key); }catch(err){ back=undefined; }
         if(back!==(e.value===null?null:e.value)){ mismatch=true; break; }
       }
-      if(!failErr&&!mismatch){ bkAfterWrite(changed,mode,added,skipped); return; }
+      if(!failErr&&!mismatch){ bkAfterWrite(changed,mode,added,skipped,plan); return; }
       var rb=bkRollback(done,snap);
       if(!rb.length){
         bkResult(isQuota(failErr)
@@ -1309,7 +1464,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
         bkResult('没退干净：'+names.join('、')+'已经变了，其余没变。先把现在的抄下来。');
       }
     }
-    function bkAfterWrite(changed,mode,added,skipped){
+    function bkAfterWrite(changed,mode,added,skipped,plan){
       var pages=[];
       changed.forEach(function(k){
         if(k==='jian') pages.push('fj');
@@ -1317,6 +1472,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
         else if(k==='ke') pages.push('fk');
         else pages.push('fb');
       });
+      if(plan&&(plan.list.length||plan.miss)) pages.push('fb');
       var msg;
       if(mode==='overwrite'){
         msg='换好了：笺 '+added.jian+' 段、脉 '+added.mai+' 天、刻 '+added.ke+' 条、贝 '+added.bei+' 笔。';
@@ -1325,8 +1481,30 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
         if(changed.indexOf('budget')>=0) msg+='\n预算用的是备份里的。';
       }
       if(skipped>0) msg+='\n跳过 '+skipped+' 条读不懂的。';
-      bkResult(msg);
-      bkReload(pages);
+      function show(note){
+        if(note) msg+=note;
+        bkResult(msg);
+        bkReload(pages);
+      }
+      function applyPhotos(){
+        if(!plan||!plan.list.length){
+          show(plan&&plan.miss?('\n有 '+plan.miss+' 张票据的照片不在这份备份里。'):'');
+          return;
+        }
+        mdPutRows(plan.list).then(function(r){
+          var note='';
+          if(r.done) note+='\n票据 '+r.done+' 张也放回来了。';
+          if(r.fail) note+='\n票据有 '+r.fail+' 张没放回来（'+r.why+'）。';
+          if(plan.miss) note+='\n还有 '+plan.miss+' 张没有照片数据。';
+          show(note);
+        });
+      }
+      /* 整本换掉时，先清掉本机原有的票据照片，免得留下对不上号的旧图 */
+      if(mode==='overwrite'){
+        mdClear().catch(function(){}).then(applyPhotos);
+        return;
+      }
+      applyPhotos();
     }
     function bkReload(ids){
       var seen={};
@@ -1349,6 +1527,32 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
         setTimeout(function(){ fin(true); },1500);
       });
     }
+    function bkJsonText(cur,media){
+      var now=new Date();
+      var withMedia=!!(media&&media.length);
+      function noP(x){
+        if(!x||typeof x!=='object'||!x.p) return x;
+        var c={}; Object.keys(x).forEach(function(k){ if(k!=='p') c[k]=x[k]; });
+        return c;
+      }
+      /* 这份备份里没有照片本体时就不带 p 标记：免得恢复到别的机器上，
+         每笔账都带一个点不开的相框。raw 与 data 两处都要剥。 */
+      var bei=cur.data.bei.i.map(noP);
+      var rawBei=cur.raw.bei;
+      if(!withMedia&&rawBei){
+        try{
+          var ro=JSON.parse(rawBei);
+          if(ro&&Array.isArray(ro.i)){ ro.i=ro.i.map(noP); rawBei=JSON.stringify(ro); }
+        }catch(e){}
+      }
+      var o={format:'periglimmen.backup',v:1,exportedAt:now.toISOString(),
+        counts:{jian:cur.counts.jian,mai:cur.counts.mai,ke:cur.counts.ke,bei:cur.counts.bei},
+        data:{jian:{n:cur.data.jian.n,s:cur.data.jian.s,p:cur.data.jian.p},mai:cur.data.mai,ke:{r:cur.data.ke.r},
+              bei:{i:bei,budget:(cur.data.bei.budget==null?null:cur.data.bei.budget)}},
+        raw:{jian:cur.raw.jian,mai:cur.raw.mai,ke:cur.raw.ke,bei:rawBei,budget:cur.raw.budget}};
+      if(withMedia) o.media={receipts:media};
+      return JSON.stringify(o);
+    }
     function bkExport(){
       bkFlush().then(function(ok){
         if(!ok){ bkResult('刚写的这段没存下来，先别备份。'); return; }
@@ -1364,19 +1568,86 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
           return;
         }
         var now=new Date();
-        var name='periglimmen-'+now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(now.getDate())+
-                 '-'+pad2(now.getHours())+pad2(now.getMinutes())+'.json';
-        var text=JSON.stringify({
-          format:'periglimmen.backup',v:1,exportedAt:now.toISOString(),
-          counts:{jian:counts.jian,mai:counts.mai,ke:counts.ke,bei:counts.bei},
-          data:{jian:{n:cur.data.jian.n,s:cur.data.jian.s,p:cur.data.jian.p},mai:cur.data.mai,ke:{r:cur.data.ke.r},
-                bei:{i:cur.data.bei.i,budget:(cur.data.bei.budget==null?null:cur.data.bei.budget)}},
-          raw:{jian:cur.raw.jian,mai:cur.raw.mai,ke:cur.raw.ke,bei:cur.raw.bei,budget:cur.raw.budget}
+        var base='periglimmen-'+now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(now.getDate())+
+                 '-'+pad2(now.getHours())+pad2(now.getMinutes());
+        var ids=[];
+        cur.data.bei.i.forEach(function(x){ if(x&&x.p&&x.id!=null) ids.push(String(x.id)); });
+        if(!ids.length){ bkSaveFile(bkJsonText(cur,null),base+'.json',cur.skipped); return; }
+        mdAll().then(function(rows){
+          var want={}; ids.forEach(function(i){ want[i]=1; });
+          var got=(rows||[]).filter(function(r){ return r&&r.blob&&want[String(r.id)]; });
+          if(!got.length){
+            bkSaveFile(bkJsonText(cur,null),base+'.json',cur.skipped,'账存好了；票据照片这次没读出来，没装进去。');
+            return;
+          }
+          bkZipOut(cur,got,base);
+        },function(){
+          bkSaveFile(bkJsonText(cur,null),base+'.json',cur.skipped,'账存好了；票据照片这次没读出来，没装进去。');
         });
-        bkSaveFile(text,name,cur.skipped);
       });
     }
-    function bkSaveFile(text,name,skipped){
+    function bkZipOut(cur,rows,base){
+      Promise.all(rows.map(function(r){
+        return Promise.resolve().then(function(){ return r.blob.arrayBuffer(); })
+          .then(function(ab){ return {r:r,ab:ab}; });
+      })).then(function(list){
+        var seen={}, media=[], files=[];
+        list.forEach(function(it){
+          var id=String(it.r.id);
+          var nm='receipts/'+id.replace(/[^0-9A-Za-z_-]/g,'_')+'.jpg';
+          var k=nm, alt=2;
+          while(seen[k]){ k=nm.replace(/\.jpg$/,'')+'-'+(alt++)+'.jpg'; }
+          seen[k]=1;
+          media.push({id:id,file:k,mime:it.r.mime||'image/jpeg',w:+it.r.w||0,h:+it.r.h||0,bytes:it.ab.byteLength});
+          files.push({name:k,data:new Uint8Array(it.ab)});
+        });
+        files.unshift({name:'backup.json',data:new TextEncoder().encode(bkJsonText(cur,media))});
+        var blob=null;
+        try{ blob=zipMake(files); }catch(e){ blob=null; }
+        if(!blob){
+          bkSaveFile(bkJsonText(cur,null),base+'.json',cur.skipped,'账存好了；照片没能装进文件。');
+          return;
+        }
+        bkSaveBlob(blob,base+'.zip',function(ok){
+          if(ok===true) bkResult('账和 '+media.length+' 张票据都装好了。',{skip:cur.skipped});
+          else if(ok==='cancel') bkResult('没存，还在。',{skip:cur.skipped});
+          else bkSaveFile(bkJsonText(cur,null),base+'.json',cur.skipped,'账存好了；照片没能装进文件，可以之后再试。');
+        });
+      },function(){
+        bkSaveFile(bkJsonText(cur,null),base+'.json',cur.skipped,'账存好了；照片没能装进文件。');
+      });
+    }
+    function bkSaveBlob(blob,name,done){
+      function dl(){
+        try{
+          var url=URL.createObjectURL(blob);
+          var a=document.createElement('a');
+          a.href=url; a.download=name; a.style.display='none';
+          document.body.appendChild(a); a.click(); a.remove();
+          setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} },10000);
+          done(true);
+        }catch(e){ done(false); }
+      }
+      var f=null;
+      try{ f=new File([blob],name,{type:blob.type||'application/zip'}); }catch(e){ f=null; }
+      if(f&&navigator.canShare&&navigator.share){
+        var can=false;
+        try{ can=navigator.canShare({files:[f]}); }catch(e){ can=false; }
+        if(can){
+          var p=null;
+          try{ p=navigator.share({files:[f],title:'叶隙备份'}); }catch(e){ p=null; }
+          if(p&&p.then){
+            p.then(function(){ done(true); }).catch(function(err){
+              if(err&&err.name==='AbortError') done('cancel'); else dl();
+            });
+            return;
+          }
+        }
+      }
+      dl();
+    }
+    function bkSaveFile(text,name,skipped,note){
+      var okMsg=note||'已经存出去了。';
       var f=null;
       try{ f=new File([text],name,{type:'application/json'}); }catch(e){ f=null; }
       if(f&&navigator.canShare&&navigator.share){
@@ -1386,18 +1657,18 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
           var p=null;
           try{ p=navigator.share({files:[f],title:'叶隙备份'}); }catch(e){ p=null; }
           if(p&&p.then){
-            p.then(function(){ bkResult('已经存出去了。',{skip:skipped}); })
+            p.then(function(){ bkResult(okMsg,{skip:skipped}); })
              .catch(function(err){
                if(err&&err.name==='AbortError') bkResult('没存，还在。',{skip:skipped});
-               else bkDownload(text,name,skipped);
+               else bkDownload(text,name,skipped,note);
              });
             return;
           }
         }
       }
-      bkDownload(text,name,skipped);
+      bkDownload(text,name,skipped,note);
     }
-    function bkDownload(text,name,skipped){
+    function bkDownload(text,name,skipped,note){
       try{
         var blob=new Blob([text],{type:'application/json'});
         var url=URL.createObjectURL(blob);
@@ -1405,21 +1676,21 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
         a.href=url; a.download=name; a.style.display='none';
         document.body.appendChild(a); a.click(); a.remove();
         setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} },10000);
-        bkResult('已经存出去了。',{skip:skipped});
-      }catch(e){ bkCopy(text,skipped); }
+        bkResult(note||'已经存出去了。',{skip:skipped});
+      }catch(e){ bkCopy(text,skipped,note); }
     }
-    function bkCopy(text,skipped){
+    function bkCopy(text,skipped,note){
       try{
         if(navigator.clipboard&&navigator.clipboard.writeText){
           navigator.clipboard.writeText(text).then(function(){
             bkResult('已经复制备份文字，粘到能存的地方就行。',{skip:skipped,json:text});
           }).catch(function(){
-            bkResult('没法直接存文件，这段文字可以全选复制。',{skip:skipped,json:text});
+            bkResult(note||'没法直接存文件，这段文字可以全选复制。',{skip:skipped,json:text});
           });
           return;
         }
       }catch(e){}
-      bkResult('没法直接存文件，这段文字可以全选复制。',{skip:skipped,json:text});
+      bkResult(note||'没法直接存文件，这段文字可以全选复制。',{skip:skipped,json:text});
     }
 
     /* ---------- 恢复 ---------- */
@@ -1440,11 +1711,12 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
         if(!ok){ bkResult('刚写的这段没存下来，先别恢复。'); return; }
         var cur=bkReadAll();
         if(!cur.ok){ bkResult('现在有记录读不出来，先不恢复。'); return; }
-        var entries, changed, added, skipped=(parsed.skip||0);
+        var entries, changed, added, skipped=(parsed.skip||0), finalBei=null;
         if(mode==='overwrite'&&parsed.kind==='new'){
           entries=bkEntriesRaw(parsed.raw,{jian:1,mai:1,ke:1,bei:1,budget:1});
           changed=['jian','mai','ke','bei','budget'];
           added=parsed.counts;
+          finalBei=parsed.data.bei.i;
         }else{
           var m=bkMerge(cur.data,parsed.data,parsed.skip);
           skipped+=(cur.skipped||0);
@@ -1456,14 +1728,33 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
           }
           changed=m.changed;
           added=m.added;
+          finalBei=m.data.bei.i;
         }
+        var plan=bkPhotoPlan(mode,finalBei,cur.data.bei.i);
+        if(plan&&!plan.list.length&&!plan.miss) plan=null;
         var bytes=0;
         entries.forEach(function(e){ bytes+=(e.value?e.value.length:0)*2+96; });
         bkSpaceEnough(bytes).then(function(enough){
-          if(!enough){ bkAskSpace(function(){ bkWritePlan(entries,changed,mode,added,skipped); }); return; }
-          bkWritePlan(entries,changed,mode,added,skipped);
+          if(!enough){ bkAskSpace(function(){ bkWritePlan(entries,changed,mode,added,skipped,plan); }); return; }
+          bkWritePlan(entries,changed,mode,added,skipped,plan);
         });
       });
+    }
+    /* 恢复票据：只给真的回到账上的 id 放照片；并进来时不覆盖已有的那张 */
+    var pendingPhotoBytes=null;
+    function bkPhotoPlan(mode,finalBei,curBei){
+      var media=parsed&&parsed.media;
+      if(!media||!media.length) return null;
+      var have={}, keep={}, list=[], miss=0;
+      (finalBei||[]).forEach(function(x){ if(x&&x.id!=null) have[String(x.id)]=1; });
+      if(mode!=='overwrite') (curBei||[]).forEach(function(x){ if(x&&x.p&&x.id!=null) keep[String(x.id)]=1; });
+      media.forEach(function(m){
+        if(!have[m.id]||keep[m.id]) return;
+        var data=pendingPhotoBytes&&pendingPhotoBytes[m.file];
+        if(!data){ miss++; return; }
+        list.push({id:m.id,mime:m.mime,w:m.w,h:m.h,bytes:data.byteLength,data:data});
+      });
+      return {list:list,miss:miss};
     }
 
     /* ---------- 抽屉 ---------- */
@@ -1475,7 +1766,15 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
       ['jian','mai','ke','bei'].forEach(function(k){
         bkIn.appendChild(row(k, fail[k]?'读不出来':((r.counts[k]||0)+' '+UNIT[k])));
       });
+      var pr=row('piao','…'); bkIn.appendChild(pr);
+      mdAll().then(function(rows){
+        var em=pr.querySelector('em');
+        if(em) em.textContent=(rows&&rows.length)?(rows.length+' 张'):'没有';
+      },function(){
+        var em=pr.querySelector('em'); if(em) em.textContent='读不出来';
+      });
       if(!r.ok) bkIn.appendChild(mk('p','bk-note','有记录读不出来，先别备份。'));
+      bkIn.appendChild(mk('p','bk-note','照片存在浏览器的票据库里，备份时一起装进那个文件。'));
       bkIn.appendChild(mk('p','bk-note','备份是明文，存到哪儿由你决定。'));
       bkIn.appendChild(sep());
       bkIn.appendChild(act('存一份到文件',bkExport));
@@ -1499,6 +1798,10 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
       }
       var c=parsed.counts;
       ['jian','mai','ke','bei'].forEach(function(k){ bkIn.appendChild(row(k,c[k]+' '+UNIT[k])); });
+      if(parsed.media&&parsed.media.length){
+        bkIn.appendChild(row('piao',parsed.media.length+' 张'));
+        if(!pendingPhotoBytes) bkIn.appendChild(mk('p','bk-note','这是文字备份，票据照片不在里面。'));
+      }
       if(parsed.kind==='legacy') bkIn.appendChild(mk('p','bk-note','这是旧版的账本备份，只有贝。'));
       if(parsed.skip>0) bkIn.appendChild(mk('p','bk-note','跳过 '+parsed.skip+' 条读不懂的。'));
       bkIn.appendChild(sep());
@@ -1543,17 +1846,40 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
       bkIn.appendChild(act('要试',retry));
       bkIn.appendChild(act('算了',bkView));
     }
-    function bkTakeText(text){
+    function bkTakeText(text,photos){
       text=String(text==null?'':text).replace(/^\uFEFF/,'').trim();
-      parsed=null;
+      parsed=null; pendingPhotoBytes=photos||null;
       if(!text){ bkResult('这份备份是空的。'); return; }
       var p=bkParse(text);
       if(p.err){ bkResult(p.err); return; }
       parsed=p; bkView();
     }
     function bkFileRead(f){
+      var isZip=false;
+      try{ isZip=/\.zip$/i.test(f.name||'')||/zip/i.test(f.type||''); }catch(e){}
+      if(isZip){
+        var fz=new FileReader();
+        fz.onload=function(){
+          var list=null;
+          try{ list=zipRead(fz.result); }
+          catch(err){
+            bkResult(err&&err.message==='zipmethod'?'这份备份用了压缩，现在读不了。':'这份文件读不出来。');
+            return;
+          }
+          var map={}, text=null;
+          list.forEach(function(e){
+            if(/(^|\/)backup\.json$/i.test(e.name)) text=new TextDecoder().decode(e.data);
+            else map[e.name]=e.data;
+          });
+          if(text==null){ bkResult('这份文件里没有账。'); return; }
+          bkTakeText(text,map);
+        };
+        fz.onerror=function(){ bkResult('这份文件读不出来。'); };
+        try{ fz.readAsArrayBuffer(f); }catch(e){ bkResult('这份文件读不出来。'); }
+        return;
+      }
       var fr=new FileReader();
-      fr.onload=function(){ bkTakeText(String(fr.result||'')); };
+      fr.onload=function(){ bkTakeText(String(fr.result||''),null); };
       fr.onerror=function(){ bkResult('这份文件读不出来。'); };
       try{ fr.readAsText(f,'utf-8'); }catch(e){ bkResult('这份文件读不出来。'); }
     }

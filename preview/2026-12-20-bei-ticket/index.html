@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>叶隙 · 贝里的票据（预览 2026-12-20）</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{font-family:"Noto Serif SC","Songti SC",Georgia,serif;-webkit-text-size-adjust:100%}
+  main{box-sizing:border-box;width:100%;max-width:1120px;margin:0 auto;padding:28px 20px 54px}
+
+  h1{margin:0 0 6px;font-weight:400;font-size:18px;line-height:1.6;letter-spacing:.04em}
+  .sub{margin:0 0 14px;font-size:12.5px;font-weight:300;line-height:1.9;letter-spacing:.03em;color:rgba(34,34,34,.56)}
+  .lead{margin:0;font-size:13px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.86)}
+
+  .facts{margin:16px 0 0;padding:13px 0 15px;border-top:1px solid rgba(34,34,34,.16);
+    border-bottom:1px solid rgba(34,34,34,.16);
+    font-size:12px;font-weight:300;line-height:1.95;letter-spacing:.03em;color:rgba(34,34,34,.66)}
+  .facts b{font-weight:400;color:rgba(34,34,34,.9)}
+
+  .group{margin:26px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:28px 24px}
+  figure{margin:0;width:390px;max-width:100%}
+  figure a{display:block;line-height:0}
+  figure img{display:block;width:100%;height:auto;border:1px solid rgba(34,34,34,.16);background:#F6F0E4}
+  figcaption{margin-top:8px}
+  figcaption b{display:block;font-weight:400;font-size:12.5px;letter-spacing:.1em;color:rgba(34,34,34,.82)}
+  figcaption span{display:block;margin-top:3px;font-size:11.5px;font-weight:300;line-height:1.85;letter-spacing:.02em;color:rgba(34,34,34,.56)}
+
+  h2{margin:34px 0 10px;font-weight:400;font-size:13px;letter-spacing:.18em;color:rgba(34,34,34,.82)}
+  p{margin:0 0 9px;font-size:12.5px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.72)}
+  ul{margin:0 0 9px;padding-left:18px}
+  li{font-size:12.5px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.72)}
+  .foot{margin:34px 0 0;padding-top:14px;border-top:1px solid rgba(34,34,34,.16);
+    font-size:12px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.7)}
+  .foot span{display:block;margin-top:6px;color:rgba(34,34,34,.46)}
+
+  @media (max-width:820px){
+    main{padding:22px 14px 42px}
+    .group{gap:24px 14px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>贝里的票据</h1>
+  <p class="sub">预览 · 2026-12-20 · 只做一条最小闭环</p>
+
+  <p class="lead">每一笔账后面可以挂一张票据照片：拍一张，或者从相册选；记下之后，行尾留一个小小的相框，点它就能看大图，看的时候也能删。照片不放进本地那 5MB 的账本里，账本里只留一个「这笔有票」的记号。</p>
+
+  <div class="facts">
+    <b>照片怎么存：</b>单独放在浏览器的图片库里，账本（localStorage）里只留一个指路标记。<br>
+    <b>入库前先压：</b>长边不超过 1600 像素、JPEG 0.72，单张压到 300KB 以内才收；压不进去、或者浏览器不让存，当场在纸面上说，不会存一半。<br>
+    <b>备份也带照片：</b>带票的账导出成一个 zip（账 + 照片原样），没有票时仍是原来那份 JSON。
+  </div>
+
+  <div class="group">
+    <figure>
+      <a href="1-pad.png"><img src="1-pad.png" alt="记一笔便签里的票据入口"></a>
+      <figcaption><b>1 · 记一笔时挂票</b><span>便签里多一行「票据」，两个动作：拍一张、相册。没有加按钮框，还是纸和字。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="2-attached.png"><img src="2-attached.png" alt="挂上票据后变成看和删"></a>
+      <figcaption><b>2 · 挂上之后</b><span>同一行换成「看 / 删」。记下之前挂的票也先留在便签里，取消就一起丢掉。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="3-mark.png"><img src="3-mark.png" alt="账目行尾的小相框"></a>
+      <figcaption><b>3 · 账目行尾的小相框</b><span>只有有票的那一笔才出现；点它看大图，双击这一行仍然是改账，两件事不打架。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="4-viewer.png"><img src="4-viewer.png" alt="票据大图"></a>
+      <figcaption><b>4 · 看大图</b><span>照片按原比例铺满能用的地方，下面一行是这笔账的日期、时间和事由。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="5-del.png"><img src="5-del.png" alt="删票要再点一下"></a>
+      <figcaption><b>5 · 删票要点两下</b><span>第一下只把「删」变成「再点一下」，三秒内不再点就退回去，避免手滑。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="6-quota.png"><img src="6-quota.png" alt="存不上时的提示"></a>
+      <figcaption><b>6 · 存不上就说</b><span>浏览器存储满、或者这台机器不让存照片时，纸面下方直接说明；那一笔账照常记下，只是没有票。</span></figcaption>
+    </figure>
+  </div>
+
+  <h2>备份与恢复：为什么是一个 zip</h2>
+  <p>账本来是一份 JSON。照片如果转成文字塞进去，体积要多三成，几十张之后这个文件就打不开了，所以没有这么做。</p>
+  <p>有票的时候，备份变成一个文件：里面一份和原来完全一样的账本 JSON，加一个照片文件夹（每张按那笔账的编号命名）。照片原样放，不再压一次。恢复时两个都认得：老 JSON 照样能恢复；新的 zip 会把账和照片一起放回来，整本换掉时也会先清掉这台机器上对不上号的旧照片。</p>
+  <p>代价说清楚：带照片的备份体积等于账本加所有照片，照片多的账本文件会比较大；生成时要把它整个放进内存，很老的手机在几百张照片时可能慢一下。另外，旧版本（还不认 zip 的那版）打不开这种文件，只能用新版恢复。</p>
+
+  <h2>这批是怎么验的</h2>
+  <ul>
+    <li>390×844、触摸操作：便签里两个入口都在，选图后能挂上，记下后账本里只有一个标记；</li>
+    <li>刷新整页后相框还在，点开能看到原图；删票两下后相框和照片一起消失；</li>
+    <li>导出得 zip，账与照片都在；清空本机后从 zip 恢复，账、标记、大图都回来了；</li>
+    <li>把图片库写入改成「已满」、把图片库关掉，两种情况纸面上都出现提示，账目上没有假相框；</li>
+    <li>照片被外部清掉、标记还在时，点开只说「这张票据不在了」，并把假相框撤掉；</li>
+    <li>五入口来回切一遍，没有报错。</li>
+  </ul>
+  <p>拍照那一步在云端只能用选文件代替，真相机、相册权限、软键盘和便签的相互影响需要真机复核；iOS 的「添加到主屏幕」后拍照同样需要在真机上看一遍。</p>
+
+  <p class="foot">
+    这批只做最小闭环：拍一张、挂到一笔账、看大图、删。不做金额识别，不做多张票据，不做票据单独一页。
+    <span>产品代码留在工作区分支，没有推 main。</span>
+  </p>
+</main>
+</body>
+</html>
