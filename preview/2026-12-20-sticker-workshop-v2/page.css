@@ -1,0 +1,81 @@
+/* 贴纸第二稿 · 预览页 */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#FBFAF6;color:#222;font-family:"Noto Serif SC",Georgia,serif;
+  font-weight:300;-webkit-font-smoothing:antialiased}
+
+.doc{max-width:1360px;margin:0 auto;padding:46px 30px 80px}
+.k{font-size:10px;letter-spacing:.26em;color:rgba(58,52,42,.44)}
+h1{margin:15px 0 0;font-weight:300;font-size:31px;letter-spacing:.14em}
+.lead{margin:13px 0 0;max-width:660px;font-size:13px;line-height:2;color:rgba(58,52,42,.76)}
+.meta{margin-top:12px;font-size:10px;letter-spacing:.12em;color:rgba(58,52,42,.38)}
+
+.panels{display:flex;gap:34px;margin-top:38px;align-items:flex-start}
+.panel{flex:1;min-width:520px;background:#F6F0E4;padding:22px 24px 24px;
+  outline:.5px solid rgba(58,52,42,.18)}
+.panel header{display:flex;align-items:baseline;padding-bottom:14px;
+  border-bottom:.5px solid rgba(58,52,42,.16)}
+.panel header b{font-weight:400;font-size:14px;letter-spacing:.18em;color:rgba(58,52,42,.86)}
+.panel header span{margin-left:auto;font-size:9px;letter-spacing:.10em;color:rgba(58,52,42,.42)}
+
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:16px 12px;margin-top:18px}
+
+.stk{margin:0;text-align:center}
+.stk-svg{display:block;width:100%;height:auto;
+  filter:drop-shadow(0 1px 2px rgba(60,48,36,.20));
+  transition:filter .18s ease,transform .18s ease}
+.stk:hover .stk-svg{filter:drop-shadow(0 6px 8px -3px rgba(60,48,36,.26));
+  transform:translateY(-1px)}
+.stk figcaption{margin-top:6px;display:flex;align-items:baseline;justify-content:center;gap:5px}
+.stk figcaption b{font-weight:300;font-size:9.5px;letter-spacing:.06em;color:rgba(58,52,42,.66)}
+.stk figcaption .no{font-family:"Cormorant Garamond",Georgia,serif;font-size:8px;
+  letter-spacing:.04em;color:rgba(58,52,42,.34);font-variant-numeric:tabular-nums}
+.stk.everyday figcaption .no{font-family:"Noto Serif SC",Georgia,serif;font-size:7.5px;
+  letter-spacing:.10em;color:rgba(58,52,42,.28)}
+
+/* 真实大小 */
+.scale{margin-top:44px;border-top:.5px solid rgba(58,52,42,.20);padding-top:24px}
+.scale h2{margin:0;font-weight:400;font-size:13px;letter-spacing:.16em}
+.scale p{margin:8px 0 0;font-size:11px;line-height:1.9;color:rgba(58,52,42,.52)}
+.smallrow{display:flex;gap:14px;flex-wrap:wrap;margin-top:18px;padding:16px;
+  background:#F6F0E4;outline:.5px solid rgba(58,52,42,.16)}
+.smallrow .stk{width:56px}
+.smallrow figcaption{display:none}
+
+/* 放在纸上 */
+.onpaper{display:flex;gap:30px;align-items:flex-start;margin-top:34px}
+.paper{position:relative;width:390px;flex:none;height:300px;background:#F6F0E4;overflow:hidden;
+  outline:.5px solid rgba(58,52,42,.16)}
+.paper::before{content:"";position:absolute;inset:0;
+  background:url("../../assets/paper.webp") center/cover no-repeat;opacity:.5}
+.paper .dt{position:absolute;left:26px;top:24px;font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:30px;letter-spacing:.01em;color:rgba(58,52,42,.80)}
+.paper .tx{position:absolute;left:26px;right:26px;top:86px;font-size:12.5px;line-height:26px;
+  color:rgba(46,42,34,.78)}
+.paper .ps1{position:absolute;left:228px;top:22px;width:92px}
+.paper .ps2{position:absolute;left:36px;top:160px;width:84px}
+.paper .ps3{position:absolute;right:26px;bottom:22px;width:104px}
+.paper .stk-svg{filter:drop-shadow(0 1px 2px rgba(60,48,36,.22))}
+.onpaper .txt{flex:1;min-width:280px;font-size:12px;line-height:2;color:rgba(58,52,42,.66)}
+.onpaper .txt b{display:block;font-weight:400;font-size:13px;letter-spacing:.14em;
+  color:rgba(58,52,42,.84);margin-bottom:10px}
+.onpaper .txt ul{margin:14px 0 0;padding:0;list-style:none}
+.onpaper .txt li{position:relative;padding-left:15px;margin-bottom:9px}
+.onpaper .txt li::before{content:"";position:absolute;left:0;top:9px;width:4px;height:4px;
+  background:rgba(58,52,42,.45)}
+
+@media(max-width:1100px){
+  .panels{flex-direction:column;gap:26px}
+  .panel{min-width:0;width:100%}
+}
+@media(max-width:640px){
+  .doc{padding:32px 16px 60px}
+  h1{font-size:24px}
+  .panel{padding:16px 14px 18px}
+  .grid{gap:12px 8px}
+  .stk figcaption b{font-size:8.5px}
+  .stk figcaption .no{display:none}
+  .smallrow .stk{width:48px}
+  .onpaper{flex-direction:column}
+  .paper{width:100%;max-width:390px}
+}
