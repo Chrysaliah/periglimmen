@@ -147,12 +147,12 @@ function addDay(y,m,d,list,fade){
 /* 这个月以前的星：远一点、淡一点，但不删 */
 function seed(){
   days=[]; stars=[];
-  /* 往前三十天：越旧越淡一点，但不删 */
-  for(var i=0;i<30;i++){
-    var dt=new Date(Date.UTC(2026,10,20+i));
+  /* 往前三个月：越旧越淡一点，但不删 */
+  for(var i=0;i<89;i++){
+    var dt=new Date(Date.UTC(2026,8,22+i));
     var y=dt.getUTCFullYear(),m=dt.getUTCMonth()+1,d=dt.getUTCDate();
-    var age=30-i;
-    var fade=age>20?.78:age>10?.86:.94;
+    var age=89-i;
+    var fade=age>60?.60:age>30?.70:age>14?.82:.92;
     var n=1+(((d*5)+m)%3),list=[];
     for(var j=0;j<n;j++){
       list.push({mood:MOODS[(d*2+j)%4],type:TYPES[(d+j)%3],tm:'',tag:''});
