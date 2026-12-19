@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>「脉」习惯打卡 · 记号方向预览 · 2026-12-19</title>
+<style>
+  :root{--paper:#FBFAF6;--ink:#222;--ink2:rgba(34,34,34,.62);--line:rgba(34,34,34,.16)}
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    font-size:15px;line-height:1.75;letter-spacing:.01em}
+  main{max-width:900px;margin:0 auto;padding:26px 20px 64px}
+  .kicker{margin:0 0 10px;font-size:11px;letter-spacing:.22em;color:var(--ink2)}
+  h1{margin:0 0 8px;font-family:"Noto Serif SC","Songti SC",Georgia,serif;
+    font-size:23px;font-weight:600;line-height:1.45;letter-spacing:.02em}
+  .sub{margin:0;color:var(--ink2);font-size:13px}
+  .note{margin:14px 0 0;padding:10px 0 0;border-top:1px solid var(--line);
+    color:var(--ink2);font-size:12.5px}
+  section{padding:26px 0 4px;border-top:1px solid var(--line);margin-top:26px}
+  h2{margin:0 0 8px;font-family:"Noto Serif SC","Songti SC",Georgia,serif;
+    font-size:18px;font-weight:600;letter-spacing:.02em}
+  h3{margin:24px 0 4px;font-size:13px;font-weight:600;letter-spacing:.08em}
+  p{margin:0 0 8px}
+  b{font-weight:600}
+  .legend{display:flex;gap:22px;flex-wrap:wrap;margin:14px 0 0;font-size:13px;color:var(--ink2)}
+  .legend span{display:inline-flex;align-items:center;gap:7px}
+  .lg{display:inline-block;background:rgba(58,52,42,.34)}
+  .lg.dot{width:5px;height:5px;border-radius:50%}
+  .lg.tick{width:2.6px;height:9px;border-radius:1px}
+  .lg.num{background:none;font-family:"Cormorant Garamond",Georgia,serif;font-size:15px;
+    letter-spacing:0;color:rgba(58,52,42,.55)}
+  .frames{display:grid;grid-template-columns:repeat(2,390px);gap:22px;justify-content:center;margin:18px 0 0}
+  @media (max-width:860px){.frames{grid-template-columns:minmax(0,1fr);justify-items:start}}
+  .fit{position:relative;overflow:hidden;border:1px solid var(--line);background:#F6F0E4}
+  .fit>div{transform-origin:0 0}
+  .cap{margin:8px 0 0;font-size:12px;line-height:1.6;color:var(--ink2)}
+  .cap b{color:var(--ink)}
+  .zrow{display:flex;align-items:flex-start;gap:18px;margin:16px 0 0;flex-wrap:wrap}
+  .zlab{flex:none;width:88px;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+  .zlab b{display:block;font-size:14px;letter-spacing:.06em;color:var(--ink)}
+  .zwrap{position:relative;overflow:hidden;background:#F6F0E4 url("../../assets/paper.webp") center/cover no-repeat}
+  .ztext{flex:1;min-width:240px;font-size:13px;line-height:1.7;color:var(--ink2)}
+  .ztext b{color:var(--ink)}
+  .facts{margin:10px 0 0;padding:0;list-style:none;font-size:13px}
+  .facts li{padding:5px 0;border-bottom:1px solid var(--line);color:var(--ink2)}
+  .facts li:last-child{border-bottom:0}
+  .facts em{font-style:normal;color:var(--ink);margin-right:6px}
+  .pick{margin:18px 0 0;padding:16px 18px;border:1px solid var(--line);background:rgba(34,34,34,.025)}
+  .pick h3{margin:0 0 6px}
+  .q{margin:14px 0 0;padding:0;list-style:none}
+  .q li{padding:7px 0;border-bottom:1px solid var(--line);font-size:13.5px}
+  .q li:last-child{border-bottom:0}
+  footer{margin-top:30px;padding-top:14px;border-top:1px solid var(--line);
+    font-size:12px;color:var(--ink2)}
+  @media print{
+    body{background:#fff}
+    main{max-width:none;padding:0}
+    section{break-inside:avoid}
+    .fit{border-color:#999}
+  }
+
+  /* ============ 月历样张（照 pages/fm.html 的尺寸与墨色） ============ */
+  .mk{width:390px;height:844px;background:#F6F0E4;position:relative;overflow:hidden}
+  .mk .wall{position:absolute;inset:0;background:#F6F0E4 url("../../assets/paper.webp") center/cover no-repeat}
+  .mk .wall:after{content:"";position:absolute;inset:0;box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+  .mk .stage{position:absolute;left:0;right:0;top:0;height:786px;display:flex;align-items:center;justify-content:center}
+  .mk .sheetwrap{width:376.4px;height:553.6px;position:relative}
+  .mk .sheet{position:absolute;left:0;top:0;width:358.8px;height:527.6px;
+    transform:scale(1.0489);transform-origin:0 0;overflow:hidden;
+    font-family:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;color:#2F3129;
+    -webkit-user-select:none;user-select:none}
+  .mk .head{position:absolute;left:8.5%;right:8.5%;top:6%;display:flex;flex-direction:column;z-index:7}
+  .mk .geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8px;
+    letter-spacing:.16em;color:rgba(58,52,42,.48);margin-bottom:8px}
+  .mk .hrow{display:flex;align-items:baseline;gap:9px;margin-top:7px}
+  .mk .sep{width:3.2px;height:3.2px;border-radius:50%;background:rgba(58,52,42,.52);flex:none;margin:2px 2px 0}
+  .mk .ttl{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:11.8px;letter-spacing:.11em;
+    color:rgba(58,52,42,.74);line-height:1}
+  .mk .yr{font-family:"Cormorant Garamond",Georgia,serif;font-size:9.6px;letter-spacing:.15em;
+    color:rgba(58,52,42,.50);line-height:1}
+  .mk .brand{position:absolute;right:8.6%;top:5.4%;z-index:7;text-align:center;white-space:nowrap;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.8px;line-height:1.7;
+    letter-spacing:.1em;color:rgba(58,52,42,.44)}
+  .mk .grid{position:absolute;left:8.5%;right:8.5%;top:17.6%;bottom:13%;z-index:5;display:flex;flex-direction:column}
+  .mk .wk{display:flex;flex:none;height:12px}
+  .mk .wk span{flex:1;text-align:left;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
+    font-size:7.4px;letter-spacing:.06em;color:rgba(58,52,42,.80)}
+  .mk .weeks{flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0;padding-top:2px}
+  .mk .wrow{flex:1 1 0;min-height:54px;display:flex}
+  .mk .cell{flex:1;position:relative;min-width:0}
+  .mk .dt{position:absolute;left:0;right:0;top:calc(50% - 17.5px);text-align:center;
+    font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:11.2px;
+    letter-spacing:.02em;color:rgba(66,55,42,.80);line-height:1}
+  .mk .cell.past .dt{color:rgba(68,57,44,.62)}
+  .mk .cell.fut .dt{color:rgba(68,57,44,.48)}
+  .mk .cell.today .dt{font-size:12.6px;top:calc(50% - 19.6px);color:rgba(58,52,42,.98)}
+  .mk .cell.today:before{content:"";position:absolute;left:50%;top:calc(50% - 5px);width:56px;height:48px;
+    margin:-24px 0 0 -28px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(closest-side,rgba(255,222,154,.74),rgba(255,228,164,.46) 36%,rgba(255,233,178,.19) 64%,rgba(255,239,194,.05) 83%,rgba(255,243,204,0) 100%)}
+  .mk .ln{position:absolute;left:0;right:0;top:calc(50% - 4.5px);text-align:center;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.5px;letter-spacing:.02em;
+    color:rgba(88,76,58,.58);line-height:1;pointer-events:none}
+  .mk .cell.past .ln{color:rgba(90,78,60,.46)}
+  .mk .cell.fut .ln{color:rgba(90,78,60,.36)}
+  .mk .cell.term .ln{color:rgba(96,84,66,.78);letter-spacing:.06em}
+  .mk .blot{position:absolute;pointer-events:none;mix-blend-mode:multiply;z-index:1}
+  .mk .blk{position:absolute;left:calc(50% - 20px);height:7.6px;display:flex;align-items:center;
+    justify-content:flex-start;padding:0 2.4px;overflow:hidden;white-space:nowrap;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;line-height:1;
+    border-radius:1.6px;mix-blend-mode:multiply;z-index:2;
+    box-shadow:inset 0 .7px 0 rgba(255,255,255,.34),inset 0 -.7px 0 rgba(68,54,38,.13),0 1px 1.1px rgba(60,48,36,.20)}
+  .mk .blk.dn{overflow:visible;background:transparent!important;color:rgba(48,52,42,.88);
+    font-size:5.2px!important;letter-spacing:.01em;box-shadow:none}
+  .mk .mnote{position:absolute;left:8.5%;bottom:3.6%;z-index:6;white-space:nowrap;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.4px;letter-spacing:.16em;
+    color:rgba(58,52,42,.44);line-height:1}
+  .mk .ruler{position:absolute;right:9%;width:30%;bottom:2.3%;height:16px;z-index:8}
+  .mk .rline{position:absolute;left:0;right:0;top:11px;height:.5px;background:rgba(120,104,80,.30)}
+  .mk .rtick{position:absolute;top:10.5px;width:.5px;height:2.5px;background:rgba(120,104,80,.30)}
+  .mk .rlab{position:absolute;top:0;width:22px;margin-left:-11px;text-align:center;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.08em;
+    color:rgba(58,52,42,.50);line-height:1}
+  .mk .rlab.on{color:rgba(58,52,42,.96)}
+  .mk .rlab.a{left:0}
+  .mk .rlab.b{left:50%}
+  .mk .rlab.c{left:100%}
+  .mk .rdot{position:absolute;top:9.5px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;
+    background:rgba(58,52,42,.72);left:50%;opacity:0}
+  .mk .nav{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;
+    justify-content:center;gap:44px;background:#F6F0E4}
+  .mk .nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
+    color:rgba(58,52,42,.46)}
+  .mk .nav b.on{color:rgba(58,52,42,.90)}
+  .mk .nav svg{width:23px;height:23px;display:block}
+
+  /* ============ 四种打卡记号 ============ */
+  /* 共同：都落在日期正上方，贴着日期那一行，不碰日期、农历、色条 */
+  .mk .mrow{position:absolute;left:50%;transform:translateX(-50%);top:8.6px;height:6px;
+    display:flex;align-items:center;gap:1.7px;z-index:3}
+  .mk .mrow i{display:block;flex:none}
+  .mk .v1 i{width:1.9px;height:1.9px;border-radius:50%;background:rgba(58,52,42,.36)}
+  .mk .v2 i{width:1.1px;height:3.9px;border-radius:.4px;background:rgba(58,52,42,.38)}
+  .mk .v3{left:auto;right:3.4px;transform:none;top:8px;display:grid;
+    grid-template-columns:repeat(2,1.6px);grid-auto-rows:1.6px;gap:1.8px 1.8px;
+    justify-items:end;align-content:start}
+  .mk .v3 i{width:1.6px;height:1.6px;border-radius:50%;background:rgba(58,52,42,.36)}
+  .mk .v4{gap:2.3px}
+  .mk .v4 i{width:2.9px;height:2.9px;border-radius:50%;background:rgba(252,247,236,.34);
+    box-shadow:inset 0 1px 1.4px rgba(255,254,249,.98),inset 0 -1px 1.5px rgba(70,56,40,.30)}
+  .mk .stk{position:absolute;right:3.2px;top:1.2px;z-index:3;
+    font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:6.2px;line-height:1;
+    letter-spacing:0;font-variant-numeric:lining-nums;color:rgba(58,52,42,.44)}
+  .mk .stk:before{content:"";display:inline-block;width:1.5px;height:1.5px;border-radius:50%;
+    background:rgba(58,52,42,.30);margin-right:2.2px;vertical-align:1.3px}
+  .mk .cell.today .stk{color:rgba(58,52,42,.50)}
+
+  /* ============ 日页样张（照 pages/fd.html 的尺寸与墨色） ============ */
+  .dk{width:390px;height:844px;background:#F6F0E4;position:relative;overflow:hidden}
+  .dk .wall{position:absolute;inset:0;background:#F6F0E4 url("../../assets/paper.webp") center/cover no-repeat}
+  .dk .wall:after{content:"";position:absolute;inset:0;box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+  .dk .stage{position:absolute;left:0;right:0;top:0;height:786px;display:flex;align-items:center;justify-content:center}
+  .dk .sheetwrap{width:376.4px;height:553.6px;position:relative}
+  .dk .sheet{position:absolute;left:0;top:0;width:358.8px;height:527.6px;transform:scale(1.0489);
+    transform-origin:0 0;overflow:hidden;font-family:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+    color:#2F3129;-webkit-user-select:none;user-select:none}
+  .dk .head{position:absolute;left:8.5%;top:6%;display:flex;flex-direction:column;z-index:7}
+  .dk .geo{font-family:"Cormorant Garamond",Georgia,serif;font-size:8.6px;letter-spacing:.16em;
+    color:rgba(58,52,42,.60);margin-bottom:7px}
+  .dk .stamp{display:block;width:58px;height:58px;margin:-4px 0 2px -3px}
+  .dk .brand{position:absolute;right:8.5%;top:6.4%;font-family:"Noto Serif SC",Georgia,serif;
+    font-weight:300;font-size:8.4px;line-height:1.7;letter-spacing:.1em;color:rgba(58,52,42,.58);
+    text-align:center}
+  .dk .dwk{position:absolute;right:8.5%;top:16.4%;text-align:right;
+    font-family:"Cormorant Garamond",Georgia,serif;font-size:9px;letter-spacing:.13em;
+    color:rgba(58,52,42,.58);line-height:1.5}
+  .dk .dwk span{font-family:"Noto Serif SC",Georgia,serif;font-size:7.6px;letter-spacing:.1em}
+  .dk .axis{position:absolute;left:5.5%;right:12%;top:31.5%;bottom:7.5%;z-index:7}
+  .dk .rail{position:absolute;left:25px;top:0;bottom:0;width:.5px;background:rgba(120,104,80,.20)}
+  .dk .hr{position:absolute;left:25px;height:.5px;width:13px;background:rgba(120,104,80,.28)}
+  .dk .hr.h2{width:8px;background:rgba(120,104,80,.19)}
+  .dk .hl{position:absolute;left:0;width:22px;text-align:right;font-family:"Cormorant Garamond",Georgia,serif;
+    font-size:8.2px;letter-spacing:0;color:rgba(58,52,42,.62);line-height:1;transform:translateY(-3.6px)}
+  .dk .noon{position:absolute;left:0;right:0;height:.5px;background:rgba(120,104,80,.12)}
+  .dk .blk{position:absolute;left:40px;display:flex;align-items:center;padding:0 7px;
+    border-radius:1px;mix-blend-mode:multiply;overflow:hidden;z-index:2}
+  .dk .blk .row{display:flex;align-items:center;gap:7px;white-space:nowrap;line-height:1}
+  .dk .blk .tm{font-family:"Cormorant Garamond",Georgia,serif;font-size:8.6px;letter-spacing:.05em;
+    color:rgba(38,32,24,.66);flex:none}
+  .dk .blk .nm{font-family:"Noto Serif SC",Georgia,serif;font-size:10.2px;letter-spacing:.02em;
+    color:rgba(38,32,24,.92);flex:none}
+  .dk .foot{position:absolute;left:8.5%;right:9%;bottom:2.2%;height:16px;z-index:12;display:flex;
+    align-items:flex-start;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.2px;
+    letter-spacing:.14em;color:rgba(96,84,66,.70)}
+  .dk .pg i{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;font-size:9.6px;
+    letter-spacing:.04em;margin:0 3px;color:rgba(80,70,54,.66)}
+  .dk .ruler{position:relative;width:36.4%;height:16px;margin-left:auto}
+  .dk .rline{position:absolute;left:0;right:0;top:11px;height:.5px;background:rgba(120,104,80,.22)}
+  .dk .rlab{position:absolute;top:0;width:22px;margin-left:-11px;text-align:center;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.2px;letter-spacing:.08em;
+    color:rgba(58,52,42,.60);line-height:1}
+  .dk .rlab.on{color:rgba(58,52,42,.88)}
+  .dk .rlab.a{left:0}
+  .dk .rlab.b{left:50%}
+  .dk .rlab.c{left:100%}
+  .dk .nav{position:absolute;left:0;right:0;bottom:0;height:58px;display:flex;align-items:center;
+    justify-content:center;gap:44px;background:#F6F0E4}
+  .dk .nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
+    color:rgba(58,52,42,.46)}
+  .dk .nav b.on{color:rgba(58,52,42,.90)}
+  .dk .nav svg{width:23px;height:23px;display:block}
+
+  /* 日页打卡区：日期下面一条，两行，一行每日、一行今日 */
+  .dk .hab{position:absolute;left:8.5%;right:8.5%;top:21%;z-index:8}
+  .dk .hrow2{display:flex;align-items:center;height:22px;gap:10px;white-space:nowrap}
+  .dk .hk{flex:none;width:15px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
+    font-size:6.8px;letter-spacing:.14em;color:rgba(58,52,42,.42);line-height:1}
+  .dk .hi{display:flex;align-items:center;flex:none;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.2px;letter-spacing:.03em;
+    color:rgba(58,52,42,.78);line-height:1}
+  .dk .hi .bx{width:5.8px;height:5px;flex:none;margin-right:2px;display:block}
+  .dk .hi .bx svg{display:block;width:5.8px;height:5px;opacity:0}
+  .dk .hi.on{color:rgba(58,52,42,.34)}
+  .dk .hi.on .bx svg{opacity:1}
+  .dk .add{display:flex;align-items:center;flex:none;font-family:"Noto Serif SC",Georgia,serif;
+    font-weight:300;font-size:7.6px;letter-spacing:.05em;color:rgba(58,52,42,.42);line-height:1}
+  .dk .add i{font-style:normal;font-size:9px;line-height:1;margin-right:2.4px;color:rgba(58,52,42,.40)}
+  .zk{font-family:"Noto Serif SC",Georgia,serif;font-size:12px;line-height:2;color:var(--ink2)}
+  .zk b{color:var(--ink)}
+</style>
+</head>
+<body>
+<main>
+  <p class="kicker">叶隙 PERIGLIMMEN · 方向预览</p>
+  <h1>脉 · 打卡记在月历上，用什么记号</h1>
+  <p class="sub">2026-12-19 · 四种月历记号 + 一版日页 · 390×844 · 同一份演示数据</p>
+  <p class="note">这一页只是静态说明，不是能点的应用；不读取也不写入你手机里的记录。演示用的是「早起、读二十页、走六千步、不喝冰、寄快递」这类日常词，没有真实日记。月历是 2026 年 12 月，今天 19 号。四种记号的计数规则一样，只换形式，方便你只看形式差别。</p>
+
+  <div class="legend">
+    <span><i class="lg dot"></i>一个记号 = 这天做成一件</span>
+    <span><i class="lg tick"></i>记号个数 = 做了几件</span>
+    <span><i class="lg num">·15</i>右上角的极小字 = 连着第几天（只连一天不写）</span>
+  </div>
+  <p class="note">怎么读：拿 19 号举例，两个记号、右上角一个小字 15，就是「今天做了两件，连着第 15 天」。四排都按这个读法。</p>
+
+  <section>
+    <h2>先看同一排日子：15–19 号，放大 1.55 倍</h2>
+    <p class="sub">四排是同一份记录：这几天分别做了 5、4、3、4、2 件，连着第 11 到 15 天。日期、农历、色条、今日光斑都在原位，记号只落在日期上方那条空带里：离日期约 3 像素，离上一行的色条约 9 像素，互不重叠；今天那格也一样，光斑的亮心和日期都空着，只碰到最外那圈几乎没有颜色。</p>
+    <div id="zooms"></div>
+  </section>
+
+  <section>
+    <h2>四种记号</h2>
+    <p class="sub">月历照现在的规矩：过去的日子，做过的色条已经被纸吸走，只剩名字和一小片洇色；今天仍是实色条。记号都在色条上方的空带里，不占色条的位置。这个月是五行；遇到六行的月份格子更矮，记号会再收 1 像素，仍然留得住。</p>
+    <div class="frames" id="frames"></div>
+  </section>
+
+  <section>
+    <h2>日页：打卡区长什么样</h2>
+    <p class="sub">只做我推荐的这一版。它常驻在日期下面、时间轴上面，占两行；时间轴的上端往下让出约 50 像素，24 小时的刻度略密一点（每小时约 17 像素，原来约 20）。</p>
+    <div class="frames" id="dayframe"></div>
+    <ul class="facts" style="margin-top:16px">
+      <li><em>每日那一行</em>四件事天天在，位置固定；做没做都看得见，不会因为没做就消失。</li>
+      <li><em>勾掉之后</em>字退到纸里，淡到只剩一层影，前面留一道很轻的勾；没有红点、没有删除线、没有边框、没有投影，也不挪位置。</li>
+      <li><em>临时的事项</em>当天在第二行写一行，前面留同样的勾位；第二天不跟过去。加的时候只多一道很细的下划线，不加按钮块。</li>
+      <li><em>和月历的关系</em>这一页勾了几件，月历那格就记几个记号；连着有勾的天数，就是右上角那个小字。</li>
+    </ul>
+  </section>
+
+  <section>
+    <h2>我怎么看</h2>
+    <div class="pick">
+      <h3>我推荐乙 · 短竖</h3>
+      <p>小点在 45px 的格子里容易连成一条虚线，一眼看过去像“有/没有”，数不清几件。短竖是一根一根的，四根、五根一眼能数；竖着的笔画也和下面横着的色条分得开，不会被读成同一种东西。</p>
+      <p>右上角那个连续天数，四种都用了同一种小字。它很小，凑近才读得出；它的用处是扫一眼知道这条还连着、第几天，不是给远处看的。要是嫌它多，可以只保留记号、不写数字，但那样就看不出“连续了几天”，只剩“连着没断”。</p>
+      <p>丙的角记最不占地方，但一簇小点在真机 1 倍大小下容易糊成一小块，六件的日子尤其难数。丁的压痕最安静，也最像纸，但白天在手机上几乎看不见，只能靠“有没有”判断，数不出几件。</p>
+    </div>
+    <ul class="q">
+      <li>要你定第一件：月历上用哪一种记号（甲 点 / 乙 短竖 / 丙 角记 / 丁 压痕）。</li>
+      <li>要你定第二件：连续天数用不用这枚小字；不用的话，我就只画记号。</li>
+      <li>日页这版先按乙配；等你定了记号，日页的勾也按同一支笔顺下来，不另起一套。</li>
+    </ul>
+  </section>
+
+  <footer>这一轮只定形式，没有动产品代码，线上还是原样。这一页不注册缓存、不进预览壳，也不读写你的记录。</footer>
+</main>
+
+<script>
+/* ================= 演示数据：2026 年 12 月 ================= */
+/* c = 这天勾了几件；s = 连着第几天；b = 那天的色条[开始分,结束分,名字,颜色] */
+const DATA={
+  1:{c:2,s:1,b:[[550,600,'整理','#E3CD9E'],[1260,1300,'读书','#D8C3AC']]},
+  2:{c:1,s:2,b:[[450,490,'走路','#B6CBC6']]},
+  3:{c:3,s:3,b:[[480,520,'走路','#B6CBC6'],[840,930,'整理','#D6D2BC'],[1230,1290,'读书','#D8C3AC']]},
+  4:{c:0,s:0,b:[]},
+  5:{c:2,s:1,b:[[460,500,'走路','#B6CBC6'],[1170,1210,'煮饭','#D9B6A8']]},
+  6:{c:3,s:2,b:[[600,660,'整理','#E3CD9E'],[1270,1320,'读书','#D8C3AC']]},
+  7:{c:4,s:3,b:[[440,480,'走路','#B6CBC6'],[750,780,'煮饭','#D9B6A8'],[1200,1260,'写字','#D8C3AC']]},
+  8:{c:4,s:4,b:[[450,485,'走路','#B6CBC6'],[900,960,'整理','#D6D2BC'],[1260,1310,'读书','#D8C3AC']]},
+  9:{c:3,s:5,b:[[490,530,'走路','#B6CBC6'],[1220,1280,'写字','#D8C3AC']]},
+  10:{c:5,s:6,b:[[430,470,'走路','#B6CBC6'],[600,660,'整理','#E3CD9E'],[1080,1120,'煮饭','#D9B6A8'],[1260,1290,'读书','#D8C3AC']]},
+  11:{c:4,s:7,b:[[440,480,'走路','#B6CBC6'],[840,900,'整理','#D6D2BC'],[1260,1320,'读书','#D8C3AC']]},
+  12:{c:3,s:8,b:[[540,580,'走路','#B6CBC6'],[1230,1290,'写字','#D8C3AC']]},
+  13:{c:4,s:9,b:[[480,520,'走路','#B6CBC6'],[630,690,'整理','#E3CD9E'],[1260,1320,'读书','#D8C3AC']]},
+  14:{c:4,s:10,b:[[450,490,'走路','#B6CBC6'],[960,1020,'整理','#D6D2BC'],[1200,1260,'写字','#D8C3AC']]},
+  15:{c:5,s:11,b:[[430,470,'走路','#B6CBC6'],[570,610,'整理','#E3CD9E'],[900,940,'煮饭','#D9B6A8'],[1260,1320,'读书','#D8C3AC']]},
+  16:{c:4,s:12,b:[[450,480,'走路','#B6CBC6'],[720,760,'煮饭','#D9B6A8'],[1230,1280,'读书','#D8C3AC']]},
+  17:{c:3,s:13,b:[[500,540,'走路','#B6CBC6'],[1260,1300,'写字','#D8C3AC']]},
+  18:{c:4,s:14,b:[[440,480,'走路','#B6CBC6'],[660,720,'整理','#E3CD9E'],[1200,1260,'读书','#D8C3AC']]},
+  19:{c:2,s:15,b:[[440,485,'走路','#B6CBC6'],[1240,1330,'写字','#D8C3AC']]}
+};
+const LUNAR=['廿三','廿四','廿五','廿六','廿七','廿八','大雪','三十','冬月','初二','初三','初四','初五','初六','初七','初八','初九','初十','十一','十二','十三','冬至','十五','十六','十七','十八','十九','二十','廿一','廿二','廿三'];
+const TERM={7:1,22:1};
+const TODAY=19;
+
+/* 颜色加深（照 fm.html 的 shade） */
+function shade(h,f){
+  if(!h||h[0]!=='#') return h;
+  const n=parseInt(h.slice(1),16);
+  const cl=v=>Math.max(0,Math.min(255,Math.round(v*(1+f))));
+  return '#'+[cl((n>>16)&255),cl((n>>8)&255),cl(n&255)].map(v=>v.toString(16).padStart(2,'0')).join('');
+}
+function rnd(seed){ const x=Math.sin(seed*12.9898+seed*0.7317)*43758.5453; return x-Math.floor(x); }
+
+/* 色条做完之后洇在纸上的那一团（照 fm.html，只留演示要用的两个落点） */
+function blotOf(hex,seed,slot,spread,zone,big){
+  const g=Math.min(1.55,0.92+(spread||0)*0.9+((big||1)-1)*0.22);
+  const r1=rnd(seed),r2=rnd(seed+1.7),r3=rnd(seed+3.3),r4=rnd(seed+5.1),r5=rnd(seed+8.2),r6=rnd(seed+11.6);
+  const d=document.createElement('div'); d.className='blot';
+  let w,h,LX,TY;
+  if(zone==='near'){
+    w=Math.min(26,(13+r3*8)*g); h=w*(.6+r4*.45); LX=9+r1*13; TY=33+r2*20;
+  }else{
+    w=Math.min(28,(14+r3*10)*g); h=w*(.6+r4*.45);
+    const A=[[0,6],[30,5],[0,62],[26,64],[-2,32],[31,31],[10,2],[20,74]];
+    const a=A[Math.floor(r6*8)%8];
+    LX=Math.max(-2,Math.min(42-w*.5,a[0]+(r1-.5)*5)); TY=a[1]+(r2-.5)*5;
+  }
+  d.style.width=w.toFixed(1)+'px'; d.style.height=h.toFixed(1)+'px';
+  d.style.left=LX.toFixed(1)+'px'; d.style.top=TY.toFixed(1)+'%';
+  const c=shade(hex,.18).replace('#','');
+  const R=parseInt(c.slice(0,2),16),G=parseInt(c.slice(2,4),16),B=parseInt(c.slice(4,6),16);
+  d.style.background='rgba('+R+','+G+','+B+','+(0.17+r5*0.11).toFixed(2)+')';
+  d.style.borderRadius=(38+r4*32).toFixed(0)+'% '+(44+r3*30).toFixed(0)+'% '+(48+r1*28).toFixed(0)+'% '+(40+r2*32).toFixed(0)+'%';
+  d.style.filter='blur('+(2.2+r5*1.4).toFixed(1)+'px)';
+  return d;
+}
+
+/* 一个日期格。v=0 不画记号，v=1..4 四种形式 */
+function buildCell(day,v){
+  const cell=document.createElement('div');
+  cell.className='cell'+(day<TODAY?' past':(day>TODAY?' fut':' today'));
+  if(TERM[day]) cell.classList.add('term');
+  const dt=document.createElement('div'); dt.className='dt'; dt.textContent=day; cell.appendChild(dt);
+  const ln=document.createElement('div'); ln.className='ln'; ln.textContent=LUNAR[day-1]; cell.appendChild(ln);
+
+  const rec=DATA[day]||{c:0,s:0,b:[]};
+  const blocks=rec.b||[];
+  if(blocks.length){
+    const doneN=blocks.length;
+    const spread=Math.min(doneN,10)*0.055;
+    if(day!==TODAY && (doneN>=4 || (doneN>0 && blocks.length>=2))){
+      const wc=blocks[0][3];
+      const cc=shade(wc,-.12).replace('#','');
+      const R=parseInt(cc.slice(0,2),16),G=parseInt(cc.slice(2,4),16),B=parseInt(cc.slice(4,6),16);
+      const wash=document.createElement('div'); wash.className='blot';
+      wash.style.left='-3px'; wash.style.right='-3px';
+      wash.style.top=(doneN===blocks.length&&blocks.length>=2?'27%':'33%'); wash.style.bottom='3%';
+      wash.style.borderRadius='48% 52% 46% 54% / 52% 46% 54% 48%';
+      wash.style.background='rgba('+R+','+G+','+B+','+((doneN===blocks.length&&blocks.length>=2?0.13:0.10)+Math.min(doneN,10)*0.018).toFixed(2)+')';
+      wash.style.filter='blur('+(8+spread*3).toFixed(1)+'px)';
+      cell.appendChild(wash);
+    }
+    blocks.slice(0,4).forEach((bk,i)=>{
+      const mins=Math.max(20,bk[1]-bk[0]);
+      const seg=(bk[2]||'').split(/[，,。·、：:\s]/)[0];
+      const label=seg.length>5?seg.slice(0,5):seg;
+      const G={h:7.6,p:7.2,y0:4.2,a:6.3,b:6.1,c:5.9,d:5.7};
+      const fs=label.length<=2?G.a:(label.length===3?G.b:(label.length===4?G.c:G.d));
+      const wTime=20+26.9*Math.pow(Math.min(1,mins/720),0.68);
+      const wText=label.length?label.length*fs*1.04+6:0;
+      const w0=Math.min(41,Math.max(wTime,wText));
+      const c=shade(bk[3]||'#C9D6BF',-.06);
+      const el=document.createElement('div');
+      el.className='blk';
+      el.style.width=w0.toFixed(1)+'px';
+      el.style.top='calc(50% + '+(G.y0+i*G.p).toFixed(1)+'px)';
+      el.style.height=G.h+'px';
+      const hx=c.replace('#','');
+      const rp=parseInt(hx.slice(0,2),16),gp=parseInt(hx.slice(2,4),16),bp=parseInt(hx.slice(4,6),16);
+      const al=(day>TODAY?.70:.80);
+      if(day===TODAY){
+        el.style.background='rgba('+rp+','+gp+','+bp+','+al.toFixed(2)+')';
+        el.style.color='rgba(48,52,42,.95)';
+        el.style.fontSize=fs+'px';
+        el.textContent=label;
+      }else{
+        el.classList.add('dn');
+        el.style.fontSize='5.2px';
+        el.textContent=label;
+        cell.insertBefore(blotOf(bk[3],day*37.3+i*11.9+12*3.1,i,spread,bk[0]<720?'rim':'near',mins>=60?(mins>=120?1.85:1.5):1),cell.lastChild);
+      }
+      cell.appendChild(el);
+    });
+  }
+
+  if(v&&rec.c) addMarks(cell,v,rec.c,rec.s);
+  return cell;
+}
+
+/* 四种记号：计数靠记号个数，连续靠记号右边的小字 */
+function addMarks(cell,v,c,s){
+  const row=document.createElement('div');
+  row.className='mrow v'+v+(v===3?' v3row':'');
+  const n=Math.min(c,6);
+  for(let i=0;i<n;i++) row.appendChild(document.createElement('i'));
+  cell.appendChild(row);
+  if(s>=2){
+    const st=document.createElement('em'); st.className='stk'; st.textContent=s; cell.appendChild(st);
+  }
+}
+
+/* 整张月历 */
+function buildMonth(v){
+  const wrap=document.createElement('div'); wrap.className='mk';
+  wrap.innerHTML=
+    '<div class="wall"></div>'+
+    '<div class="stage"><div class="sheetwrap"><div class="sheet">'+
+      '<div class="head"><div class="geo">N 26°48′ · E 112°07′</div>'+
+        '<div class="hrow"><span class="ttl">12 月</span><span class="sep"></span><span class="yr">2026</span></div></div>'+
+      '<div class="brand">叶<br>隙</div>'+
+      '<div class="grid"><div class="wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>'+
+      '<div class="weeks"></div></div>'+
+      '<div class="mnote">记了 18 张</div>'+
+      '<div class="ruler"><div class="rline"></div><div class="rdot"></div>'+
+        '<span class="rlab a">年</span><span class="rlab b on">月</span><span class="rlab c">日</span></div>'+
+    '</div></div></div>'+
+    '<div class="nav">'+NAV+'</div>';
+  const weeks=wrap.querySelector('.weeks');
+  const lead=2;
+  let day=1;
+  for(let r=0;r<5;r++){
+    const row=document.createElement('div'); row.className='wrow';
+    for(let c=0;c<7;c++){
+      const idx=r*7+c;
+      if(idx>=lead&&day<=31){ row.appendChild(buildCell(day,v)); day++; }
+      else row.appendChild(document.createElement('div')).className='cell';
+    }
+    weeks.appendChild(row);
+  }
+  return wrap;
+}
+
+/* 只有一条五个日子的放大排 */
+function buildZoom(v){
+  const wrap=document.createElement('div'); wrap.className='mk';
+  wrap.style.cssText='width:329px;height:124px;background:transparent';
+  wrap.innerHTML='<div class="stage" style="position:relative;height:124px;display:block">'+
+    '<div class="sheet" style="width:212.5px;height:70.4px;transform:scale(1.55);overflow:visible">'+
+    '<div class="weeks" style="display:flex;position:absolute;left:0;top:0;width:212.5px;padding:0"></div>'+
+    '</div></div>';
+  const weeks=wrap.querySelector('.weeks');
+  const row=document.createElement('div'); row.className='wrow';
+  row.style.cssText='display:flex;height:70.4px;width:212.5px;flex:none';
+  for(let d=15;d<=19;d++) row.appendChild(buildCell(d,v));
+  weeks.appendChild(row);
+  return wrap;
+}
+
+const NAV='<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg></b>'+
+'<b class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg></b>'+
+'<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/></svg></b>'+
+'<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg></b>'+
+'<b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg></b>';
+
+const TICK='<svg viewBox="0 0 6 5" fill="none" stroke="rgba(58,52,42,.52)" stroke-width=".9" stroke-linecap="round" stroke-linejoin="round"><path d="M.7 2.7 2.2 4.2 5.3.8"/></svg>';
+
+/* 日页样张 */
+function buildDay(){
+  const wrap=document.createElement('div'); wrap.className='dk';
+  wrap.innerHTML=
+   '<div class="wall"></div><div class="stage"><div class="sheetwrap"><div class="sheet">'+
+    '<div class="head"><div class="geo">N 26°48′ · E 112°07′</div>'+
+      '<svg class="stamp" viewBox="0 0 100 100"><g fill="rgba(58,52,42,.74)" font-family="Cormorant Garamond,Georgia,serif" font-weight="300" font-size="38">'+
+      '<text x="14" y="42">12</text><text x="50" y="78">19</text></g>'+
+      '<line x1="86" y1="4" x2="14" y2="92" stroke="rgba(58,52,42,.74)" stroke-width="0.8"/></svg></div>'+
+    '<div class="brand">叶<br>隙</div>'+
+    '<div class="dwk">Saturday · 2026</div>'+
+    '<div class="hab">'+
+      '<div class="hrow2"><span class="hk">每日</span>'+
+        '<span class="hi on"><span class="bx">'+TICK+'</span>早起</span>'+
+        '<span class="hi on"><span class="bx">'+TICK+'</span>走六千步</span>'+
+        '<span class="hi"><span class="bx">'+TICK+'</span>读二十页</span>'+
+        '<span class="hi"><span class="bx">'+TICK+'</span>不喝冰</span></div>'+
+      '<div class="hrow2"><span class="hk">今日</span>'+
+        '<span class="hi"><span class="bx">'+TICK+'</span>寄快递</span>'+
+        '<span class="add"><i>＋</i>添一件</span></div>'+
+    '</div>'+
+    '<div class="axis"><div class="rail"></div><div class="noon"></div></div>'+
+    '<div class="foot"><span class="pg">第<i>353</i>张</span>'+
+      '<div class="ruler"><div class="rline"></div>'+
+      '<span class="rlab a">年</span><span class="rlab b">月</span><span class="rlab c on">日</span></div></div>'+
+   '</div></div></div><div class="nav">'+NAV+'</div>';
+  const sheet=wrap.querySelector('.sheet');
+  const axis=wrap.querySelector('.axis');
+  const AX0=300,AX1=1440;
+  const H=527.6*(1-0.315-0.075);
+  const PXM=()=>H/(AX1-AX0);
+  for(let m=AX0;m<=AX1;m+=15){
+    const y=(m-AX0)*PXM();
+    const hour=(m%60)===0;
+    const r=document.createElement('div');
+    r.className='hr'+(hour?'':' h2');
+    r.style.top=y+'px';
+    axis.appendChild(r);
+    if(hour){
+      const l=document.createElement('div'); l.className='hl';
+      l.style.top=y+'px'; l.textContent=String(m/60);
+      axis.appendChild(l);
+    }
+  }
+  const noon=axis.querySelector('.noon');
+  if(720>=AX0&&720<=AX1) noon.style.top=((720-AX0)*PXM())+'px'; else noon.remove();
+  const BL=[[440,485,'走路','#B6CBC6'],[1240,1330,'写字','#D8C3AC']];
+  BL.forEach(b=>{
+    const min=b[1]-b[0];
+    const wf=min<30?.32:(min<60?.48:(min<120?.64:.82));
+    const el=document.createElement('div'); el.className='blk';
+    el.style.top=((b[0]-AX0)*PXM()).toFixed(1)+'px';
+    el.style.height=Math.max(min*PXM(),1.2).toFixed(1)+'px';
+    el.style.width=(wf*100).toFixed(1)+'%';
+    el.style.background=b[3]; el.style.opacity=.93;
+    const hm=m=>Math.floor(m/60)+':'+String(Math.round(m%60)).padStart(2,'0');
+    el.innerHTML='<div class="row"><span class="tm">'+hm(b[0])+'–'+hm(b[1])+'</span><span class="nm">'+b[2]+'</span></div>';
+    axis.appendChild(el);
+  });
+  return wrap;
+}
+
+const VAR=[
+  {k:'甲',n:'点',v:1,line:'一排很小的点，做一件点一个。',
+   facts:['像：铅笔在页角轻轻点了两下。','数：靠点的个数，四件就是四点。','代价：一格里点多了会连成一条虚线，远看只剩“有”。']},
+  {k:'乙',n:'短竖',v:2,line:'一排很短的竖线，像自己记的笔数。',
+   facts:['像：用笔尖在纸上一下一下点的笔画。','数：一根一件，四根、五根一眼能数。','代价：比点略“响”，但和下面的横条分得最开。']},
+  {k:'丙',n:'角记',v:3,line:'缩在格子右上角的一小簇点，像骰子的面。',
+   facts:['像：把几笔收在页角，不占正文的地方。','数：两列三行，最多六件，靠点数。','代价：真机 1 倍大小下容易糊成一小块。']},
+  {k:'丁',n:'压痕',v:4,line:'不落墨，只在纸上压出几个浅浅的凹点。',
+   facts:['像：笔帽在纸上按出来的印子。','数：靠凹点的个数，最安静的一种。','代价：白天强光下几乎看不见，数不清。']}
+];
+
+(function(){
+  const z=document.getElementById('zooms');
+  VAR.forEach(o=>{
+    const d=document.createElement('div'); d.className='zrow';
+    d.innerHTML='<div class="zlab"><b>'+o.k+' · '+o.n+'</b>'+o.line+'</div>';
+    const zw=document.createElement('div'); zw.className='zwrap'; zw.style.width='329px'; zw.style.height='141px';
+    zw.appendChild(buildZoom(o.v));
+    d.appendChild(zw);
+    const tx=document.createElement('div'); tx.className='ztext';
+    tx.innerHTML=o.facts.map(t=>'<b>'+t.slice(0,2)+'</b>'+t.slice(2)).join('<br>');
+    d.appendChild(tx);
+    z.appendChild(d);
+  });
+
+  const f=document.getElementById('frames');
+  VAR.forEach(o=>{
+    const box=document.createElement('div');
+    const fit=document.createElement('div'); fit.className='fit';
+    fit.appendChild(buildMonth(o.v));
+    box.appendChild(fit);
+    const cap=document.createElement('p'); cap.className='cap';
+    cap.innerHTML='<b>'+o.k+' · '+o.n+'</b> · '+o.line;
+    box.appendChild(cap);
+    f.appendChild(box);
+  });
+
+  const df=document.getElementById('dayframe');
+  const box=document.createElement('div');
+  const fit=document.createElement('div'); fit.className='fit';
+  fit.appendChild(buildDay());
+  box.appendChild(fit);
+  const cap=document.createElement('p'); cap.className='cap';
+  cap.innerHTML='<b>日页</b> · 2026 年 12 月 19 日 · 演示：每日四件事，已勾两件，另有一件临时的事';
+  box.appendChild(cap);
+  df.appendChild(box);
+})();
+
+/* 窄屏把 390 宽的样张整体缩到能看见，不裁切 */
+(function(){
+  function fitAll(){
+    document.querySelectorAll('.fit').forEach(el=>{
+      const inner=el.firstElementChild;
+      const s=Math.min(1,(el.parentElement.clientWidth)/390);
+      inner.style.transform='scale('+s+')';
+      el.style.height=(844*s)+'px';
+      el.style.width=(390*s)+'px';
+    });
+  }
+  fitAll(); window.addEventListener('resize',fitAll);
+  if(document.fonts&&document.fonts.ready) document.fonts.ready.then(fitAll);
+})();
+</script>
+</body>
+</html>
