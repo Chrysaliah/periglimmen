@@ -132,9 +132,9 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="叶隙">
 <style>
-  html,body{margin:0;padding:0;height:100%;height:100dvh;overflow:hidden;background:#F3EFE6;
+  html,body{margin:0;padding:0;height:100%;height:100dvh;overflow:hidden;background:var(--tone);
     -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
-  :root{--tone:#F3EFE6}
+  :root{--tone:#F6F0E4}
   body{display:flex;flex-direction:column;height:100dvh}
   #stage{position:relative;flex:1 1 auto;min-height:0;background:var(--tone)}
   #stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:var(--tone)}
@@ -142,8 +142,8 @@
 
   #fj{height:100%}
   #stage #fd,#stage #fy,#stage #fi,#stage #fk,#stage #fb,#stage #fm{display:none}
-  /* 底部三入口 */
-  #nav{position:relative;flex:none;z-index:900;background:var(--tone);
+  /* 底部五入口：不铺自己的颜色，露出外层同一张纸的色 */
+  #nav{position:relative;flex:none;z-index:900;background:transparent;
     display:flex;align-items:center;justify-content:center;gap:44px;
     height:58px;padding-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
   #nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
@@ -1110,6 +1110,14 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   function hideAll(){ [fj,fm,fd,fy,fk,fb,fi].forEach(function(x){ x.style.display='none'; }); }
   function paint(){ [].forEach.call(nav.children,function(b){ b.className = (b.dataset.go===cur?'on':''); }); }
   var cur='jian';
+  /* 笺的墙色随时辰变；先直接读它，外层与导航第一帧就是同一个色 */
+  function jianToneNow(){
+    try{
+      var d=fj.contentDocument, w=d&&d.getElementById('wall');
+      return w?getComputedStyle(w).backgroundColor:'';
+    }catch(e){ return ''; }
+  }
+  (function(){ var c=jianToneNow(); if(c) document.documentElement.style.setProperty('--tone',c); })();
 
   /* 首屏只建笺页；其余六页放在 pages/ 里，点开再取。取到之前发给它的消息先排队 */
   var SRC={fm:'pages/fm.html', fd:'pages/fd.html', fy:'pages/fy.html',
@@ -1144,7 +1152,10 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     if(window.__bkClose) window.__bkClose();
     try{ if(p!=='ke') fk.contentWindow.postMessage({t:'keBlur'},'*'); }catch(err){}
     cur=p; hideAll();
-    if(p!=='jian'){ document.body.dataset.dark='0'; }
+    /* 离开笺就立刻回到纸色；回笺则先读它当前的墙色，导航与外层都不先暗一下或亮一下 */
+    if(p!=='jian'){ document.body.dataset.dark='0';
+      document.documentElement.style.setProperty('--tone','#F6F0E4'); }
+    else { var jc=jianToneNow(); if(jc) document.documentElement.style.setProperty('--tone',jc); }
     var id=pages[p].id;
     if(id!=='fj') loadPage(id);
     post(id,{t:'askTone'});
@@ -1185,6 +1196,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     else if(m.t==='goMonth'||m.t==='openMonth'){ show('fm','mai');
       if(m.ym){ post('fm',{t:'setMonth',ym:m.ym}); } }
     else if(m.t==='openYear'){ show('fy','mai'); post('fy',{t:'setYear',y:m.y}); }
+    else if(m.t==='go'&&pages[m.p]){ go(m.p); }
     else if(m.t==='jianDark'){ if(cur==='jian') document.body.dataset.dark = m.v?'1':'0'; }
   });
   /* ============ 整本：把四样收进一个文件，也能从文件还回来 ============ */
