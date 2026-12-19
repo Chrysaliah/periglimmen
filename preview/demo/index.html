@@ -134,10 +134,20 @@
 <style>
   html,body{margin:0;padding:0;height:100%;height:100dvh;overflow:hidden;background:var(--tone);
     -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
-  :root{--tone:#F6F0E4}
-  body{display:flex;flex-direction:column;height:100dvh}
-  #stage{position:relative;flex:1 1 auto;min-height:0;background:var(--tone)}
-  #stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:var(--tone)}
+  :root{--tone:#F6F0E4;--sky:#fff}
+  /* 整张纸只在最外层铺一次：内容区、底部五入口、键盘弹起之后都落在同一张纸上，
+     不再每页各铺一份纸纹，所以接缝处的纹理是连着的。
+     纸纹是不透明的，天色只能染不能垫：--sky 用正片叠底压在纸上，
+     白天是 #fff（一点不改），夜里是笺报上来的暗色 */
+  #ground{position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-color:var(--sky);background-image:url("./assets/paper.webp");
+    background-blend-mode:multiply;
+    background-position:center;background-size:cover;background-repeat:no-repeat}
+  #ground::after{content:"";position:absolute;inset:0;pointer-events:none;
+    box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+  body{display:flex;flex-direction:column;height:100dvh;position:relative}
+  #stage{position:relative;z-index:1;flex:1 1 auto;min-height:0;background:transparent}
+  #stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:transparent}
   #fj{height:100%}
 
   #fj{height:100%}
@@ -203,6 +213,7 @@
 <script src="demo-seed.js"></script>
 </head>
 <body data-p="jian">
+<div id="ground" aria-hidden="true"></div>
 <div id="stage">
 <div id="toast" role="status" aria-live="polite"></div>
 <div id="bkV"></div>
@@ -341,12 +352,9 @@
 html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
   font-family:&quot;Noto Sans SC&quot;,-apple-system,&quot;PingFang SC&quot;,sans-serif;
   touch-action:none;overscroll-behavior:none;user-select:none;
-  background:#E9E2D3}
-/* 墙：一整张纸。一色，加一道边影 */
-#wall{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:#E9E2D3;transition:background-color .6s linear}
-#wall::after{content:&quot;&quot;;position:absolute;inset:0;pointer-events:none;
-  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+  background:transparent}
+/* 墙：天色只报给外层，纸由外层那一张铺到底，这里不再画第二层 */
+#wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent}
 
 /* 墨：墙上随手画的线，压在字下面 */
 #ink{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
@@ -557,7 +565,8 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   }
   function paintWall(){
     var hh=nowHour(), c=at(hh);
-    wall.style.backgroundColor=&#x27;rgb(&#x27;+c.c.join(&#x27;,&#x27;)+&#x27;)&#x27;;
+    /* 天色交给外层那一张纸去染：这里只报颜色，自己不铺底 */
+    document.documentElement.style.setProperty(&#x27;--wall&#x27;,&#x27;rgb(&#x27;+c.c.join(&#x27;,&#x27;)+&#x27;)&#x27;);
     var L=(0.299*c.c[0]+0.587*c.c[1]+0.114*c.c[2])/255;
     try{ if(window.parent!==window) parent.postMessage({t:&#x27;jianDark&#x27;,v:L&gt;0.52?0:1},&#x27;*&#x27;);
       parent.postMessage({t:&#x27;jianTone&#x27;,c:c.c,v:L&gt;0.52?0:1},&#x27;*&#x27;); }catch(e){}
@@ -1110,14 +1119,21 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   function hideAll(){ [fj,fm,fd,fy,fk,fb,fi].forEach(function(x){ x.style.display='none'; }); }
   function paint(){ [].forEach.call(nav.children,function(b){ b.className = (b.dataset.go===cur?'on':''); }); }
   var cur='jian';
-  /* 笺的墙色随时辰变；先直接读它，外层与导航第一帧就是同一个色 */
+  /* 笺的天色随时辰变；先直接问它，外层与导航第一帧就是同一个色 */
   function jianToneNow(){
     try{
-      var d=fj.contentDocument, w=d&&d.getElementById('wall');
-      return w?getComputedStyle(w).backgroundColor:'';
+      var d=fj.contentDocument;
+      if(!d) return '';
+      var c=getComputedStyle(d.documentElement).getPropertyValue('--wall');
+      return c?c.trim():'';
     }catch(e){ return ''; }
   }
-  (function(){ var c=jianToneNow(); if(c) document.documentElement.style.setProperty('--tone',c); })();
+  /* 天色：--sky 是压在纸上的那一层正片叠底，白 = 不染 */
+  function setSky(c){
+    document.documentElement.style.setProperty('--sky',c||'#fff');
+    document.documentElement.style.setProperty('--tone',c||'#F6F0E4');
+  }
+  (function(){ var c=jianToneNow(); if(c) setSky(c); })();
 
   /* 首屏只建笺页；其余六页放在 pages/ 里，点开再取。取到之前发给它的消息先排队 */
   var SRC={fm:'pages/fm.html', fd:'pages/fd.html', fy:'pages/fy.html',
@@ -1153,9 +1169,8 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     try{ if(p!=='ke') fk.contentWindow.postMessage({t:'keBlur'},'*'); }catch(err){}
     cur=p; hideAll();
     /* 离开笺就立刻回到纸色；回笺则先读它当前的墙色，导航与外层都不先暗一下或亮一下 */
-    if(p!=='jian'){ document.body.dataset.dark='0';
-      document.documentElement.style.setProperty('--tone','#F6F0E4'); }
-    else { var jc=jianToneNow(); if(jc) document.documentElement.style.setProperty('--tone',jc); }
+    if(p!=='jian'){ document.body.dataset.dark='0'; setSky(''); }
+    else { var jc=jianToneNow(); if(jc) setSky(jc); }
     var id=pages[p].id;
     if(id!=='fj') loadPage(id);
     post(id,{t:'askTone'});
@@ -1188,7 +1203,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     if(m.t==='jianTone'){
       if(cur!=='jian') return;
       var c=m.c||[243,239,230];
-      document.documentElement.style.setProperty('--tone','rgb('+c.join(',')+')');
+      setSky('rgb('+c.join(',')+')');
       if(cur==='jian') document.body.dataset.dark = m.v?'1':'0';
       return;
     }
