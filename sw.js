@@ -1,7 +1,7 @@
 /* 叶隙的缓存壳
    目标：断网也能打开、能写；正文宋体与其余六页不占首屏，装好之后在后台攒进缓存。
    改版本号（V）即可让老缓存在下次访问时整批换掉。 */
-var V = 'yj-2026-12-20-1';
+var V = 'yj-2026-12-20-2';
 
 /* 首屏必需：没有它们就开不了门 */
 var SHELL = [
@@ -18,7 +18,7 @@ var SHELL = [
 /* 第二梯队：首屏用不到，装好后在后台取 */
 var WARM = [
   './pages/fm.html', './pages/fd.html', './pages/fy.html',
-  './pages/fk.html', './pages/fb.html', './pages/fi.html',
+  './pages/fk.html', './pages/fb.html', './pages/fi.html', './pages/fs.html',
   /* 正文宋体按常用度切了 12 片，用到哪片先取哪片，剩下的在这里补齐 */
   './assets/fonts/serif-00.woff2', './assets/fonts/serif-01.woff2',
   './assets/fonts/serif-02.woff2', './assets/fonts/serif-03.woff2',
