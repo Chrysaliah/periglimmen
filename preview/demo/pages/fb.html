@@ -135,22 +135,23 @@ body{
 }
 /* 纸由外层那一张铺到屏幕最底；这里只占位置，不再铺第二份纸纹 */
 .wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent}
-.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.holder{margin:auto;flex:none;position:relative}
-.sheet{position:relative;width:min(92vw,420px);aspect-ratio:.68;transform:scale(var(--pk,1));transform-origin:0 0;
+.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.holder{margin:0;width:100%;height:100%;flex:none;position:relative}
+/* 纸：整屏一张，左右各留 26 */
+.sheet{position:relative;width:100%;height:100%;
   background-color:transparent;overflow:hidden;
   user-select:none;-webkit-user-select:none;transition:transform .22s ease}
 
-.geo{position:absolute;left:8.5%;top:5.6%;z-index:7;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.6px;
+.geo{position:absolute;left:26px;top:38px;z-index:7;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.5px;
   letter-spacing:.16em;color:rgba(58,52,42,.60)}
-.brand{position:absolute;right:8.6%;top:5.4%;z-index:7;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;line-height:1.7;
+.brand{position:absolute;right:26px;top:38px;z-index:7;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;line-height:1.7;
   letter-spacing:.1em;color:rgba(58,52,42,.58);text-align:center;white-space:nowrap}
 
 /* 日期这一行：12 / 17 支 ··· Thursday · 2026。三个数字都是卷轴 */
-.head{position:absolute;left:8.5%;right:8.5%;top:9%;z-index:7;touch-action:none;
-  display:flex;align-items:baseline;justify-content:space-between;padding-right:7.6%}
+.head{position:absolute;left:26px;right:26px;top:84px;z-index:7;touch-action:none;
+  display:flex;align-items:baseline;justify-content:space-between}
 .hd{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;letter-spacing:.04em;
   color:rgba(58,52,42,.80);display:flex;align-items:baseline}
 .drum{position:relative;z-index:2;display:inline-block;overflow:hidden;touch-action:none;cursor:ns-resize}
@@ -162,29 +163,29 @@ body{
 .hd s{font-size:15px;opacity:.42;text-decoration:none;margin:0 3px;cursor:pointer}
 .dd{width:23px;font-size:17px;opacity:.88}
 .dd .ghost,.dd .rail i{height:19px;line-height:17px}
-#pmod{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;letter-spacing:.14em;
+#pmod{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10px;letter-spacing:.14em;
   color:rgba(58,52,42,.60);margin-left:5px;touch-action:none;cursor:pointer;position:relative}
-/* 字只有 7.4px，但手指点得中：铺一层 44px 高的透明热区，不影响排版 */
+/* 字只有 8px，但手指点得中：铺一层 44px 高的透明热区，不影响排版 */
 #pmod::after{content:"";position:absolute;left:-1px;right:-13px;top:50%;
   height:44px;transform:translateY(-50%)}
-.hw{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.2px;letter-spacing:.14em;
+.hw{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10.5px;letter-spacing:.14em;
   color:rgba(58,52,42,.58);white-space:nowrap;display:flex;align-items:baseline}
 .hw #dW{touch-action:none}
-.dy{width:32px;font-size:13.6px;letter-spacing:.06em;color:rgba(58,52,42,.62)}
+.dy{width:32px;font-size:12px;letter-spacing:.06em;color:rgba(58,52,42,.62)}
 .dy .ghost,.dy .rail i{height:19px;line-height:16px}
 
 /* 这一天花了多少 */
-.sum{position:absolute;left:8.5%;right:8.5%;top:17.4%;z-index:6;touch-action:none}
-.big{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:38px;
+.sum{position:absolute;left:26px;right:26px;top:154px;z-index:6;touch-action:none}
+.big{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:46px;
   line-height:1;letter-spacing:.01em;color:rgba(46,42,34,.90);font-variant-numeric:tabular-nums}
-.big em{font-style:normal;font-size:20px;opacity:.46;margin-right:3px;letter-spacing:0}
-.rundown{margin-top:9px;display:flex;gap:16px;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.4px;letter-spacing:.12em;
+.big em{font-style:normal;font-size:22px;opacity:.46;margin-right:3px;letter-spacing:0}
+.rundown{margin-top:2px;display:flex;gap:18px;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.5px;letter-spacing:.12em;
   color:rgba(58,52,42,.60)}
-.rule{position:absolute;left:8.5%;right:8.5%;top:35.4%;height:.5px;background:rgba(58,52,42,.13);z-index:5}
+.rule{position:absolute;left:26px;right:26px;top:248px;height:.5px;background:rgba(58,52,42,.13);z-index:5}
 
 /* 一页账 */
-.list{position:absolute;left:8.5%;right:8.5%;top:36.8%;bottom:14.6%;z-index:6;overflow-y:auto;scrollbar-width:none;
+.list{position:absolute;left:26px;right:26px;top:258px;bottom:82px;z-index:6;overflow-y:auto;scrollbar-width:none;
   -webkit-overflow-scrolling:touch;padding-bottom:18px;
   -webkit-mask-image:linear-gradient(to bottom,#000 calc(100% - 15px),rgba(0,0,0,0));
   mask-image:linear-gradient(to bottom,#000 calc(100% - 15px),rgba(0,0,0,0))}
@@ -192,20 +193,20 @@ body{
 .row{display:block;position:relative;overflow:hidden;touch-action:pan-y;
   border-bottom:.4px solid rgba(58,52,42,.055);transition:background .16s ease}
 .row.tap{background:rgba(58,52,42,.026)}
-.row .swipe{display:flex;align-items:baseline;gap:10px;padding:6.2px 0;position:relative;z-index:2;
+.row .swipe{display:flex;align-items:baseline;gap:11px;padding:9.8px 0;position:relative;z-index:2;
   will-change:transform;transition:transform .22s cubic-bezier(.3,.85,.3,1)}
 .row .del{position:absolute;right:0;top:0;bottom:0;width:58px;display:flex;align-items:center;
   justify-content:center;opacity:0;z-index:1;pointer-events:none}
 .row .del svg{width:11px;height:13px;fill:none;stroke:rgba(150,72,56,.48);
   stroke-width:1.15;stroke-linecap:round;stroke-linejoin:round}
-.row .t{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.8px;
-  letter-spacing:.05em;color:rgba(58,52,42,.62);font-variant-numeric:tabular-nums;width:35px;flex:none}
-.row .w{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:11.2px;letter-spacing:.06em;
+.row .t{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10.5px;
+  letter-spacing:.05em;color:rgba(58,52,42,.62);font-variant-numeric:tabular-nums;width:38px;flex:none}
+.row .w{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:12.5px;letter-spacing:.06em;
   color:rgba(48,44,36,.84);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  flex:1 1 auto;min-width:0}
+  flex:1 1 auto;min-width:0;line-height:1.25}
 .row .g{flex:none;margin-right:-5px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
-  font-size:9px;letter-spacing:.04em;color:rgba(58,52,42,.58)}
-.row .a{margin-left:auto;font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:12px;
+  font-size:10.5px;letter-spacing:.04em;color:rgba(58,52,42,.58)}
+.row .a{margin-left:auto;font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:14px;
   letter-spacing:.04em;color:rgba(58,52,42,.74);font-variant-numeric:tabular-nums;flex:none;
   transition:opacity .16s ease}
 .row.in .a{color:rgba(96,118,84,.82)}
@@ -231,15 +232,15 @@ body{
 .sheet.fR .head,.sheet.fR .sum,.sheet.fR .rule,.sheet.fR .list,.sheet.fR .footsum{
   animation:bInR .26s cubic-bezier(.28,.7,.3,1)}
 
-/* 纸脚：本月 / 今年，跟「支出 · 收入」走 */
-.footsum{position:absolute;left:8.5%;bottom:6.4%;z-index:6;display:flex;gap:20px;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9px;letter-spacing:.1em;
+/* 纸脚：本月 / 今年，跟「支出 · 收入」走；与纸底留 38 */
+.footsum{position:absolute;left:26px;bottom:38px;height:30px;z-index:6;display:flex;align-items:center;gap:22px;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;letter-spacing:.1em;
   color:rgba(58,52,42,.58)}
 .footsum>span{display:flex;align-items:baseline}
-.footsum b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:12.2px;
+.footsum b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:12.5px;
   letter-spacing:.03em;color:rgba(58,52,42,.68);margin-left:5px;
   font-variant-numeric:tabular-nums;transition:color .2s ease}
-.footsum b em{font-style:normal;font-size:9.6px;opacity:.72;margin-right:2.5px;letter-spacing:0}
+.footsum b em{font-style:normal;font-size:10px;opacity:.72;margin-right:2.5px;letter-spacing:0}
 .footsum.inn b{color:rgba(96,118,84,.86)}
 /* 本月后面加预算：／500、余 128；超支转朱红 */
 .footsum u{text-decoration:none;font-size:8.4px;letter-spacing:.06em;color:rgba(58,52,42,.58);
@@ -275,7 +276,7 @@ body{
 .footsum.over i.bar s{background:rgba(150,72,56,.55)}
 
 /* 右下角的加号：两条细线，没有圈 */
-#add{position:absolute;right:6.2%;bottom:5.2%;width:44px;height:44px;z-index:9;
+#add{position:absolute;right:22px;bottom:32px;width:44px;height:44px;z-index:9;
   display:flex;align-items:center;justify-content:center;cursor:pointer}
 #add i{position:relative;display:block;width:15px;height:15px}
 #add i::before,#add i::after{content:"";position:absolute;background:rgba(58,52,42,.42)}
@@ -1247,20 +1248,6 @@ body{
   })();
 
   paint();
-
-  (function(){
-    var ho=document.querySelector('.holder');
-    function fit(){
-      var b=sheet.offsetWidth; if(!b) return;
-      var k=Math.min(window.innerWidth*.965,560)/b;
-      k=Math.max(1,Math.min(2,k));
-      sheet.style.setProperty('--pk',k);
-      ho.style.width=Math.round(b*k)+'px';
-      ho.style.height=Math.round(sheet.offsetHeight*k)+'px';
-    }
-    fit(); window.addEventListener('resize',fit); window.addEventListener('load',fit);
-    if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sheet); }catch(e){} }
-  })();
 })();
 </script>
 <script>

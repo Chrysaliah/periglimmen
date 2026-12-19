@@ -135,45 +135,46 @@ body{
 }
 /* 纸由外层那一张铺到屏幕最底；这里只占位置，不再铺第二份纸纹 */
 .wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent}
-.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.holder{margin:auto;flex:none;position:relative}
-.sheet{position:relative;width:min(92vw,420px);aspect-ratio:.68;transform:scale(var(--pk,1));transform-origin:0 0;
+.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.holder{margin:0;width:100%;height:100%;flex:none;position:relative}
+/* 纸：整屏一张，左右各留 26 */
+.sheet{position:relative;width:100%;height:100%;
   background-color:transparent;overflow:hidden;touch-action:none;
   user-select:none;-webkit-user-select:none}
 
-/* 纸头 */
-.head{position:absolute;left:8.5%;right:8.5%;top:6%;display:flex;flex-direction:column;z-index:7}
-.geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.6px;
+/* 纸头：坐标一行、标题一行 */
+.head{position:absolute;left:26px;right:26px;top:38px;display:flex;flex-direction:column;z-index:7}
+.geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.5px;
   letter-spacing:.16em;color:rgba(58,52,42,.60);margin-bottom:8px}
-.hrow{display:flex;align-items:baseline;justify-content:flex-start;gap:7px;margin-top:7px}
-.ttl{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:14.4px;letter-spacing:.14em;
+.hrow{display:flex;align-items:baseline;justify-content:flex-start;gap:8px;margin-top:2px}
+.ttl{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:20px;letter-spacing:.14em;
   color:rgba(58,52,42,.80);line-height:1;font-variant-numeric:lining-nums;display:inline-block}
-.yroll{display:inline-block;position:relative;height:16px;width:41px;overflow:hidden;vertical-align:-2px;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 1.4px,#000 calc(100% - 1.4px),transparent 100%);
-  mask-image:linear-gradient(to bottom,transparent 0,#000 1.4px,#000 calc(100% - 1.4px),transparent 100%)}
+.yroll{display:inline-block;position:relative;height:22px;width:58px;overflow:hidden;vertical-align:-4px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 2px,#000 calc(100% - 2px),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 2px,#000 calc(100% - 2px),transparent 100%)}
 .ystack{position:absolute;left:0;top:0;width:100%;will-change:transform}
-.yv{height:16px;line-height:16px;text-align:left;letter-spacing:.14em;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:14.4px;
+.yv{height:22px;line-height:22px;text-align:left;letter-spacing:.14em;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:20px;
   color:rgba(58,52,42,.80);font-variant-numeric:lining-nums;white-space:nowrap}
-.yr{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.2px;letter-spacing:.16em;
+.yr{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;letter-spacing:.16em;
   color:rgba(58,52,42,.58);line-height:1}
-.brand{position:absolute;right:8.6%;top:5.4%;z-index:7;display:flex;flex-direction:column;align-items:center;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;line-height:1.7;
+.brand{position:absolute;right:26px;top:38px;z-index:7;display:flex;flex-direction:column;align-items:center;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;line-height:1.7;
   letter-spacing:.1em;color:rgba(58,52,42,.58);text-align:center;white-space:nowrap}
 
 /* 十二月，一页摊开：每个月一列小点，哪天写过字哪天亮一点 */
-.ygrid{position:absolute;left:8.5%;right:8.5%;top:15.2%;bottom:9.4%;z-index:5;
+.ygrid{position:absolute;left:26px;right:26px;top:102px;bottom:82px;z-index:5;
   display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(4,1fr);
   column-gap:1.6%;row-gap:1.2%}
 .mo{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;
   transform-origin:50% 42%;transition:transform .18s cubic-bezier(.3,.7,.3,1);
   padding-top:1px;cursor:pointer}
-.mtag{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.8px;letter-spacing:.12em;
-  color:rgba(58,52,42,.66);line-height:1;margin-bottom:6px;white-space:nowrap}
+.mtag{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.5px;letter-spacing:.12em;
+  color:rgba(58,52,42,.66);line-height:1;margin-bottom:9px;white-space:nowrap}
 .mo.cur .mtag{color:rgba(58,52,42,.92)}
 .mo.push{transform:scale(1.09)}
-.dots{display:grid;grid-template-columns:repeat(7,1fr);gap:3.4px 2.6px;width:90%}
-.dot{width:100%;height:9.4px;border-radius:2.4px;justify-self:stretch;position:relative;
+.dots{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 3.2px;width:92%}
+.dot{width:100%;height:13.6px;border-radius:3px;justify-self:stretch;position:relative;
   background:rgba(92,80,62,.09)}
 .dot.b1{background:rgba(150,132,104,.42)}
 .dot.b2{background:rgba(126,112,88,.56)}
@@ -191,25 +192,25 @@ body{
 .hrow{cursor:ns-resize;touch-action:none}
 .hrow .yr{color:rgba(58,52,42,.58)}
 
-/* 页脚 */
-.ruler{position:absolute;right:9%;width:30%;bottom:2.3%;height:16px;z-index:8;cursor:pointer;user-select:none}
-.rline{position:absolute;left:0;right:0;top:11px;height:.5px;background:rgba(120,104,80,.30)}
+/* 页脚：与纸底留 38，尺和统计同一基线 */
+.ruler{position:absolute;right:26px;width:126px;bottom:38px;height:30px;z-index:8;cursor:pointer;user-select:none}
+.rline{position:absolute;left:0;right:0;top:23px;height:.5px;background:rgba(120,104,80,.30)}
 /* 指到哪儿：轴上跟着手指走的那颗点，和它上方的数字 */
-.rdot{position:absolute;top:9.5px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;
+.rdot{position:absolute;top:21.5px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;
   background:rgba(58,52,42,.72);opacity:0;transition:opacity .12s ease}
 .rtip{position:absolute;top:-12px;transform:translateX(-50%);
-  font-family:"Noto Serif SC",Georgia,serif;font-size:9px;font-variant-numeric:tabular-nums;
+  font-family:"Noto Serif SC",Georgia,serif;font-size:9.5px;font-variant-numeric:tabular-nums;
   letter-spacing:.02em;color:rgba(58,52,42,.76);opacity:0;white-space:nowrap;pointer-events:none;
   transition:opacity .12s ease,left .08s cubic-bezier(.3,.7,.3,1)}
-.rlab{position:absolute;top:0;display:block;width:22px;margin-left:-11px;text-align:center;
+.rlab{position:absolute;top:10px;display:block;width:24px;margin-left:-12px;text-align:center;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
-  font-size:8.4px;letter-spacing:.08em;color:rgba(58,52,42,.60);line-height:1}
+  font-size:9.5px;letter-spacing:.08em;color:rgba(58,52,42,.60);line-height:1}
 .rlab.on{color:rgba(58,52,42,.96)}
 .rlab.a{left:0}
 .rlab.b{left:50%}
 .rlab.c{left:100%}
-.ynote{position:absolute;left:8.5%;bottom:3.6%;text-align:left;z-index:6;white-space:nowrap;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.14em;
+.ynote{position:absolute;left:26px;bottom:38px;height:30px;display:flex;align-items:center;text-align:left;z-index:6;white-space:nowrap;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;letter-spacing:.14em;
   color:rgba(58,52,42,.60);line-height:1;pointer-events:none}
 
 @keyframes yIn{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
@@ -312,7 +313,7 @@ function mixColor(bs){
 }
 
 /* ---- 年份：手指放在数字上上下搓，数字就在原地滚 ---- */
-const ROWY=15;
+const ROWY=22;
 let yDrag=null, yOff=0, dragging=false;
 
 function buildStack(c){
@@ -627,23 +628,6 @@ render(0);
 </script>
 
 
-<script>
-(function(){
-  var sh=document.querySelector('.sheet'), ho=document.querySelector('.holder');
-  if(!sh||!ho) return;
-  function fit(){
-    var b=sh.offsetWidth;
-    if(!b) return;
-    var k=Math.min(window.innerWidth*.965,560)/b;
-    k=Math.max(1,Math.min(2,k));
-    sh.style.setProperty('--pk',k);
-    ho.style.width=Math.round(b*k)+'px';
-    ho.style.height=Math.round(sh.offsetHeight*k)+'px';
-  }
-  fit(); window.addEventListener('resize',fit); window.addEventListener('load',fit);
-  if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
-})();
-</script>
 <script>
 /* 告诉外面这一页的底色，底部导航跟着变 */
 (function(){

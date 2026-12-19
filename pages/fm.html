@@ -15,52 +15,52 @@ body{
 }
 /* 纸由外层那一张铺到屏幕最底；这里只占位置，不再铺第二份纸纹 */
 .wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent}
-.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.holder{margin:auto;flex:none;position:relative}
-.sheet{position:relative;width:min(92vw,420px);aspect-ratio:.68;transform:scale(var(--pk,1));transform-origin:0 0;
-  background-color:transparent;overflow:hidden;touch-action:none;
+.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.holder{margin:0;width:100%;height:100%;flex:none;position:relative}
+/* 纸：整屏一张，左右各留 26；字号按 390 宽定死，CSS 像素＝屏上像素 */
+.sheet{position:relative;width:100%;height:100%;background-color:transparent;overflow:hidden;touch-action:none;
   user-select:none;-webkit-user-select:none}
 
-/* 纸头 */
-.head{position:absolute;left:8.5%;right:8.5%;top:6%;display:flex;flex-direction:column;z-index:7}
-.geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8px;
+/* 纸头：坐标一行、标题一行 */
+.head{position:absolute;left:26px;right:26px;top:38px;display:flex;flex-direction:column;z-index:7}
+.geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.5px;
   letter-spacing:.16em;color:rgba(58,52,42,.48);margin-bottom:8px}
-.hrow{display:flex;align-items:baseline;justify-content:flex-start;gap:9px;margin-top:7px}
+.hrow{display:flex;align-items:baseline;justify-content:flex-start;gap:14px;margin-top:2px}
 .sep{width:3.2px;height:3.2px;border-radius:50%;background:rgba(58,52,42,.52);flex:none;margin:2px 2px 0}
-.ttl{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:11.8px;letter-spacing:.11em;
+.ttl{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:20px;letter-spacing:.11em;
   color:rgba(58,52,42,.74);line-height:1}
-.yr{cursor:ns-resize;-webkit-tap-highlight-color:transparent;padding:7px 9px;margin:-7px -9px;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.6px;letter-spacing:.15em;
+.yr{cursor:ns-resize;-webkit-tap-highlight-color:transparent;padding:8px 10px;margin:-8px -10px;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:11px;letter-spacing:.15em;
   font-variant-numeric:lining-nums;color:rgba(58,52,42,.50);line-height:1;
   display:inline-block;touch-action:none}
-.yroll{display:inline-block;position:relative;height:12px;width:30px;overflow:hidden;vertical-align:-1px;
-  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 1.2px,#000 calc(100% - 1.2px),transparent 100%);
-  mask-image:linear-gradient(to bottom,transparent 0,#000 1.2px,#000 calc(100% - 1.2px),transparent 100%)}
+.yroll{display:inline-block;position:relative;height:14px;width:34px;overflow:hidden;vertical-align:-2px;
+  -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 1.4px,#000 calc(100% - 1.4px),transparent 100%);
+  mask-image:linear-gradient(to bottom,transparent 0,#000 1.4px,#000 calc(100% - 1.4px),transparent 100%)}
 .ystack{position:absolute;left:0;top:0;width:100%;will-change:transform}
-.yv{height:12px;line-height:12px;text-align:left;letter-spacing:.15em;white-space:nowrap;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.6px;
+.yv{height:14px;line-height:14px;text-align:left;letter-spacing:.15em;white-space:nowrap;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:11px;
   color:rgba(58,52,42,.50);font-variant-numeric:lining-nums}
 .holder.shrunk{transform:scale(.945);opacity:.66;
   transition:transform .28s cubic-bezier(.4,0,.5,1),opacity .28s ease}
 .brand{position:absolute;z-index:7;display:flex;flex-direction:column;align-items:center;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.8px;line-height:1.7;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;line-height:1.7;
   letter-spacing:.1em;color:rgba(58,52,42,.44);text-align:center;white-space:nowrap}
 .brand .yr{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.8px;
   letter-spacing:.13em;color:rgba(58,52,42,.38);margin-top:5px}
 
-/* 月：七列，不画格子，位置由排布定 */
-.grid{position:absolute;left:8.5%;right:8.5%;top:17.6%;bottom:13%;z-index:5;
+/* 月：七列，不画格子，位置由排布定；从页头下沿铺到尺 */
+.grid{position:absolute;left:26px;right:26px;top:102px;bottom:82px;z-index:5;
   display:flex;flex-direction:column}
-.wk{display:flex;flex:none;height:12px}
+.wk{display:flex;flex:none;height:22px}
 .wk span{flex:1;text-align:left;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
-  font-size:7.4px;letter-spacing:.06em;color:rgba(58,52,42,.80)}
-.weeks{flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0;padding-top:2px}
-.wrow{flex:1 1 0;min-height:54px;display:flex}
+  font-size:10.5px;line-height:1.2;letter-spacing:.06em;color:rgba(58,52,42,.80)}
+.weeks{flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0}
+.wrow{flex:1 1 0;min-height:0;display:flex}
 .cell{flex:1;position:relative;cursor:pointer;min-width:0;
   transform-origin:50% 46%;transition:transform .16s cubic-bezier(.3,.7,.3,1)}
 .cell.pinch{transform:scale(1.07);z-index:5}
-.dt{position:absolute;left:0;right:0;top:calc(50% - 17.5px);text-align:center;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:11.2px;
+.dt{position:absolute;left:0;right:0;top:calc(50% - 34px);text-align:center;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:15.5px;
   letter-spacing:.02em;color:rgba(66,55,42,.80);line-height:1}
 .cell.hol .dt{color:rgba(128,50,36,.92)}
 .cell.past .dt{color:rgba(68,57,44,.62)}
@@ -69,13 +69,14 @@ body{
 .cell.fut.hol .dt{color:rgba(128,50,36,.42)}
 .cell.fut .ln{color:rgba(90,78,60,.36)}
 .cell.past .ln{color:rgba(90,78,60,.46)}
-.cell.today .dt{font-size:12.6px;top:calc(50% - 19.6px);color:rgba(58,52,42,.98);font-weight:400}
-/* 今日光斑：全站唯一允许的光。固定上限：半径 28×24px（56×48），峰值不透明度 .74，模糊 0；只在今日这一格，不外扩 */
-.cell.today::before{content:"";position:absolute;left:50%;top:calc(50% - 5px);width:56px;height:48px;
+.cell.today .dt{font-size:17.5px;top:calc(50% - 35.5px);color:rgba(58,52,42,.98);font-weight:400}
+/* 今日光斑：全站唯一允许的光。固定上限：半径 28×24px（56×48），峰值不透明度 .74，模糊 0；只在今日这一格，不外扩。
+   字号变大后整块跟着日期上移，下沿落在色条之上 */
+.cell.today::before{content:"";position:absolute;left:50%;top:calc(50% - 29px);width:56px;height:48px;
   margin:-24px 0 0 -28px;border-radius:50%;pointer-events:none;
   background:radial-gradient(closest-side,rgba(255,222,154,.74),rgba(255,228,164,.46) 36%,rgba(255,233,178,.19) 64%,rgba(255,239,194,.05) 83%,rgba(255,243,204,0) 100%)}
-.ln{position:absolute;left:0;right:0;top:calc(50% - 4.5px);text-align:center;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.5px;letter-spacing:.02em;
+.ln{position:absolute;left:0;right:0;top:calc(50% - 15.5px);text-align:center;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10px;letter-spacing:.02em;
   color:rgba(88,76,58,.58);line-height:1;pointer-events:none}
 .cell.hol .ln{color:rgba(128,50,36,.72)}
 .cell.fest .ln{color:rgba(128,50,36,.88);letter-spacing:.04em}
@@ -86,7 +87,7 @@ body{
 .blk.dim{opacity:.25}
 .cell.drop{background:rgba(120,104,80,.05);border-radius:3px}
 .blk.dn{overflow:visible;background:transparent!important;color:rgba(48,52,42,.88)!important;
-  font-size:5.2px!important;letter-spacing:.01em;
+  font-size:8px!important;letter-spacing:.01em;
   box-shadow:none!important}
 .blot{position:absolute;pointer-events:none;mix-blend-mode:multiply;z-index:1}
 /* 过了这一格，还没做的事只留一个空的框 */
@@ -95,32 +96,32 @@ body{
   background:rgba(126,110,86,.13)!important;border-radius:2px;
   color:transparent!important;font-size:0!important}
 /* 过去的、已经做完的：名字不压暗，还是原来的墨 */
-.blk{position:absolute;left:calc(50% - 20px);height:6.8px;display:flex;align-items:center;justify-content:flex-start;
+.blk{position:absolute;left:calc(50% - 23px);height:12.4px;display:flex;align-items:center;justify-content:flex-start;
   padding:0 2.4px;overflow:hidden;white-space:nowrap;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:4.9px;letter-spacing:0;line-height:1;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8px;letter-spacing:0;line-height:1;
   border-radius:1.6px;pointer-events:auto;cursor:grab;mix-blend-mode:multiply;z-index:2;
   box-shadow:inset 0 .7px 0 rgba(255,255,255,.34), inset 0 -.7px 0 rgba(68,54,38,.13), 0 1px 1.1px rgba(60,48,36,.20);
   line-height:1}
 
-/* 页脚：一根可以拖的尺，年—(十二月)—月—(当月日子)—日 */
-.ruler{position:absolute;right:9%;width:30%;bottom:2.3%;height:16px;z-index:8;
+/* 页脚：一根可以拖的尺，年—(十二月)—月—(当月日子)—日；与纸底留 38 */
+.ruler{position:absolute;right:26px;width:126px;bottom:38px;height:30px;z-index:8;
   touch-action:none;cursor:ew-resize;user-select:none}
-.rline{position:absolute;left:0;right:0;top:11px;height:.5px;background:rgba(120,104,80,.30)}
-.rtick{position:absolute;top:10.5px;width:.5px;height:2.5px;background:rgba(120,104,80,.30)}
-.rlab{position:absolute;top:0;display:block;width:22px;margin-left:-11px;text-align:center;overflow:visible;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
-  font-size:7.6px;letter-spacing:.08em;color:rgba(58,52,42,.50);line-height:1}
+.rline{position:absolute;left:0;right:0;top:23px;height:.5px;background:rgba(120,104,80,.30)}
+.rtick{position:absolute;top:22.5px;width:.5px;height:2.5px;background:rgba(120,104,80,.30)}
+.rlab{position:absolute;top:10px;display:block;width:24px;margin-left:-12px;text-align:center;overflow:visible;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
+  font-size:9.5px;letter-spacing:.08em;color:rgba(58,52,42,.50);line-height:1}
 .rlab.on{color:rgba(58,52,42,.96)}
 .rlab.a{left:0}
 .rlab.b{left:50%}
 .rlab.c{left:100%}
-.rdot{position:absolute;top:9.5px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;
+.rdot{position:absolute;top:21.5px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;
   background:rgba(58,52,42,.72);opacity:0;transition:opacity .12s ease}
-.mnote{position:absolute;left:8.5%;bottom:3.6%;text-align:left;z-index:6;white-space:nowrap;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.4px;letter-spacing:.16em;
+.mnote{position:absolute;left:26px;bottom:38px;height:30px;display:flex;align-items:center;text-align:left;z-index:6;white-space:nowrap;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;letter-spacing:.16em;
   color:rgba(58,52,42,.44);line-height:1;pointer-events:none}
-.rtip.yz{font-size:7.5px;letter-spacing:0;color:rgba(58,52,42,.62)}
+.rtip.yz{font-size:9px;letter-spacing:0;color:rgba(58,52,42,.62)}
 .rtip{position:absolute;top:-12px;transform:translateX(-50%);transition:left .1s cubic-bezier(.3,.7,.3,1);font-family:"Noto Serif SC",Georgia,serif;
-  font-size:8.2px;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:rgba(58,52,42,.70);opacity:0;white-space:nowrap;
+  font-size:9.5px;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:rgba(58,52,42,.70);opacity:0;white-space:nowrap;
   text-shadow:0 0 3px rgba(246,243,236,.95),0 0 3px rgba(246,243,236,.95)}
 
 @keyframes mIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
@@ -322,7 +323,7 @@ const FEST={
 };
 /* 「叶隙」每月换个地方，位置按月固定 */
 const BS=
-  {right:'8.6%',top:'5.4%'};   /* 固定右上角，竖排 */
+  {right:'26px',top:'38px'};   /* 固定右上角，竖排 */
 
 /* 农历：平时写日子，初一写月名 */
 function lunarInfo(y,m,d){
@@ -385,6 +386,10 @@ function render(){
     });
   }
   const CELLW=(weeks.clientWidth||298)/7;
+  /* 格子太矮时（矮屏、六行月份）色条收一档，四条并排也不越到下一行 */
+  const ROWH=(weeks.clientHeight||600)/rows;
+  const G=ROWH<96?{h:9.6,p:9.2,y0:-1,a:8,b:7.8,c:7.6,d:7.4}
+                 :{h:12.4,p:12,y0:-2,a:8,b:7.8,c:7.6,d:7.4};
   for(let r=0;r<rows;r++){
     const row=document.createElement('div'); row.className='wrow';
     for(let c=0;c<7;c++){
@@ -443,12 +448,10 @@ function render(){
             const seg=(bk.n||'').split(/[，,。·、：:\s]/)[0];
             const label=seg.length>5?seg.slice(0,5):seg;
             /* 块与块之间咬住 0.4px：像真的叠起来，下一块压住上一块的底影 */
-            const G=rows>=6?{h:6.6,p:6.2,y0:1.7,a:5.7,b:5.5,c:5.3,d:5.1}
-                           :{h:7.6,p:7.2,y0:4.2,a:6.3,b:6.1,c:5.9,d:5.7};
             const fs=label.length<=2?G.a:(label.length===3?G.b:(label.length===4?G.c:G.d));
             const wTime=20+26.9*Math.pow(Math.min(1,mins/720),0.68);
             const wText=label.length?label.length*fs*1.04+6:0;
-            const w0=Math.min(41,Math.max(wTime,wText));
+            const w0=Math.min(46,Math.max(wTime,wText));
             /* 跨天的条要顶到末日格的中心，两端各出 20px */
             const w=(isSeg?Math.max(w0,40):w0)+spanAdd;
             const c=shade(bk.c||'#C9D6BF',-.06);
@@ -761,7 +764,7 @@ placeGeo();
 
 /* 年份：手指放在数字上上下搓，年份就地滚，月份不动 */
 (function yearRoll(){
-  const ROW=12;
+  const ROW=14;
   const el=document.getElementById('yr');
   const st=document.getElementById('ystack');
   let down=null, off=0;
@@ -933,23 +936,6 @@ placeGeo();
 </script>
 
 
-<script>
-(function(){
-  var sh=document.querySelector('.sheet'), ho=document.querySelector('.holder');
-  if(!sh||!ho) return;
-  function fit(){
-    var b=sh.offsetWidth;
-    if(!b) return;
-    var k=Math.min(window.innerWidth*.965,560)/b;
-    k=Math.max(1,Math.min(2,k));
-    sh.style.setProperty('--pk',k);
-    ho.style.width=Math.round(b*k)+'px';
-    ho.style.height=Math.round(sh.offsetHeight*k)+'px';
-  }
-  fit(); window.addEventListener('resize',fit); window.addEventListener('load',fit);
-  if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
-})();
-</script>
 <script>
 /* 告诉外面这一页的底色，底部导航跟着变 */
 (function(){

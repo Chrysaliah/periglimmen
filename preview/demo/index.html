@@ -347,7 +347,7 @@
 &lt;title&gt;笺&lt;/title&gt;
 &lt;link rel=&quot;stylesheet&quot; href=&quot;assets/fonts.css&quot;&gt;
 &lt;style&gt;
-:root{--ui:58,52,42;--ua:.34;--ub:.38;--ink:46,42,34;--inka:.58;--kb:0px;--pt:0px}
+:root{--ui:58,52,42;--ua:.34;--ub:.38;--ink:46,42,34;--inka:.58;--kb:0px}
 *{box-sizing:border-box}
 html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
   font-family:&quot;Noto Sans SC&quot;,-apple-system,&quot;PingFang SC&quot;,sans-serif;
@@ -356,14 +356,8 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
 /* 墙：天色只报给外层，纸由外层那一张铺到底，这里不再画第二层 */
 #wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent}
 
-/* 天：整块一色，跟着外面的光走；星画在上面。天和纸之间只留颜色的界线，不画线、不加影 */
-#sky{position:fixed;left:0;right:0;top:0;height:var(--pt);z-index:1;pointer-events:none;
-  background:#CCD4D4;transition:background-color 1.2s linear}
-#skyStars{position:absolute;left:0;top:0;width:100%;height:100%;display:block}
-
 /* 墨：墙上随手画的线，压在字下面 */
-#ink{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible;
-  clip-path:inset(var(--pt) 0 0 0)}
+#ink{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
 #ink path{fill:none;stroke:rgba(var(--ink),var(--inka));stroke-width:1.6;
   stroke-linecap:round;stroke-linejoin:round}
 
@@ -415,7 +409,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
 .cell .bd{min-height:31px}
 
 /* 日期：整页的轴 */
-#datewrap{position:fixed;left:8.5%;right:8.5%;top:calc(var(--pt) + 30px);height:46px;z-index:20;pointer-events:none;
+#datewrap{position:fixed;left:8.5%;right:8.5%;top:70px;height:46px;z-index:20;pointer-events:none;
   transition:opacity .18s linear}
 #clock{position:absolute;left:0;top:0;
   font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:300;font-size:46px;line-height:1;
@@ -425,7 +419,7 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   line-height:1;letter-spacing:.22em;text-indent:.22em;color:rgba(var(--ui),.46);transition:color .6s}
 #dside span{display:block;margin-top:6px;font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;
   font-weight:400;font-size:11px;line-height:1;letter-spacing:.12em;color:rgba(var(--ui),.50);transition:color .6s}
-#rule{position:fixed;left:8.5%;right:8.5%;top:calc(var(--pt) + 100px);height:.5px;z-index:20;
+#rule{position:fixed;left:8.5%;right:8.5%;top:148px;height:.5px;z-index:20;
   background:rgba(var(--ui),.26);pointer-events:none;transition:background-color .6s,opacity .18s linear}
 
 .brand{position:fixed;right:14px;bottom:62px;z-index:20;writing-mode:vertical-rl;text-orientation:upright;
@@ -499,7 +493,6 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
 &lt;body&gt;
 
 &lt;div id=&quot;wall&quot;&gt;&lt;/div&gt;
-&lt;div id=&quot;sky&quot;&gt;&lt;canvas id=&quot;skyStars&quot;&gt;&lt;/canvas&gt;&lt;/div&gt;
 &lt;svg id=&quot;ink&quot; viewBox=&quot;0 0 390 844&quot; preserveAspectRatio=&quot;none&quot;&gt;&lt;/svg&gt;
 &lt;div id=&quot;paper&quot; data-p=&quot;line&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;sheet&quot;&gt;&lt;div id=&quot;flow&quot;&gt;&lt;/div&gt;&lt;/div&gt;
@@ -520,8 +513,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
 &lt;script&gt;
 (function(){
   &#x27;use strict&#x27;;
-  var skyEl=document.getElementById(&#x27;sky&#x27;), starCvs=document.getElementById(&#x27;skyStars&#x27;),
-      starCtx=starCvs.getContext(&#x27;2d&#x27;), ink=document.getElementById(&#x27;ink&#x27;),
+  var wall=document.getElementById(&#x27;wall&#x27;), ink=document.getElementById(&#x27;ink&#x27;),
       paperEl=document.getElementById(&#x27;paper&#x27;), sheet=document.getElementById(&#x27;sheet&#x27;),
       flow=document.getElementById(&#x27;flow&#x27;), add=document.getElementById(&#x27;add&#x27;),
       pch=document.getElementById(&#x27;pch&#x27;), ppop=document.getElementById(&#x27;ppop&#x27;),
@@ -531,143 +523,61 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   var PAPERS=[&#x27;plain&#x27;,&#x27;line&#x27;,&#x27;grid&#x27;,&#x27;quad&#x27;];
   var LINE=31;
 
-  /* ---------- 天：整块一色，跟着外面的光走 ---------- */
-  /* 天色只做整块明暗：白天偏冷、傍晚偏暖、夜里暗。
-     不叠第二层渐变；纸始终是纸，不跟着天一起变暗。 */
-  var SKY=[
-    [0,   [16,18,24]],
-    [4.6, [20,22,28]],
-    [5.6, [70,76,82]],
-    [6.6, [166,166,158]],
-    [8.2, [196,208,210]],
-    [12,  [204,212,212]],
-    [16,  [206,208,200]],
-    [17.3,[204,178,152]],
-    [18.1,[158,124,112]],
-    [19,  [104,82,74]],
-    [20.2,[46,42,44]],
-    [21.5,[25,26,32]],
-    [23.5,[17,19,25]],
-    [24,  [16,18,24]],
-    [27,  [16,18,24]]
+  /* ---------- 墙的颜色跟着一天走 ---------- */
+  /* 一天里墙的样子：不是几张贴图，是一条连续的曲线。
+     底色只做「明—暗」，黄和橙全在那一束光里 —— 早左、午顶、晚右低。 */
+  var BAND=[
+    {h:0,   t:[30,26,22],   b:[16,14,12],   c:[22,19,16]},
+    {h:3,   t:[30,26,22],   b:[16,14,12],   c:[21,18,15]},
+    {h:4.5, t:[54,58,62],   b:[28,30,32],   c:[42,41,41]},
+    {h:5.5, t:[124,134,140],b:[64,70,74],   c:[86,90,94]},
+    {h:6.5, t:[196,202,202],b:[134,138,138],c:[166,168,168]},
+    {h:7.5, t:[246,242,232],b:[176,172,163],c:[186,183,175]},
+    {h:8.5, t:[255,250,236],b:[202,196,184],c:[220,214,202]},
+    {h:10,  t:[255,251,240],b:[212,206,194],c:[232,227,214]},
+    {h:13,  t:[255,252,242],b:[212,207,196],c:[232,227,214]},
+    {h:15.5,t:[255,247,230],b:[208,200,184],c:[228,218,200]},
+    {h:17,  t:[252,226,186],b:[200,184,156],c:[220,205,182]},
+    {h:18.5,t:[244,196,142],b:[190,168,140],c:[196,182,158]},
+    {h:20,  t:[172,120,80], b:[104,84,62],  c:[96,80,62]},
+    {h:21,  t:[104,80,58],  b:[54,42,32],   c:[58,48,38]},
+    {h:22,  t:[56,46,38],   b:[30,25,20],   c:[44,37,30]},
+    {h:23,  t:[36,30,25],   b:[20,17,14],   c:[30,26,22]},
+    {h:24,  t:[30,26,22],   b:[16,14,12],   c:[22,19,16]},
+    {h:27,  t:[30,26,22],   b:[16,14,12],   c:[21,18,15]}
   ];
   function mix(a,b2,k){ return [Math.round(a[0]+(b2[0]-a[0])*k),Math.round(a[1]+(b2[1]-a[1])*k),Math.round(a[2]+(b2[2]-a[2])*k)]; }
   function sstep(k){ return k*k*(3-2*k); }
   function at(hh){
-    var i=0; while(i&lt;SKY.length-2 &amp;&amp; hh&gt;SKY[i+1][0]) i++;
-    var A=SKY[i], B=SKY[i+1];
-    var k=Math.max(0,Math.min(1,(hh-A[0])/Math.max(.001,(B[0]-A[0]))));
-    return mix(A[1],B[1],sstep(k));
-  }
-  /* 星在白天不藏，只是被光盖住：正午约六个点，入夜才清楚 */
-  function starVis(hh){
-    if(hh&lt;4.6) return 1;
-    if(hh&lt;6.4) return 1-.94*sstep((hh-4.6)/1.8);
-    if(hh&lt;16.6) return .06;
-    if(hh&lt;18.4) return .06+.22*sstep((hh-16.6)/1.8);
-    if(hh&lt;19.6) return .28+.72*sstep((hh-18.4)/1.2);
-    return 1;
+    var i=0; while(i&lt;BAND.length-2 &amp;&amp; hh&gt;BAND[i+1].h) i++;
+    var A=BAND[i], B=BAND[i+1];
+    var k=Math.max(0,Math.min(1,(hh-A.h)/Math.max(.001,(B.h-A.h))));
+    k=sstep(k);
+    return {t:mix(A.t,B.t,k), b:mix(A.b,B.b,k), c:mix(A.c,B.c,k)};
   }
   function nowHour(){
     var q=null;
-    try{
-      var qs=(window.parent!==window)?parent.location.search:location.search;
-      q=new URLSearchParams(qs).get(&#x27;t&#x27;);
-    }catch(e){}
+    try{ q=new URLSearchParams(location.search).get(&#x27;t&#x27;); }catch(e){}
     if(q&amp;&amp;/^\d{1,2}(:\d{2})?$/.test(q)){
       var a=q.split(&#x27;:&#x27;); var h=(+a[0])+(a[1]?+a[1]/60:0); return h&lt;3?h+24:h;
     }
     var d=new Date(); return d.getHours()+d.getMinutes()/60;
   }
-
-  /* ---------- 星：有记录就有星。一段一颗，按日期散开，旧的暗、今天的亮 ---------- */
-  var starPts=[];
-  function hash01(s){
-    var h=2166136261;
-    for(var i=0;i&lt;s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619); }
-    /* 打散：只差最后一位的日期，也要落在天的不同高度 */
-    h^=h&gt;&gt;&gt;16; h=Math.imul(h,2246822507);
-    h^=h&gt;&gt;&gt;13; h=Math.imul(h,3266489909);
-    h^=h&gt;&gt;&gt;16;
-    return (h&gt;&gt;&gt;0)/4294967296;
+  function paintWall(){
+    var hh=nowHour(), c=at(hh);
+    /* 天色交给外层那一张纸去染：这里只报颜色，自己不铺底 */
+    document.documentElement.style.setProperty(&#x27;--wall&#x27;,&#x27;rgb(&#x27;+c.c.join(&#x27;,&#x27;)+&#x27;)&#x27;);
+    var L=(0.299*c.c[0]+0.587*c.c[1]+0.114*c.c[2])/255;
+    try{ if(window.parent!==window) parent.postMessage({t:&#x27;jianDark&#x27;,v:L&gt;0.52?0:1},&#x27;*&#x27;);
+      parent.postMessage({t:&#x27;jianTone&#x27;,c:c.c,v:L&gt;0.52?0:1},&#x27;*&#x27;); }catch(e){}
+    var R=document.documentElement.style;
+    if(L&gt;0.52){ R.setProperty(&#x27;--ui&#x27;,&#x27;58,52,42&#x27;); R.setProperty(&#x27;--ua&#x27;,&#x27;.34&#x27;); R.setProperty(&#x27;--ub&#x27;,&#x27;.38&#x27;);
+                R.setProperty(&#x27;--ink&#x27;,&#x27;46,42,34&#x27;); R.setProperty(&#x27;--inka&#x27;,&#x27;.58&#x27;); }
+    else { R.setProperty(&#x27;--ui&#x27;,&#x27;246,240,228&#x27;); R.setProperty(&#x27;--ua&#x27;,&#x27;.44&#x27;); R.setProperty(&#x27;--ub&#x27;,&#x27;.48&#x27;);
+           R.setProperty(&#x27;--ink&#x27;,&#x27;240,232,218&#x27;); R.setProperty(&#x27;--inka&#x27;,&#x27;.46&#x27;); }
   }
-  function mdOf(t){
-    var m=/(\d{1,2})\.(\d{1,2})/.exec(String(t||&#x27;&#x27;));
-    return m?{m:+m[1],d:+m[2]}:null;
-  }
-  function ageOf(md){
-    var now=new Date(), y=now.getFullYear();
-    var day=new Date(y,md.m-1,md.d), t0=new Date(y,now.getMonth(),now.getDate());
-    var diff=Math.round((t0-day)/86400000);
-    if(diff&lt;-180) diff+=365;
-    return Math.max(0,diff);
-  }
-  function buildStars(){
-    var notes=[];
-    try{
-      var raw=localStorage.getItem(SK);
-      if(raw){ var o=JSON.parse(raw); if(o&amp;&amp;Array.isArray(o.n)) notes=o.n; }
-    }catch(e){}
-    var rows=[], per={};
-    notes.forEach(function(n){
-      if(!n||typeof n.v!==&#x27;string&#x27;||!n.v.trim()) return;
-      var md=mdOf(n.t), key=md?(md.m+&#x27;.&#x27;+md.d):&#x27;near&#x27;;
-      var idx=(per[key]==null)?0:(per[key]+1);
-      per[key]=idx;
-      rows.push({age:(md?ageOf(md):0),key:key,idx:idx,r:hash01(key)});
-    });
-    var span=7;
-    rows.forEach(function(r){ if(r.age&gt;span) span=r.age; });
-    starPts=rows.map(function(r){
-      var k=1-Math.min(1,r.age/span);
-      var ang=r.idx*2.399963;
-      var rad=(r.idx===0)?0:Math.min(3.2,1.05*Math.sqrt(r.idx));
-      return {
-        k:k, ax:r.r,
-        dx:Math.cos(ang)*rad,
-        dy:Math.sin(ang)*rad*.9,
-        a:.22+.68*Math.pow(k,1.2),
-        s:.72+.36*r.r+((r.age===0)?.26:0)
-      };
-    });
-  }
-  function drawStars(){
-    var w=skyEl.clientWidth||0, h=skyEl.clientHeight||0;
-    if(!w||!h) return;
-    var dpr=Math.min(3,window.devicePixelRatio||1);
-    if(starCvs.width!==Math.round(w*dpr)||starCvs.height!==Math.round(h*dpr)){
-      starCvs.width=Math.round(w*dpr); starCvs.height=Math.round(h*dpr);
-      starCvs.style.width=w+&#x27;px&#x27;; starCvs.style.height=h+&#x27;px&#x27;;
-    }
-    starCtx.setTransform(dpr,0,0,dpr,0,0);
-    starCtx.clearRect(0,0,w,h);
-    var vis=starVis(nowHour());
-    if(vis&lt;=.02) return;
-    var night=Math.max(0,Math.min(1,(vis-.06)/.22));
-    var c=mix([58,52,42],[247,241,224],sstep(night));
-    for(var i=0;i&lt;starPts.length;i++){
-      var p=starPts[i];
-      starCtx.beginPath();
-      starCtx.arc(w*.08+w*.84*p.k+p.dx,h*.16+h*.68*p.ax+p.dy,Math.max(.5,p.s),0,6.2832);
-      starCtx.fillStyle=&#x27;rgba(&#x27;+c[0]+&#x27;,&#x27;+c[1]+&#x27;,&#x27;+c[2]+&#x27;,&#x27;+Math.min(1,p.a*vis).toFixed(3)+&#x27;)&#x27;;
-      starCtx.fill();
-    }
-  }
-  /* 纸永远是纸：不把天色报给外层去染，入口那一条也始终是纸色 */
-  function paintSky(){
-    var hh=nowHour();
-    skyEl.style.backgroundColor=&#x27;rgb(&#x27;+at(hh).join(&#x27;,&#x27;)+&#x27;)&#x27;;
-    drawStars();
-    try{ if(window.parent!==window) parent.postMessage({t:&#x27;jianTone&#x27;,c:[246,240,228],v:0},&#x27;*&#x27;); }catch(e){}
-  }
-  var starT=null;
-  function starsSoon(){
-    if(starT) return;
-    starT=setTimeout(function(){ starT=null; buildStars(); drawStars(); },700);
-  }
-  buildStars();
-  paintSky();
-  setInterval(paintSky,60000);
+  paintWall();
+  setInterval(paintWall,60000);
 
   /* ---------- 数据：一天一条长卷，一段一次落笔 ---------- */
   var segs=[], paper=&#x27;line&#x27;, strokes=[];
@@ -792,7 +702,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     st=setTimeout(function(){
       st=null;
       if(loadBroken){ yxFail(); return; }
-      writeNow(); starsSoon();
+      writeNow();
     },240);
   }
 
@@ -993,7 +903,7 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   },true);
 
   /* ---------- 键盘：正在写的那行留在键盘上方，底下留一行 ---------- */
-  var H0=innerHeight, kbFromParent=0, kbH=0, VPH=0, NAVH=58, PT=0;
+  var H0=innerHeight, kbFromParent=0, kbH=0;
   function kbInset(){
     var vv=window.visualViewport;
     var own=vv?Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)):0;
@@ -1028,20 +938,14 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     }
   }
   /* 正文的高度取整行，底边永远落在两行之间，不会切半行 */
-  /* 纸从整屏四成处开始（上面是天）；键盘起来时纸铺满，天先让开 */
   function layout(){
-    var kbOn=(kbH&gt;40);
-    var total=(VPH&gt;0)?VPH:(innerHeight+NAVH);
-    PT=kbOn?0:Math.round(total*.6);
-    var top=kbOn?52:(PT+116);                 /* 页头（日期与横线）下面是正文 */
+    var top=(kbH&gt;40)?52:176;                 /* 键盘起来时，页头让出的地方给正文 */
     var unit=(paper===&#x27;quad&#x27;)?LINE*2:LINE;    /* 四格按两行取整，一页正好四格 */
-    var avail=innerHeight-kbH-top-36;         /* 底下正好留出换纸那一行 */
+    var avail=innerHeight-kbH-top-44;
     var h=Math.max(unit,Math.floor(avail/unit)*unit);
     var R=document.documentElement.style;
-    R.setProperty(&#x27;--pt&#x27;,PT+&#x27;px&#x27;);
     R.setProperty(&#x27;--tt&#x27;,top+&#x27;px&#x27;);
     R.setProperty(&#x27;--th&#x27;,h+&#x27;px&#x27;);
-    drawStars();
   }
   function applyKb(){
     kbH=kbInset();
@@ -1053,16 +957,12 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   }
   window.addEventListener(&#x27;message&#x27;,function(e){
     var d=e.data||{};
-    if(d.t===&#x27;kb&#x27;){ kbFromParent=Math.max(0,+d.h||0);
-      if(+d.vh&gt;0) VPH=+d.vh;
-      if(+d.nav&gt;0) NAVH=+d.nav;
-      applyKb(); }
-    else if(d.t===&#x27;askTone&#x27;){ paintSky(); }
+    if(d.t===&#x27;kb&#x27;){ kbFromParent=Math.max(0,+d.h||0); applyKb(); }
+    else if(d.t===&#x27;askTone&#x27;){ paintWall(); }
     else if(d.t===&#x27;flush&#x27;){
       stash();
       if(st){ clearTimeout(st); st=null; }
       var wrote=writeNow();
-      starsSoon();
       try{ if(window.parent!==window) parent.postMessage({t:&#x27;flushed&#x27;,ok:!!wrote},&#x27;*&#x27;); }catch(err){}
     }
   });
@@ -1114,7 +1014,6 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   }
   window.addEventListener(&#x27;pointerdown&#x27;,function(e){
     if(e.target&amp;&amp;e.target.closest&amp;&amp;e.target.closest(&#x27;#sheet,#bar,#ppop,#hint&#x27;)) return;
-    if(PT&gt;0&amp;&amp;e.clientY&lt;PT) return;                 /* 天上面不落墨 */
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(ptrs.size===1){
       sp={x:e.clientX,y:e.clientY}; moved=0;
@@ -1173,7 +1072,6 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   });
   document.addEventListener(&#x27;visibilitychange&#x27;,function(){
     if(document.visibilityState===&#x27;hidden&#x27;){ stash(); if(dirty) writeNow(); }
-    else { buildStars(); paintSky(); }
   });
   function stash(){
     var el=document.activeElement;
@@ -1221,12 +1119,22 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
   function hideAll(){ [fj,fm,fd,fy,fk,fb,fi].forEach(function(x){ x.style.display='none'; }); }
   function paint(){ [].forEach.call(nav.children,function(b){ b.className = (b.dataset.go===cur?'on':''); }); }
   var cur='jian';
-  /* 天色：--sky 是压在纸上的那一层正片叠底，白 = 不染。
-     笺的天在纸上面，纸始终不染；别的页照旧把自己的色报上来。 */
+  /* 笺的天色随时辰变；先直接问它，外层与导航第一帧就是同一个色 */
+  function jianToneNow(){
+    try{
+      var d=fj.contentDocument;
+      if(!d) return '';
+      var c=getComputedStyle(d.documentElement).getPropertyValue('--wall');
+      return c?c.trim():'';
+    }catch(e){ return ''; }
+  }
+  /* 天色：--sky 是压在纸上的那一层正片叠底，白 = 不染 */
   function setSky(c){
     document.documentElement.style.setProperty('--sky',c||'#fff');
     document.documentElement.style.setProperty('--tone',c||'#F6F0E4');
   }
+  (function(){ var c=jianToneNow(); if(c) setSky(c); })();
+
   /* 首屏只建笺页；其余六页放在 pages/ 里，点开再取。取到之前发给它的消息先排队 */
   var SRC={fm:'pages/fm.html', fd:'pages/fd.html', fy:'pages/fy.html',
            fk:'pages/fk.html', fb:'pages/fb.html', fi:'pages/fi.html'};
@@ -1260,9 +1168,9 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     if(window.__bkClose) window.__bkClose();
     try{ if(p!=='ke') fk.contentWindow.postMessage({t:'keBlur'},'*'); }catch(err){}
     cur=p; hideAll();
-    /* 入口永远坐在纸上：换页先回到原纸色，等那一页把自己的色报上来 */
-    document.body.dataset.dark='0';
-    setSky('');
+    /* 离开笺就立刻回到纸色；回笺则先读它当前的墙色，导航与外层都不先暗一下或亮一下 */
+    if(p!=='jian'){ document.body.dataset.dark='0'; setSky(''); }
+    else { var jc=jianToneNow(); if(jc) setSky(jc); }
     var id=pages[p].id;
     if(id!=='fj') loadPage(id);
     post(id,{t:'askTone'});
@@ -1294,8 +1202,8 @@ body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-e
     }
     if(m.t==='jianTone'){
       if(cur!=='jian') return;
-      /* 笺的天在纸上面，纸不跟着暗：外层保持原纸色 */
-      setSky('');
+      var c=m.c||[243,239,230];
+      setSky('rgb('+c.join(',')+')');
       if(cur==='jian') document.body.dataset.dark = m.v?'1':'0';
       return;
     }
