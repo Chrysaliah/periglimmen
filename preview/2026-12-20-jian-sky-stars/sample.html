@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>笺 · 上天下纸</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="sky.css">
+</head>
+<body>
+<div class="wrap">
+  <div class="stage">
+    <div class="screen">
+      <div class="sky"><canvas id="sky"></canvas></div>
+      <div class="paper"></div>
+      <div class="seam"></div>
+
+      <div class="date">12.20</div>
+      <div class="side"><b>周日</b></div>
+      <div class="rule"></div>
+
+      <div class="entries">
+        <section class="entry">
+          <div class="tm">07:40</div>
+          <p>醒得早，窗上有一层薄薄的雾。烧水的时候，听见楼下有人在扫地，一下，一下。</p>
+        </section>
+        <section class="entry">
+          <div class="tm">12:05<i>照片</i></div>
+          <p>中午煮了面，坐在窗边吃。太阳照到桌角，筷子影子挪了一小截。</p>
+        </section>
+        <section class="entry">
+          <div class="tm">18:20</div>
+          <p>风起来了。阳台的衬衫一直晃，像有人在门外轻轻敲。</p>
+        </section>
+      </div>
+
+      <div class="moods">
+        <span class="lbl">此刻</span>
+        <b class="on" data-m="平静">平静</b>
+        <b data-m="高兴">高兴</b>
+        <b data-m="低落">低落</b>
+        <b data-m="想念">想念</b>
+      </div>
+
+      <div class="bar">
+        <span class="plus"><i></i></span><span class="cap">接着写</span>
+        <span class="swap">换纸</span>
+      </div>
+      <div class="brand">叶隙</div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="crow">
+      <span class="k">天光</span>
+      <input id="time" type="range" min="0" max="24" step="0.05" value="22.66">
+      <span id="clock">22:40</span>
+    </div>
+    <div class="qs">
+      <b data-h="9.33">早上</b>
+      <b data-h="18.17">傍晚</b>
+      <b data-h="22.66">深夜</b>
+    </div>
+    <div class="acts">
+      <b id="add">写下一段</b>
+      <b id="play">播放一遍</b>
+      <span class="note" id="note">点纸上的心情，同类的星会亮两下</span>
+    </div>
+    <div class="tip">拖动上面的线，天会跟着外面的时间走；白天星很淡，入夜才清楚。写下一段，会有一颗星落进今天这一小片星区。</div>
+  </div>
+</div>
+<script src="sky.js"></script>
+</body>
+</html>
