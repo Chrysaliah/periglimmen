@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>叶隙 · 「我」页：六格上移 12px、放大镜 13px（预览 2026-12-20）</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{font-family:"Noto Serif SC","Songti SC",Georgia,serif;-webkit-text-size-adjust:100%}
+  main{box-sizing:border-box;width:100%;max-width:900px;margin:0 auto;padding:24px 20px 44px}
+  h1{margin:0 0 8px;font-weight:400;font-size:17px;line-height:1.6;letter-spacing:.04em}
+  .sub{margin:0 0 14px;font-size:12.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;
+    color:rgba(34,34,34,.66)}
+  .lead{margin:0 0 4px;font-size:13px;font-weight:300;line-height:1.95;letter-spacing:.02em;
+    color:rgba(34,34,34,.86)}
+  .pair{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:16px 0 8px}
+  figure{margin:0;width:390px;max-width:100%}
+  figure img{display:block;width:100%;height:auto;border:1px solid rgba(34,34,34,.16);background:#F6F0E4}
+  figcaption{margin-top:6px;font-size:11.5px;font-weight:300;letter-spacing:.1em;
+    color:rgba(34,34,34,.56);text-align:center}
+  .zoom{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:10px 0 0}
+  .zoom figure{width:390px}
+  h2{margin:34px 0 6px;font-weight:400;font-size:14.5px;line-height:1.6;letter-spacing:.06em}
+  ul{margin:10px 0 0;padding:0 0 0 18px}
+  li{font-size:12.5px;font-weight:300;line-height:1.95;letter-spacing:.02em;margin-bottom:7px}
+  li b{font-weight:400}
+  li span{color:rgba(34,34,34,.52)}
+  .how{margin:22px 0 0;padding-top:14px;border-top:1px solid rgba(34,34,34,.16);
+    font-size:12.5px;font-weight:300;line-height:2;letter-spacing:.02em}
+  .how span{color:rgba(34,34,34,.52)}
+  .foot{margin:20px 0 0;padding-top:12px;border-top:1px solid rgba(34,34,34,.14);
+    font-size:11.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;color:rgba(34,34,34,.52)}
+  @media (max-width:820px){ .pair,.zoom{gap:14px} }
+  @media print{html,body{background:#fff} main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>「我」页：六格整体上移 12px，放大镜 11 → 13px</h1>
+  <p class="sub">2026-12-20 · 只动 <b>pages/fi.html</b>｜两张都是 390×844、DPR2 的真渲染，同一份演示数据；红笔标的就是这一轮动的两处。</p>
+
+  <p class="lead">左图是上一版（六格原位、图标 11px），右图是这一版（整块上移 12px、图标 13px）。红实线框是现在的六格边界，红虚线框是上一版的边界，两者上下差的那一条就是 12px；底部空出来的高度没有堆在纸底，纸脚那一串上收了 6px，把空当重新匀开。</p>
+
+  <div class="pair">
+    <figure><img src="prev.png" alt="上一版 六格原位、图标 11px"><figcaption>上一版 · 块顶 58px · 图标 11px</figcaption></figure>
+    <figure><img src="now.png" alt="这一版 六格上移 12px、图标 13px"><figcaption>这一版 · 块顶 46px · 图标 13px</figcaption></figure>
+  </div>
+
+  <div class="zoom">
+    <figure><img src="detail-prev.png" alt="11px 放大镜放大三倍"><figcaption>图标 11px · 放大三倍</figcaption></figure>
+    <figure><img src="detail-now.png" alt="13px 放大镜放大三倍"><figcaption>图标 13px · 放大三倍</figcaption></figure>
+  </div>
+
+  <h2>这一轮改了两处</h2>
+  <ul>
+    <li><b>六格整块往上 12px。</b>块顶 58.2 → 46.1，块底 669.7 → 657.6，六格的高度、内部比例、左右边线一个没动，只是整块平移。<span>（pages/fi.html 第 21–22 行：给六格套了一层，整层 translateY(-1.53%)）</span></li>
+    <li><b>纸脚跟着上收 6px，纸底留白重新分。</b>纸脚那行与落款 768.7 → 762.4，纸底留白 17.3 → 23.6；六格与纸脚之间的空当从 87 变成 92.8，没有把 12px 全堆到纸底。<span>（第 82–88、102 行）</span></li>
+    <li><b>放大镜 11px → 13px，线宽跟着等比走。</b>线宽从 1.0 到 1.19px；热区仍 44×44，右端仍压在右边距那条线上（356.9），中线仍 28.3，所以看起来只是变大，没有挪位置。<span>（第 92–101 行）</span></li>
+  </ul>
+
+  <h2>没有动的</h2>
+  <ul>
+    <li>六格的数据与跳转、纸脚的「备份」、纸色、边影、底部五入口，以及上一轮已经做完的去「找」字、删页头年月。</li>
+    <li>六格横向仍是 8.5% 的纸边距，左右两条线没有挪；四行的高度比例保持原样。</li>
+  </ul>
+
+  <p class="how">
+    怎么看：<br>
+    1. 比左右两张：红实线框是不是比红虚线框整体高一条，六格内部的疏密有没有变<br>
+    2. 看纸底：备份、落款、纸脚那一行是不是还贴着纸边，纸底没有空出一大块<br>
+    3. 看右上：放大镜变大了，右端还对齐纸的右边距，和左上角空出来的位置不打架
+  </p>
+
+  <p class="foot">这一批只在工作区，未推 main、未打标签。本页 noindex，不读写浏览器存储，不注册 Service Worker。</p>
+</main>
+</body>
+</html>
