@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>叶隙 · 底部导航透明（预览 2026-12-20）</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{font-family:"Noto Serif SC","Songti SC",Georgia,serif;-webkit-text-size-adjust:100%}
+  main{box-sizing:border-box;width:100%;max-width:900px;margin:0 auto;padding:24px 20px 44px}
+  h1{margin:0 0 8px;font-weight:400;font-size:17px;line-height:1.6;letter-spacing:.04em}
+  .sub{margin:0 0 14px;font-size:12.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;color:rgba(34,34,34,.66)}
+  .lead{margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid rgba(34,34,34,.16);
+    font-size:13px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.86)}
+  .pair{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:6px 0 6px}
+  figure{margin:0;width:390px;max-width:100%}
+  figure img{display:block;width:100%;height:auto;border:1px solid rgba(34,34,34,.16)}
+  figcaption{margin-top:6px;font-size:11.5px;font-weight:300;letter-spacing:.06em;line-height:1.7;color:rgba(34,34,34,.56);text-align:center}
+  h2{margin:30px 0 6px;font-weight:400;font-size:14px;letter-spacing:.08em}
+  p{font-size:12.5px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.78)}
+  .how{margin:18px 0 0;padding-top:14px;border-top:1px solid rgba(34,34,34,.14)}
+  .how span{color:rgba(34,34,34,.52)}
+  .foot{margin:22px 0 0;padding-top:12px;border-top:1px solid rgba(34,34,34,.14);
+    font-size:11.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;color:rgba(34,34,34,.52)}
+</style>
+</head>
+<body>
+<main>
+  <h1>底部导航：不再自己铺一层颜色</h1>
+  <p class="sub">2026-12-20 · 一批：只动外层与导航；笺、脉、刻、贝、我五页各自的纸色一个都没改。四张都是 390×844 真渲染。</p>
+
+  <p class="lead">导航原来自己刷一层颜色，笺随时辰变深的时候，它跟不上，底下就露出一条浅色带；从笺点去脉，它还会先停在笺的深色里，等脉把纸色报上来才跳成纸色。这一版把导航那层颜色去掉，露出外层同一张纸的色，并在离开笺的一瞬间就把外层换回纸色。</p>
+
+  <div class="pair">
+    <figure><img src="before-night.png" alt="改前 夜笺"><figcaption>改前 · 夜里九点半的笺<br>导航是一条比纸浅的带子</figcaption></figure>
+    <figure><img src="after-night.png" alt="改后 夜笺"><figcaption>改后 · 夜里九点半的笺<br>导航跟着纸一起变深，图标转浅墨</figcaption></figure>
+  </div>
+
+  <div class="pair">
+    <figure><img src="after-day.png" alt="改后 午后笺"><figcaption>改后 · 下午三点的笺<br>导航与纸同色，看不出分界</figcaption></figure>
+    <figure><img src="after-mai.png" alt="改后 脉"><figcaption>改后 · 切到脉<br>导航就是纸色，没有自己的色带</figcaption></figure>
+  </div>
+
+  <h2>只看底部那一条</h2>
+  <p>整页图里页头也在变（那是笺的另一批）；这一排只把底部放大，专门看导航。</p>
+  <div class="pair">
+    <figure style="width:290px"><img src="crop-before-night.png" alt="改前底部"><figcaption>改前 · 夜笺<br>导航比纸浅，一条带子</figcaption></figure>
+    <figure style="width:290px"><img src="crop-after-night.png" alt="改后底部"><figcaption>改后 · 夜笺<br>导航与纸同深</figcaption></figure>
+    <figure style="width:290px"><img src="crop-after-mai.png" alt="改后 脉底部"><figcaption>改后 · 脉<br>导航就是纸色</figcaption></figure>
+  </div>
+
+  <h2>换页时，现在和之后分别是什么样</h2>
+  <p><b>改前</b>：从笺点去脉，导航会先保持笺的那层深色，等脉页载入、把纸色报上来，才跳成纸色——中间暗一下，像先停了一下再变。<br>
+  <b>改后</b>：点离笺的一瞬间，外层和导航同时回到纸色，再显示脉；从别的页回笺时，先读笺此刻的墙色再显示，所以也不会先亮一下。图标深浅关系没变：未选 .46、选中 .90；纸变深时自动换成浅墨。</p>
+
+  <p class="how">
+    怎么看：<br>
+    1. 把手机时间调到 21:30 左右，在笺与脉之间来回点五次 <span>（重点看底部那条有没有单独的色带、有没有闪一下）</span><br>
+    2. 白天在笺上停一会儿：导航与纸应看不出分界<br>
+    3. 切到刻、贝、我：导航应与各页纸色一致，图标仍清楚<br>
+    4. 其他四页的底色：与原来一样，没有动
+  </p>
+
+  <p class="foot">这批只改工作区，未提交。改的是外层背景与导航底色，以及切页时纸色的同步顺序；没有动五页内容，也没有动字号。</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我 · 形态一 · 整齐的小格网</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:390px;height:844px;overflow:hidden;background:#F6F0E4}
+  body{font-family:"Noto Serif SC",Georgia,serif;color:rgba(58,52,42,.9);-webkit-font-smoothing:antialiased}
+  .wall{position:fixed;inset:0;background:#F6F0E4 url("../../assets/paper.webp") center/cover no-repeat}
+  .wall::after{content:"";position:absolute;inset:0;box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+  .page{position:absolute;inset:0 0 58px 0}
+
+  .head{position:absolute;left:33px;right:33px;top:28px;display:flex;justify-content:space-between;align-items:baseline}
+  .head span{font-family:"Cormorant Garamond",Georgia,serif;font-size:8.4px;letter-spacing:.14em;color:rgba(58,52,42,.4)}
+  .head b{font-weight:300;font-size:8.8px;letter-spacing:.2em;color:rgba(58,52,42,.6)}
+
+  .grid{position:absolute;left:33px;right:33px;top:64px;bottom:74px}
+  .gl{position:absolute;background:rgba(58,52,42,.11)}
+  .gl.v{top:0;bottom:0;left:50%;width:.5px}
+  .gl.h{left:0;right:0;height:.5px}
+  .t{position:absolute;width:50%;height:25%;padding:14px 14px 10px;display:flex;flex-direction:column}
+  .t.r{left:50%;border-left:.5px solid rgba(58,52,42,.11)}
+  .t.b{border-top:.5px solid rgba(58,52,42,.11)}
+  .lab{font-size:8.2px;font-weight:300;letter-spacing:.18em;color:rgba(58,52,42,.52)}
+  .big{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:27px;line-height:1;
+    letter-spacing:.01em;color:rgba(46,42,34,.9);font-variant-numeric:lining-nums;margin-top:9px}
+  .big em{font-style:normal;font-size:12px;opacity:.5;margin-left:1px}
+  .big.cn{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:16px;letter-spacing:.1em}
+  .sub{margin-top:5px;font-size:7.8px;font-weight:300;letter-spacing:.1em;color:rgba(58,52,42,.46)}
+
+  .items{margin-top:9px}
+  .items p{margin:0 0 5px;display:flex;align-items:center;gap:6px;font-size:7.8px;font-weight:300;
+    letter-spacing:.06em;color:rgba(58,52,42,.66)}
+  .items p i{width:3px;height:3px;border-radius:50%;background:rgba(58,52,42,.55);flex:none}
+  .items p.off{color:rgba(58,52,42,.34)}
+  .items p.off i{background:rgba(58,52,42,.16)}
+
+  .dots{display:flex;gap:3px;margin-top:12px}
+  .dots i{width:3px;height:3px;border-radius:50%;background:rgba(58,52,42,.14)}
+  .dots i.on{background:rgba(58,52,42,.6)}
+  .dots i.half{background:rgba(58,52,42,.32)}
+
+  .bars{display:flex;align-items:flex-end;gap:5px;height:30px;margin-top:auto}
+  .bars span{flex:1;background:rgba(58,52,42,.42)}
+  .bars span.zero{background:rgba(58,52,42,.12)}
+
+  .bar{height:2px;background:rgba(58,52,42,.10);margin-top:auto;margin-bottom:4px}
+  .bar i{display:block;height:100%;background:rgba(58,52,42,.56)}
+
+  svg.spark{display:block;width:100%;height:26px;margin-top:auto}
+
+  .add{align-items:center;justify-content:center;text-align:center}
+  .add b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:20px;
+    color:rgba(58,52,42,.44);line-height:1}
+  .add span{margin-top:7px;font-size:8.2px;font-weight:300;letter-spacing:.16em;color:rgba(58,52,42,.44)}
+
+  .bak{position:absolute;left:33px;right:33px;bottom:22px;display:flex;justify-content:space-between;
+    font-size:8px;font-weight:300;letter-spacing:.12em;color:rgba(58,52,42,.36)}
+
+  .nav{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:9;
+    display:flex;align-items:center;justify-content:center;gap:44px}
+  .nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;color:rgba(58,52,42,.46)}
+  .nav b.on{color:rgba(58,52,42,.90)}
+  .nav svg{width:23px;height:23px;display:block}
+</style>
+</head>
+<body>
+<div class="wall"></div>
+<div class="page">
+  <div class="head"><span>2026 · 12</span><b>十二月</b></div>
+
+  <div class="grid">
+    <div class="gl v"></div>
+    <div class="gl h" style="top:25%"></div>
+    <div class="gl h" style="top:50%"></div>
+    <div class="gl h" style="top:75%"></div>
+
+    <div class="t" style="left:0;top:0">
+      <div class="lab">今天</div>
+      <div class="big">3<em>/5</em></div>
+      <div class="items">
+        <p><i></i>回一封信</p>
+        <p><i></i>走够六千步</p>
+        <p class="off"><i></i>还有两件</p>
+      </div>
+    </div>
+
+    <div class="t r" style="top:0">
+      <div class="lab">专注 · 这周</div>
+      <div class="big">11<em>时</em>20</div>
+      <div class="sub">平均 38 分 / 次</div>
+      <div class="bars" id="b1"></div>
+    </div>
+
+    <div class="t b" style="left:0;top:25%">
+      <div class="lab">习惯</div>
+      <div class="big cn">连 12 天</div>
+      <div class="dots" id="d1"></div>
+      <div class="sub">这二十天 16 / 20</div>
+    </div>
+
+    <div class="t r b" style="top:25%">
+      <div class="lab">十二月计划</div>
+      <div class="big">67<em>%</em></div>
+      <div class="sub">12 / 18 件</div>
+      <div class="bar" style="margin-top:14px"><i style="width:67%"></i></div>
+    </div>
+
+    <div class="t b" style="left:0;top:50%">
+      <div class="lab">睡眠 · 这周</div>
+      <div class="big">6:58</div>
+      <svg class="spark" viewBox="0 0 140 26" preserveAspectRatio="none">
+        <polyline points="0,10 23,17 46,13 70,6 93,22 116,9 140,15"
+          fill="none" stroke="rgba(58,52,42,.48)" stroke-width=".8"/>
+        <circle cx="140" cy="15" r="1.3" fill="rgba(58,52,42,.6)"/>
+      </svg>
+    </div>
+
+    <div class="t r b" style="top:50%">
+      <div class="lab">步数 · 这周</div>
+      <div class="big">7,240</div>
+      <svg class="spark" viewBox="0 0 140 26" preserveAspectRatio="none">
+        <polyline points="0,19 23,14 46,17 70,9 93,15 116,5 140,11"
+          fill="none" stroke="rgba(58,52,42,.48)" stroke-width=".8"/>
+        <circle cx="140" cy="11" r="1.3" fill="rgba(58,52,42,.6)"/>
+      </svg>
+    </div>
+
+    <div class="t b" style="left:0;top:75%">
+      <div class="lab">写下的字</div>
+      <div class="big">18,400</div>
+      <div class="sub">这个月 · 271 张纸</div>
+      <svg class="spark" viewBox="0 0 140 26" preserveAspectRatio="none">
+        <polyline points="0,19 20,22 40,12 60,16 80,8 100,12 120,6 140,9"
+          fill="none" stroke="rgba(58,52,42,.4)" stroke-width=".7"/>
+        <circle cx="140" cy="9" r="1.2" fill="rgba(58,52,42,.55)"/>
+      </svg>
+    </div>
+
+    <div class="t r b add" style="top:75%">
+      <b>＋</b>
+      <span>加一格</span>
+    </div>
+  </div>
+
+  <div class="bak"><span>收好本子</span><span>轻点一格，看全部</span></div>
+</div>
+
+<div class="nav">
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg></b>
+  <b class="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg></b>
+</div>
+
+<script>
+  document.getElementById('b1').innerHTML=[95,40,110,0,135,60,240].map(function(v){
+    return '<span class="'+(v?'':'zero')+'" style="height:'+Math.max(1.5,Math.round(v/240*30))+'px"></span>';
+  }).join('');
+  var d=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,0,1,1];
+  document.getElementById('d1').innerHTML=d.map(function(v){
+    return '<i class="'+(v===1?'on':(v===2?'half':''))+'"></i>';
+  }).join('');
+</script>
+</body>
+</html>

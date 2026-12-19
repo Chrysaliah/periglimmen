@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>叶隙 · 「我」页：一面小组件（预览 2026-12-20）</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{font-family:"Noto Serif SC","Songti SC",Georgia,serif;-webkit-text-size-adjust:100%}
+  main{box-sizing:border-box;width:100%;max-width:1280px;margin:0 auto;padding:24px 20px 44px}
+  h1{margin:0 0 8px;font-weight:400;font-size:17px;line-height:1.6;letter-spacing:.04em}
+  .sub{margin:0 0 12px;font-size:12.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;color:rgba(34,34,34,.66)}
+  .lead{margin:0 0 18px;padding-bottom:16px;border-bottom:1px solid rgba(34,34,34,.16);
+    font-size:13px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.86)}
+  .grid{display:flex;flex-wrap:wrap;gap:30px;justify-content:center;align-items:flex-start}
+  .card{width:390px;max-width:100%}
+  .card h2{margin:0 0 4px;font-weight:400;font-size:14px;line-height:1.6;letter-spacing:.08em}
+  .card .one{margin:0 0 10px;font-size:12px;font-weight:300;line-height:1.95;letter-spacing:.02em;
+    color:rgba(34,34,34,.78)}
+  .frame{width:390px;max-width:100%;border:1px solid rgba(34,34,34,.18);overflow:auto;background:#F6F0E4}
+  .frame iframe{display:block;width:390px;height:844px;border:0}
+  .cap{margin:7px 0 0;font-size:10.5px;font-weight:300;letter-spacing:.1em;color:rgba(34,34,34,.5);
+    display:flex;justify-content:space-between;gap:10px}
+  .cap a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(34,34,34,.28)}
+  .notes{margin:30px 0 0;padding-top:16px;border-top:1px solid rgba(34,34,34,.16)}
+  .notes h3{margin:0 0 8px;font-weight:400;font-size:12.5px;letter-spacing:.08em}
+  .notes ul{margin:0 0 14px;padding:0 0 0 16px}
+  .notes li{font-size:12px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.76)}
+  .foot{margin:22px 0 0;padding-top:12px;border-top:1px solid rgba(34,34,34,.14);
+    font-size:11.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;color:rgba(34,34,34,.52)}
+  @media (max-width:820px){ .card{width:100%} }
+</style>
+</head>
+<body>
+<main>
+  <h1>「我」页：一面小组件</h1>
+  <p class="sub">2026-12-20 · 这一轮只出形态，不实现。三版都是 390×844 的真渲染，用同一份演示数据（十二月、271 张纸、18,400 字、计划 12/18、专注 11 时 20 分、睡眠 6:58、步数 7,240）。底部五入口保留，它是全站框架。</p>
+  <p class="lead">这一页不是报表，是一面墙：一格格小框，每框只给一件事的大致样子；点进哪一格，才进那件事的完整页面。三版只差排布与框的形态，内容一样。</p>
+
+  <div class="grid">
+
+    <section class="card">
+      <h2>形态一 · 整齐的小格网</h2>
+      <p class="one">这一页是八个一样大的小格，一格一件事的概览（今天、专注、习惯、计划、睡眠、步数、写字、加一格），打开第一眼是一张被分成八格的纸，点哪一格才进到那件事的完整页面。</p>
+      <div class="frame"><iframe src="a.html" title="形态一 真渲染" scrolling="no"></iframe></div>
+      <p class="cap"><span>390 × 844 · 真渲染</span><a href="a.html" target="_blank" rel="noopener">单独打开</a></p>
+    </section>
+
+    <section class="card">
+      <h2>形态二 · 大小混排的小格</h2>
+      <p class="one">这一页是大小混着排的小格：今天占一整条，专注占两格高，其余按重要程度各占一格，打开第一眼先看到今天做完了什么，再往下扫到专注、习惯、计划、身体。</p>
+      <div class="frame"><iframe src="b.html" title="形态二 真渲染" scrolling="no"></iframe></div>
+      <p class="cap"><span>390 × 844 · 真渲染</span><a href="b.html" target="_blank" rel="noopener">单独打开</a></p>
+    </section>
+
+    <section class="card">
+      <h2>形态三 · 散落的纸条</h2>
+      <p class="one">这一页是几张剪下来的纸条压在纸上，每张只写一件事的大致样子，边角微微错开、互相压着一点，打开第一眼像桌上摊着今天随手记下的几张纸片。</p>
+      <div class="frame"><iframe src="c.html" title="形态三 真渲染" scrolling="no"></iframe></div>
+      <p class="cap"><span>390 × 844 · 真渲染</span><a href="c.html" target="_blank" rel="noopener">单独打开</a></p>
+    </section>
+
+  </div>
+
+  <div class="notes">
+    <h3>三版各自丢掉了什么</h3>
+    <ul>
+      <li><b>一</b>：没有报表式的大标题和汇总行，所有东西都缩进同样大的格子；加一格在最后一格。</li>
+      <li><b>二</b>：没有等宽，今天与专注因为更重要占了更多地方，其余让位；加一格在页眉。</li>
+      <li><b>三</b>：没有格子线，靠纸片的大小、角度和叠压来分；加一张在纸脚。</li>
+    </ul>
+    <h3>共同守住的东西</h3>
+    <ul>
+      <li>每格只给「大致的样子」：一个数、一条线或一排点，不铺完整数据；细看要点进去。</li>
+      <li>都是纸上的东西：格线是纸上的线，纸片是同一种纸剪下来的，没有圆角卡片、没有彩色图表。</li>
+      <li>备份入口不丢，三版都收在纸脚左侧；「加一格」在最后一格、页眉或纸脚。</li>
+    </ul>
+    <h3>怎么挑</h3>
+    <ul>
+      <li>第一眼：哪一版最像「自己的一面墙」，而不是一个统计页。</li>
+      <li>以后：不断往里加格子，哪一版最不容易乱。</li>
+      <li>边界：哪一版还守得住纸、笔、日期这套语言。</li>
+    </ul>
+  </div>
+
+  <p class="foot">这一轮只出形态，不动代码。字号四页、底部导航透明两件照原计划进行，与这三版无关。</p>
+</main>
+</body>
+</html>
