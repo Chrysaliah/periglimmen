@@ -1,0 +1,617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>笺 · 拍立得相机 · 第四稿 · 2026-12-20</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#FBFAF6;color:#222;-webkit-text-size-adjust:100%;font-family:"Noto Serif SC",Georgia,serif}
+main{max-width:430px;margin:0 auto;padding:34px 20px 64px}
+
+.kicker{font-size:10.5px;font-weight:300;letter-spacing:.2em;color:rgba(34,34,34,.46)}
+h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10px 0 12px;color:#1d1b18}
+.lead{margin:0 0 24px;font-size:13px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.76)}
+
+/* 390 × 844 的纸页 */
+.stage-wrap{position:relative;width:390px;height:844px;margin:0 auto}
+.phone{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;
+  background:#F6F0E4;overflow:hidden;border:.5px solid rgba(34,34,34,.18);
+  color:#3A342A;font-family:"Noto Serif SC",Georgia,serif;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation}
+.phone::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:#F6F0E4 url("assets/paper.webp") center/cover no-repeat}
+.phone::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+
+.hdr{position:absolute;left:34px;right:34px;top:52px;z-index:2;
+  display:flex;align-items:baseline;justify-content:space-between}
+.geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10px;
+  letter-spacing:.2em;color:rgba(58,52,42,.52)}
+.kk{font-size:8.4px;font-weight:300;letter-spacing:.3em;color:rgba(58,52,42,.42)}
+.rule{position:absolute;left:34px;top:76px;width:26px;height:.5px;z-index:2;
+  background:rgba(58,52,42,.34)}
+.ref{position:absolute;left:34px;top:84px;z-index:2;font-size:8.6px;font-weight:300;
+  letter-spacing:.04em;color:rgba(58,52,42,.52);white-space:nowrap}
+.write{position:absolute;left:34px;right:34px;top:106px;z-index:2}
+.write p{margin:0 0 11px;font-size:11.6px;font-weight:300;line-height:2.05;
+  letter-spacing:.05em;color:rgba(58,52,42,.76)}
+.write p.sm{font-size:10.4px;letter-spacing:.06em;color:rgba(58,52,42,.52);margin-top:12px}
+
+.free{position:absolute;inset:0;z-index:3;pointer-events:none}
+.polaroid{position:absolute;width:150px;height:184px;background:#FDFBF6;
+  box-shadow:0 0 0 .5px rgba(58,52,42,.16), 0 2px 3px -1.2px rgba(58,52,42,.30);
+  transform-origin:50% 50%;will-change:transform,clip-path}
+.frame{position:absolute;left:14px;top:14px;width:122px;height:122px;overflow:hidden;
+  background:#FDFBF6;contain:paint}
+.pimg{display:block;width:100%;height:100%;object-fit:cover;opacity:var(--o,0);
+  filter:blur(var(--b,7.6px)) saturate(var(--s,.18)) contrast(var(--c,.50))
+         brightness(var(--br,1.26)) sepia(var(--sep,.52));
+  transform:translateZ(0);will-change:filter,opacity}
+.milk{position:absolute;inset:0;background:#FDFBF6;opacity:var(--milk,.97);pointer-events:none}
+.film{position:absolute;inset:0;pointer-events:none;
+  background:url("assets/paper.webp") center/cover;opacity:.07;mix-blend-mode:multiply}
+.cap{position:absolute;left:14px;right:9px;top:145px;font-size:8.4px;font-weight:300;
+  line-height:1.6;letter-spacing:.09em;color:rgba(58,52,42,.62);
+  opacity:var(--ca,0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 半台 OneStep 600：宽 264、可见高 274，机身后背落在纸外 */
+.cam-layer{position:absolute;left:63px;top:570px;width:264px;height:274px;z-index:5;
+  opacity:0;pointer-events:none;
+  filter:drop-shadow(0 3px 5px rgba(58,52,42,.16));
+  will-change:opacity,transform}
+.cam{display:block;width:264px;height:274px}
+
+.entries{position:absolute;left:0;right:0;top:762px;height:44px;z-index:6;
+  display:flex;align-items:center;justify-content:center;transition:opacity .22s ease}
+.entries b{font-weight:300;font-size:10.4px;letter-spacing:.2em;text-indent:.2em;
+  color:rgba(58,52,42,.60);padding:11px 8px;cursor:pointer;transition:color .18s ease}
+.entries b:active{color:rgba(58,52,42,.94)}
+.phone.cam-on .entries{opacity:0;pointer-events:none}
+
+.controls{width:390px;margin:16px auto 0;display:flex;flex-wrap:wrap;align-items:baseline;
+  gap:2px 16px;font-size:12px;font-weight:300;letter-spacing:.06em;color:rgba(34,34,34,.66)}
+.controls button{font:inherit;color:inherit;background:none;border:0;padding:6px 0;cursor:pointer;
+  border-bottom:.5px solid transparent}
+.controls button:hover{color:#222}
+.controls button[aria-pressed="true"]{color:#222;border-bottom-color:rgba(34,34,34,.55)}
+.controls .state{width:100%;margin-top:2px;font-size:11px;letter-spacing:.04em;color:rgba(34,34,34,.42)}
+
+.shots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:18px}
+.shots a{display:block;color:inherit;text-decoration:none}
+.shots img{display:block;width:100%;border:.5px solid rgba(34,34,34,.18)}
+.shots i{display:block;font-style:normal;font-size:9px;font-weight:300;letter-spacing:.04em;
+  color:rgba(34,34,34,.5);margin-top:5px}
+.closeup{margin-top:10px}
+.closeup a{display:block;color:inherit;text-decoration:none}
+.closeup img{display:block;width:100%;border:.5px solid rgba(34,34,34,.18)}
+.closeup i{display:block;font-style:normal;font-size:9px;font-weight:300;letter-spacing:.04em;
+  color:rgba(34,34,34,.5);margin-top:5px}
+
+.note{margin:30px auto 0;max-width:390px;padding-top:15px;border-top:1px solid rgba(34,34,34,.16);
+  font-size:12px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.68)}
+.note b{font-weight:400;color:rgba(34,34,34,.88)}
+.note p{margin:0 0 9px}
+.note .fine{margin-top:12px;font-size:11px;line-height:1.9;color:rgba(34,34,34,.46)}
+
+@media (max-width:430px){main{padding:24px 10px 48px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">笺 · 拍立得相机 · 第四稿 · 2026-12-20</div>
+  <h1>照 OneStep 600 画半台，照片从片仓口往上长</h1>
+  <p class="lead">点「照片」：纸的下缘显出一台宝丽来 OneStep 600 的上半台——黑色片仓口在上，镜头、取景窗、红色快门、彩虹条按真机位置排；照片从片仓口往上长，先露下边，吐完挂一下，相机淡掉，照片落到纸上再显影。</p>
+
+  <div class="stage-wrap" id="wrap">
+    <div class="phone" id="phone">
+      <div class="hdr">
+        <span class="geo">20 · XII · 2026</span>
+        <span class="kk">笺</span>
+      </div>
+      <div class="rule"></div>
+      <div class="ref">参照机型 · Polaroid OneStep 600 · 倒置俯视</div>
+
+      <div class="write">
+        <p>下午三点的光斜进来，落在桌上。</p>
+        <p>杯子里的水亮了一会儿。</p>
+        <p>把上周夹在书里的叶子收起来。</p>
+        <p class="sm">纸还剩很多，今天大概就这样。</p>
+      </div>
+
+      <div class="free" id="free"></div>
+
+      <div class="cam-layer" id="camLayer">
+        <svg class="cam" id="cam" viewBox="0 0 264 274" aria-hidden="true">
+          <defs>
+            <clipPath id="bodyClip">
+              <path d="M18 0H246C257 0 264 7 264 18V300H0V18C0 7 7 0 18 0Z"/>
+            </clipPath>
+            <clipPath id="glassClip"><circle cx="169" cy="96" r="24"/></clipPath>
+
+            <linearGradient id="bodyGrad" x1=".18" y1="0" x2=".78" y2="1">
+              <stop offset="0" stop-color="#F4EBD8"/>
+              <stop offset=".42" stop-color="#EBDDC4"/>
+              <stop offset="1" stop-color="#D9C6A8"/>
+            </linearGradient>
+            <linearGradient id="sideGrad" x1="0" y1="0" x2=".3" y2="1">
+              <stop offset="0" stop-color="#D6C3A4"/>
+              <stop offset=".55" stop-color="#C9B493"/>
+              <stop offset="1" stop-color="#B39D7C"/>
+            </linearGradient>
+            <radialGradient id="bodyLight" cx=".24" cy=".05" r=".9">
+              <stop offset="0" stop-color="#FFF9E9" stop-opacity=".8"/>
+              <stop offset=".55" stop-color="#FFF9E9" stop-opacity=".18"/>
+              <stop offset="1" stop-color="#FFF9E9" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="edgeShade" x1="0" y1="0" x2="1" y2="0">
+              <stop offset=".58" stop-color="#3A2E1E" stop-opacity="0"/>
+              <stop offset=".9" stop-color="#3A2E1E" stop-opacity=".16"/>
+              <stop offset="1" stop-color="#3A2E1E" stop-opacity=".32"/>
+            </linearGradient>
+            <linearGradient id="filmBase" x1="0" y1="0" x2=".2" y2="1">
+              <stop offset="0" stop-color="#39352D"/>
+              <stop offset=".45" stop-color="#25221C"/>
+              <stop offset="1" stop-color="#15130F"/>
+            </linearGradient>
+            <linearGradient id="topStrip" x1="0" y1="0" x2=".25" y2="1">
+              <stop offset="0" stop-color="#35312A"/>
+              <stop offset=".5" stop-color="#211E19"/>
+              <stop offset="1" stop-color="#12100D"/>
+            </linearGradient>
+            <linearGradient id="metal" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#F4EDDB"/>
+              <stop offset=".25" stop-color="#B9AF9A"/>
+              <stop offset=".52" stop-color="#E6DDC8"/>
+              <stop offset=".76" stop-color="#8C8270"/>
+              <stop offset="1" stop-color="#544C40"/>
+            </linearGradient>
+            <radialGradient id="barrel" cx=".36" cy=".26" r=".82">
+              <stop offset="0" stop-color="#4E473C"/>
+              <stop offset=".4" stop-color="#2C2822"/>
+              <stop offset="1" stop-color="#0E0C09"/>
+            </radialGradient>
+            <radialGradient id="glass" cx=".38" cy=".3" r=".76">
+              <stop offset="0" stop-color="#5D857D"/>
+              <stop offset=".28" stop-color="#31534E"/>
+              <stop offset=".6" stop-color="#183330"/>
+              <stop offset=".84" stop-color="#0B1A18"/>
+              <stop offset="1" stop-color="#618B83"/>
+            </radialGradient>
+            <radialGradient id="innerGlass" cx=".42" cy=".38" r=".72">
+              <stop offset="0" stop-color="#2A4B46"/>
+              <stop offset=".55" stop-color="#0D1D1B"/>
+              <stop offset="1" stop-color="#040A09"/>
+            </radialGradient>
+            <linearGradient id="spec" x1=".1" y1="1" x2=".7" y2="0">
+              <stop offset="0" stop-color="#FFF" stop-opacity="0"/>
+              <stop offset=".55" stop-color="#FFF" stop-opacity=".34"/>
+              <stop offset="1" stop-color="#FFF" stop-opacity="0"/>
+            </linearGradient>
+            <radialGradient id="lensShadow" cx=".5" cy=".5" r=".5">
+              <stop offset=".6" stop-color="#1A150F" stop-opacity=".34"/>
+              <stop offset="1" stop-color="#1A150F" stop-opacity="0"/>
+            </radialGradient>
+            <linearGradient id="viewGlass" x1=".1" y1="0" x2=".9" y2="1">
+              <stop offset="0" stop-color="#BFD5CE"/>
+              <stop offset=".45" stop-color="#8AA9A2"/>
+              <stop offset="1" stop-color="#4B6A65"/>
+            </linearGradient>
+            <linearGradient id="flashPanel" x1=".1" y1="0" x2=".8" y2="1">
+              <stop offset="0" stop-color="#FFFDF4"/>
+              <stop offset=".55" stop-color="#F2EBD8"/>
+              <stop offset="1" stop-color="#D8CCB1"/>
+            </linearGradient>
+            <radialGradient id="shutterBtn" cx=".36" cy=".3" r=".8">
+              <stop offset="0" stop-color="#DE9E8D"/>
+              <stop offset=".5" stop-color="#B9695B"/>
+              <stop offset="1" stop-color="#7F3D34"/>
+            </radialGradient>
+            <radialGradient id="metalDot" cx=".35" cy=".3" r=".8">
+              <stop offset="0" stop-color="#E8E0CC"/>
+              <stop offset=".55" stop-color="#A79D88"/>
+              <stop offset="1" stop-color="#5D5547"/>
+            </radialGradient>
+            <filter id="b3" x="-20%" y="-20%" width="140%" height="140%">
+              <feGaussianBlur stdDeviation="3"/>
+            </filter>
+          </defs>
+
+          <g clip-path="url(#bodyClip)">
+            <!-- 机身后背/侧壁，露到纸边就截断 -->
+            <rect x="0" y="190" width="264" height="110" fill="url(#sideGrad)"/>
+            <path d="M0 193H264" stroke="#F7EDD9" stroke-opacity=".55" stroke-width="1.4"/>
+            <path d="M0 195H264" stroke="#8B7558" stroke-opacity=".35" stroke-width="1"/>
+            <path d="M201 196V274" stroke="#8B7558" stroke-opacity=".2" stroke-width="1"/>
+            <path d="M202.4 196V274" stroke="#F7EDD9" stroke-opacity=".2" stroke-width=".8"/>
+
+            <!-- 前脸 -->
+            <rect x="0" y="0" width="264" height="192" fill="url(#bodyGrad)"/>
+            <rect x="0" y="0" width="264" height="192" fill="url(#bodyLight)"/>
+            <rect x="0" y="0" width="264" height="192" fill="url(#edgeShade)"/>
+            <path d="M12 30L3 170" fill="none" stroke="#FFF9E8" stroke-opacity=".25" stroke-width="1.2"/>
+
+            <!-- 上缘黑色片仓口 -->
+            <path d="M18 0H246C257 0 264 7 264 18V26H0V18C0 7 7 0 18 0Z" fill="url(#filmBase)"/>
+            <path d="M18 1H246C255 1 262 6 262 15" fill="none"
+                  stroke="#6C6558" stroke-opacity=".6" stroke-width="1.2"/>
+            <path d="M0 26H264" stroke="#0D0B09" stroke-opacity=".7" stroke-width="1.2"/>
+            <path d="M0 27.2H264" stroke="#F7EDD9" stroke-opacity=".38" stroke-width="1"/>
+
+            <!-- 下缘黑色顶条：闪光窗 + 标志 -->
+            <rect x="0" y="150" width="264" height="42" fill="url(#topStrip)"/>
+            <path d="M0 150H264" stroke="#0C0A08" stroke-opacity=".7" stroke-width="1.2"/>
+            <path d="M0 151.4H264" stroke="#777061" stroke-opacity=".5" stroke-width=".9"/>
+            <path d="M0 190H264" stroke="#F7EDD9" stroke-opacity=".28" stroke-width="1"/>
+
+            <!-- 纸纹/塑料噪点 -->
+            <image href="assets/grain.jpg" x="0" y="0" width="264" height="274"
+                   preserveAspectRatio="none" style="mix-blend-mode:soft-light" opacity=".6"/>
+            <image href="assets/paper.webp" x="0" y="0" width="264" height="274"
+                   preserveAspectRatio="none" style="mix-blend-mode:multiply" opacity=".06"/>
+
+            <!-- 闪光窗（倒置后在画面下方左侧） -->
+            <rect x="18" y="156" width="66" height="28" rx="4" fill="#0B0907"/>
+            <rect x="20.5" y="158.5" width="61" height="23" rx="3" fill="url(#metal)"/>
+            <rect x="23" y="161" width="56" height="18" rx="2" fill="url(#flashPanel)"/>
+            <path d="M25 179L43 161H52L34 179Z" fill="#FFF" opacity=".26"/>
+            <path d="M30 161V179M38 161V179M46 161V179M54 161V179M62 161V179
+                     M23 167H79M23 173H79" stroke="#6E6046" stroke-opacity=".2" stroke-width=".8"/>
+            <rect x="23" y="161" width="56" height="3" fill="#3B3021" opacity=".3"/>
+            <text x="164" y="175" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"
+                  font-size="9" font-weight="700" letter-spacing=".01em"
+                  fill="#D9D0BA" opacity=".92">Polaroid</text>
+
+            <!-- 彩虹条（倒置后在右侧，从片仓口往下） -->
+            <g>
+              <rect x="206" y="30" width="3" height="116" fill="#B8544A"/>
+              <rect x="209" y="30" width="3" height="116" fill="#C98657"/>
+              <rect x="212" y="30" width="3" height="116" fill="#D6B466"/>
+              <rect x="215" y="30" width="3" height="116" fill="#6F8985"/>
+              <rect x="218" y="30" width="3" height="116" fill="#5E7C8A"/>
+              <rect x="206" y="30" width="15" height="116" fill="url(#bodyLight)" opacity=".18"/>
+            </g>
+
+            <!-- 镜头：黑色镜筒 + 金属圈 + 玻璃 -->
+            <ellipse cx="169" cy="99" rx="43" ry="42" fill="url(#lensShadow)"/>
+            <circle cx="169" cy="97" r="38" fill="#17140F"/>
+            <circle cx="169" cy="96" r="36" fill="url(#barrel)"/>
+            <circle cx="169" cy="96" r="32" fill="none" stroke="url(#metal)" stroke-width="4"/>
+            <path d="M140 77A32 32 0 0 1 178 64" fill="none"
+                  stroke="#FCF5E2" stroke-opacity=".55" stroke-width="2.2" stroke-linecap="round"/>
+            <circle cx="169" cy="96" r="28" fill="#181510"/>
+            <circle cx="169" cy="96" r="24" fill="url(#glass)"/>
+            <circle cx="169" cy="96" r="24" fill="none" stroke="#C4E0DA" stroke-opacity=".22" stroke-width="1"/>
+            <g clip-path="url(#glassClip)">
+              <circle cx="169" cy="96" r="20" fill="none" stroke="#8FB8B0" stroke-opacity=".28" stroke-width="1.6"/>
+              <circle cx="169" cy="96" r="17" fill="url(#innerGlass)"/>
+              <circle cx="169" cy="96" r="9" fill="#030706"/>
+              <circle cx="169" cy="96" r="9" fill="none" stroke="#33514B" stroke-opacity=".5" stroke-width="1"/>
+              <path d="M148 107C149 91 160 77 177 71C163 80 155 91 154 109Z" fill="url(#spec)"/>
+              <ellipse cx="158" cy="82" rx="5" ry="2.6" fill="#F4FCF7" opacity=".55"
+                       transform="rotate(-38 158 82)"/>
+              <g transform="rotate(-16 184 109)" opacity=".15">
+                <rect x="174" y="101" width="18" height="13" rx="1" fill="#E4F0EA"/>
+                <path d="M183 101V114M174 107.5H192" stroke="#8FA9A2" stroke-width="1"/>
+              </g>
+              <path d="M186 115C192 111 197 105 199 98" fill="none"
+                    stroke="#CFE4DD" stroke-opacity=".22" stroke-width="1.8"/>
+              <ellipse cx="165" cy="90" rx="2" ry="1.4" fill="#DCEAE4" opacity=".22"/>
+            </g>
+
+            <!-- 取景窗（倒置后在左侧） -->
+            <rect x="43" y="80" width="38" height="30" rx="4" fill="#0B0907"/>
+            <rect x="45.5" y="82.5" width="33" height="25" rx="3" fill="url(#metal)"/>
+            <rect x="48" y="85" width="28" height="20" rx="2" fill="#0E1917"/>
+            <rect x="49" y="86" width="26" height="18" rx="1.5" fill="url(#viewGlass)"/>
+            <path d="M49 104L62 86H71L58 104Z" fill="#FFF" opacity=".26"/>
+            <path d="M49 104L55 104L67 86H61Z" fill="#FFF" opacity=".1"/>
+            <rect x="51" y="88" width="8" height="2.2" rx="1.1" fill="#FFF" opacity=".6"/>
+            <rect x="49" y="86" width="26" height="3" fill="#06100E" opacity=".45"/>
+
+            <!-- 红快门（倒置后在右侧、镜头旁） -->
+            <circle cx="240" cy="66" r="16" fill="none"
+                  stroke="#1B1711" stroke-opacity=".35" stroke-width="3" filter="url(#b3)"/>
+            <circle cx="240" cy="66" r="14" fill="#24211C"/>
+            <circle cx="240" cy="66" r="12" fill="none" stroke="url(#metal)" stroke-width="1.8"/>
+            <circle cx="240" cy="66" r="10.5" fill="url(#shutterBtn)"/>
+            <ellipse cx="237" cy="62" rx="4.2" ry="2.4" fill="#FFE9DF" opacity=".4"
+                     transform="rotate(-32 237 62)"/>
+            <circle cx="240" cy="66" r="2.2" fill="#74382F" opacity=".65"/>
+
+            <!-- 机身接缝、螺丝、磨痕 -->
+            <path d="M248 32L258 148" fill="none" stroke="#3E3324" stroke-opacity=".34" stroke-width="1"/>
+            <path d="M249.4 32L259.4 148" fill="none" stroke="#FFFAEA" stroke-opacity=".25" stroke-width=".8"/>
+            <path d="M18 26V30M246 26V30" stroke="#3E3324" stroke-opacity=".3" stroke-width="1"/>
+            <g>
+              <circle cx="20" cy="36" r="3.4" fill="#000" opacity=".18"/>
+              <circle cx="20" cy="35" r="3.2" fill="url(#metalDot)"/>
+              <path d="M18 35H22" stroke="#4A4236" stroke-opacity=".65" stroke-width=".8"/>
+              <circle cx="244" cy="36" r="3.4" fill="#000" opacity=".18"/>
+              <circle cx="244" cy="35" r="3.2" fill="url(#metalDot)"/>
+              <path d="M242 35H246" stroke="#4A4236" stroke-opacity=".65" stroke-width=".8"/>
+              <circle cx="20" cy="145" r="3.4" fill="#000" opacity=".18"/>
+              <circle cx="20" cy="144" r="3.2" fill="url(#metalDot)"/>
+              <path d="M18 144H22" stroke="#4A4236" stroke-opacity=".65" stroke-width=".8"/>
+              <circle cx="244" cy="145" r="3.4" fill="#000" opacity=".18"/>
+              <circle cx="244" cy="144" r="3.2" fill="url(#metalDot)"/>
+              <path d="M242 144H246" stroke="#4A4236" stroke-opacity=".65" stroke-width=".8"/>
+            </g>
+            <path d="M88 126L100 124M110 132L120 130" stroke="#FFF8E7" stroke-opacity=".18" stroke-width="1"/>
+            <path d="M232 120L242 118" stroke="#6E5A3E" stroke-opacity=".12" stroke-width="1"/>
+
+            <!-- 后背螺丝/背带扣 -->
+            <circle cx="20" cy="236" r="3.6" fill="url(#metalDot)"/>
+            <circle cx="244" cy="236" r="3.6" fill="url(#metalDot)"/>
+            <rect x="0" y="205" width="10" height="24" rx="3" fill="#2A2722"/>
+            <rect x="2" y="209" width="6" height="16" rx="2" fill="#15130F"/>
+          </g>
+
+          <!-- 机身外轮廓与上缘厚度 -->
+          <path d="M18 0H246C257 0 264 7 264 18V300H0V18C0 7 7 0 18 0Z"
+                fill="none" stroke="#3C3122" stroke-opacity=".45" stroke-width="1.2"/>
+          <path d="M19 1.2H245C255 1.2 262 6 262 15" fill="none"
+                stroke="#FFF9E8" stroke-opacity=".5" stroke-width="1.2"/>
+
+          <!-- 片仓口：开在机身上缘 -->
+          <rect x="44" y="9" width="176" height="7" rx="3" fill="#2A2116" opacity=".2" filter="url(#b3)"/>
+          <rect x="46" y="0" width="172" height="10" rx="3" fill="#0C0A08"/>
+          <rect x="46" y="0" width="172" height="2.4" rx="1.2" fill="#000" opacity=".8"/>
+          <rect x="42" y="9" width="180" height="7" rx="3" fill="url(#metal)"/>
+          <path d="M42 9.5H222" stroke="#FFF9E8" stroke-opacity=".6" stroke-width="1"/>
+          <path d="M42 15.4H222" stroke="#3B3021" stroke-opacity=".5" stroke-width="1"/>
+          <path d="M42 16.5H222" stroke="#FFFAEB" stroke-opacity=".12" stroke-width=".8"/>
+        </svg>
+      </div>
+
+      <div class="entries">
+        <b data-add="photo">照片</b>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <button type="button" data-state="replay">重播</button>
+    <button type="button" data-state="empty">空态</button>
+    <button type="button" data-state="eject">吐纸中</button>
+    <button type="button" data-state="out">吐完</button>
+    <button type="button" data-state="develop">显影中</button>
+    <button type="button" data-state="done">显影完成</button>
+    <span class="state" id="stateText">待用</span>
+  </div>
+
+  <div class="shots">
+    <a href="01-empty.png" target="_blank"><img src="01-empty.png" alt="空态"><i>空态</i></a>
+    <a href="02-eject.png" target="_blank"><img src="02-eject.png" alt="吐纸中"><i>吐纸中</i></a>
+    <a href="03-out.png" target="_blank"><img src="03-out.png" alt="吐完"><i>吐完</i></a>
+    <a href="04-develop.png" target="_blank"><img src="04-develop.png" alt="显影中"><i>显影中</i></a>
+    <a href="05-done.png" target="_blank"><img src="05-done.png" alt="显影完成"><i>显影完成</i></a>
+  </div>
+  <div class="closeup">
+    <a href="06-camera-closeup.png" target="_blank">
+      <img src="06-camera-closeup.png" alt="OneStep 600 半台 3 倍特写"><i>OneStep 600 半台 · 3× 特写</i>
+    </a>
+  </div>
+
+  <div class="note">
+    <p><b>机型</b>　Polaroid OneStep 600（奶油白）。真机正面比例 5.5 : 4，黑色片仓口在下、黑色闪光顶条在上；画面里整机倒置 180°（片仓口朝上），所以片仓在上、闪光窗在下，镜头、取景窗、红快门、彩虹条按真机相对位置跟着转。</p>
+    <p><b>半台</b>　只露上半台：机身前脸和上缘在画面里，机身后背/底边落在纸外；宽 264（占纸宽 68%），可见高 274（占纸高 32%），可见面积约 22%。</p>
+    <p><b>材质</b>　奶油塑料壳压细噪点，上缘和顶条有厚度、接缝、四颗螺丝；镜头是黑镜筒 + 金属圈 + 多层玻璃，玻璃里有弧形反光和反光窗；取景窗玻璃有一点亮；闪光窗是磨砂格；彩虹条五色。不是纯墨线。</p>
+    <p><b>出纸</b>　片仓口 172 宽；照片先露下边，往上长 184px，0.46px/ms，吐完在口边挂 220ms。</p>
+    <p><b>落纸/显影</b>　相机 130ms 淡掉；照片落 24px、260ms，落定 90ms 压平；显影 1000ms，前 18% 出影、78% 前乳白退净。</p>
+    <p><b>光</b>　不发光；投影只有贴纸档一层，0 3px 5px、墨 .16。</p>
+    <p class="fine">五张状态图 + 一张 3× 特写，图里都带机型名。这稿只做照片，贴纸仍未进；显影之后留纸还是化成星，也仍然不讨论。前三稿的目录都没有覆盖。</p>
+  </div>
+</main>
+
+<script>
+(function(){
+  var phone=document.getElementById('phone');
+  var free=document.getElementById('free');
+  var camLayer=document.getElementById('camLayer');
+  var wrap=document.getElementById('wrap');
+  var controls=document.getElementById('controls');
+  var stateEl=document.getElementById('stateText');
+
+  var EJECT_AT=420, DUR={eject:400,hang:220,drop:260,dev:1000,cap:240};
+  var DROP_AT=1040, DEV_AT=1300, CAP_AT=2300, TOTAL=2540;
+  var PHOTO={l:120,t:386,landT:410,r:-2.6,src:'desk.jpg',cap:'十二月二十 · 窗边的光'};
+
+  var active=null, raf=0, label='', frozen=false, autoTimer=0;
+
+  function clamp(v,a,b){return v<a?a:v>b?b:v}
+  function smooth(d){return d*d*(3-2*d)}
+
+  function makePhoto(){
+    var d=document.createElement('div');
+    d.className='polaroid';
+    d.style.left=PHOTO.l+'px';
+    d.style.top=PHOTO.t+'px';
+    d.innerHTML='<div class="frame"><img class="pimg" src="'+PHOTO.src+'" alt="">'+
+      '<i class="milk"></i><i class="film"></i></div>'+
+      '<div class="cap">'+PHOTO.cap+'</div>';
+    blank(d);
+    return d;
+  }
+  function blank(n){
+    n.style.setProperty('--o',0);
+    n.style.setProperty('--b','7.6px');
+    n.style.setProperty('--s',.18);
+    n.style.setProperty('--c',.50);
+    n.style.setProperty('--br',1.26);
+    n.style.setProperty('--sep',.52);
+    n.style.setProperty('--milk',.97);
+    n.style.setProperty('--ca',0);
+  }
+  function setState(txt){
+    if(txt===label)return;
+    label=txt; stateEl.textContent=txt;
+  }
+  function markBusy(on){ phone.classList.toggle('busy',!!on); }
+  function markBtn(name){
+    Array.prototype.forEach.call(controls.querySelectorAll('button'),function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-state')===name ? 'true':'false');
+    });
+  }
+  function clearAll(){
+    if(raf)cancelAnimationFrame(raf); raf=0;
+    active=null; label='';
+    free.innerHTML='';
+    free.style.zIndex=3;
+    camLayer.style.opacity=0;
+    camLayer.style.transform='translate3d(0,0,0)';
+    phone.classList.remove('cam-on','busy');
+    markBusy(false);
+  }
+
+  function renderCamera(t){
+    var p=clamp(t/320,0,1);
+    var fade = t<DROP_AT ? 1 : 1-clamp((t-DROP_AT)/130,0,1);
+    var vis = smooth(clamp(t/260,0,1));
+    camLayer.style.opacity=(vis*fade).toFixed(3);
+    camLayer.style.transform='translate3d(0,'+(4*(1-smooth(p))).toFixed(2)+'px,0)';
+    phone.classList.toggle('cam-on', t < DROP_AT+140);
+  }
+  function renderPhoto(n,t){
+    var clip;
+    if(t<EJECT_AT) clip=184;
+    else if(t<DROP_AT) clip=184*(1-clamp((t-EJECT_AT)/DUR.eject,0,1));
+    else clip=0;
+    n.style.clipPath='inset('+clip.toFixed(2)+'px 0 0 0)';
+
+    var dy=0, rot=0, sc=1;
+    if(t>=DROP_AT){
+      var p=clamp((t-DROP_AT)/DUR.drop,0,1);
+      var e=Math.pow(p,2.2);
+      dy=(PHOTO.landT-PHOTO.t)*e;
+      rot=PHOTO.r*e;
+      sc=1+0.006*(1-clamp((t-(DROP_AT+DUR.drop))/90,0,1));
+      free.style.zIndex=6;
+    }else{
+      free.style.zIndex=3;
+    }
+    n.style.transform='translate3d(0,'+dy.toFixed(2)+'px,0) rotate('+rot.toFixed(2)+'deg) scale('+sc.toFixed(4)+')';
+
+    var d=clamp((t-DEV_AT)/DUR.dev,0,1);
+    var k=smooth(d);
+    n.style.setProperty('--b',(7.6*Math.pow(1-k,1.35)).toFixed(2)+'px');
+    n.style.setProperty('--s',(0.18+0.82*k).toFixed(3));
+    n.style.setProperty('--c',(0.50+0.50*k).toFixed(3));
+    n.style.setProperty('--br',(1.26-0.26*k).toFixed(3));
+    n.style.setProperty('--sep',(0.52*Math.pow(1-k,1.2)).toFixed(3));
+    n.style.setProperty('--o',clamp(d/0.18,0,1).toFixed(3));
+    n.style.setProperty('--milk',(0.97*(1-clamp(d/0.78,0,1))).toFixed(3));
+    n.style.setProperty('--ca',(clamp((t-CAP_AT)/DUR.cap,0,1)*0.74).toFixed(3));
+  }
+  function render(r,t){
+    renderCamera(t);
+    renderPhoto(r.node,t);
+    if(t<EJECT_AT) setState('相机显出来 · 点纸面快进');
+    else if(t<DROP_AT-DUR.hang) setState('吐纸中 · 点纸面快进');
+    else if(t<DROP_AT) setState('照片挂在口边 · 点纸面快进');
+    else if(t<DEV_AT) setState('相机退场、落纸 · 点纸面快进');
+    else setState('显影中 · 点纸面快进');
+  }
+
+  function tick(now){
+    var r=active; if(!r)return;
+    if(!r.last)r.last=now;
+    var dt=Math.min(64, now-r.last); r.last=now;
+    r.t=Math.min(TOTAL, r.t+dt*(r.rush?9:1));
+    render(r,r.t);
+    if(r.t>=TOTAL){
+      r.node.classList.add('done');
+      active=null; raf=0;
+      markBusy(false);
+      phone.classList.remove('cam-on');
+      setState('显影完成 · 约 2.5 秒');
+      return;
+    }
+    raf=requestAnimationFrame(tick);
+  }
+
+  function start(){
+    if(active)return;
+    clearAll();
+    var node=makePhoto();
+    free.appendChild(node);
+    var r={node:node,t:0,rush:false,last:0};
+    active=r;
+    markBusy(true);
+    setState('相机显出来 · 点纸面快进');
+    raf=requestAnimationFrame(tick);
+  }
+
+  function freezeAt(t,btn){
+    clearAll(); markBtn(btn);
+    frozen=true;
+    var node=makePhoto();
+    free.appendChild(node);
+    render({node:node},t);
+  }
+
+  function fit(){
+    var k=Math.min(1,(document.documentElement.clientWidth-20)/390);
+    k=Math.max(k,0.72);
+    phone.style.transform='scale('+k+')';
+    wrap.style.width=(390*k)+'px';
+    wrap.style.height=(844*k)+'px';
+    controls.style.width=(390*k)+'px';
+  }
+
+  var addBtn=document.querySelector('[data-add="photo"]');
+  addBtn.addEventListener('click',function(ev){
+    ev.stopPropagation();
+    if(autoTimer){clearTimeout(autoTimer);autoTimer=0;}
+    frozen=false;
+    start();
+  });
+
+  phone.addEventListener('pointerdown',function(ev){
+    if(ev.target.closest && ev.target.closest('.entries'))return;
+    if(active) active.rush=true;
+  });
+
+  Array.prototype.forEach.call(controls.querySelectorAll('button'),function(b){
+    b.addEventListener('click',function(){
+      if(autoTimer){clearTimeout(autoTimer);autoTimer=0;}
+      var s=b.getAttribute('data-state');
+      if(s==='replay'){ clearAll(); markBtn(''); frozen=false; start(); return; }
+      if(s==='empty'){ clearAll(); markBtn('empty'); frozen=true; setState('空态 · 点纸下的「照片」'); return; }
+      if(s==='eject'){ freezeAt(620,'eject'); setState('吐纸中 · 照片从下往上长'); return; }
+      if(s==='out'){ freezeAt(1030,'out'); setState('吐完 · 照片挂在口边'); return; }
+      if(s==='develop'){ freezeAt(1700,'develop'); setState('显影中'); return; }
+      if(s==='done'){ freezeAt(TOTAL,'done'); setState('显影完成 · 约 2.5 秒'); return; }
+    });
+  });
+
+  window.addEventListener('resize',fit);
+  fit();
+  setState('待用 · 点纸下的「照片」');
+  camLayer.style.opacity=0;
+
+  var qs=new URLSearchParams(location.search);
+  var state=qs.get('state');
+  if(state){
+    var map={empty:null,eject:620,out:1030,develop:1700,done:TOTAL};
+    if(state==='empty'){
+      clearAll(); markBtn('empty'); frozen=true; setState('空态');
+    }else if(map[state]!=null){
+      freezeAt(map[state],state);
+      if(state==='out') setState('吐完 · 照片挂在口边');
+      if(state==='eject') setState('吐纸中 · 照片往上长');
+      if(state==='develop') setState('显影中');
+      if(state==='done') setState('显影完成 · 约 2.5 秒');
+    }
+  }else{
+    var reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!reduce) autoTimer=setTimeout(function(){autoTimer=0;start();},900);
+  }
+})();
+</script>
+</body>
+</html>
