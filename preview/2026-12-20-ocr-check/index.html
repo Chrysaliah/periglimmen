@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>拍票据识别金额 · 可行性实测</title>
+<style>
+  :root { --paper:#FBFAF6; --ink:#222; --line:#DCD6C8; --dim:#7a7367; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink);
+         font:15px/1.75 "Noto Serif CJK SC","Songti SC",serif; }
+  main { max-width:760px; margin:0 auto; padding:40px 22px 80px; }
+  h1 { font-size:26px; font-weight:600; margin:0 0 6px; letter-spacing:.02em; }
+  .sub { color:var(--dim); font-size:13px; margin-bottom:34px; }
+  h2 { font-size:18px; font-weight:600; margin:44px 0 12px; padding-bottom:8px;
+       border-bottom:1px solid var(--line); }
+  p { margin:10px 0; }
+  .verdict { border-left:2px solid var(--ink); padding:2px 0 2px 16px; margin:18px 0 8px;
+             font-size:17px; }
+  table { width:100%; border-collapse:collapse; font-size:13px; margin-top:14px; }
+  th, td { text-align:left; padding:9px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
+  th { font-weight:600; color:var(--dim); font-size:12px; }
+  td.num { white-space:nowrap; }
+  .dim { color:var(--dim); font-size:12px; }
+  .ok { color:#222; font-weight:600; }
+  .bad { color:#a4442f; font-weight:600; }
+  .thumb { width:74px; display:block; filter:contrast(1.02); }
+  .kv { display:flex; gap:14px; padding:9px 0; border-bottom:1px solid var(--line); font-size:14px; }
+  .kv > b { flex:0 0 118px; font-weight:600; }
+  .kv span b { font-weight:600; }
+  ol, ul { padding-left:20px; margin:10px 0; }
+  li { margin:7px 0; }
+  details { border-bottom:1px solid var(--line); padding:8px 0; }
+  summary { cursor:pointer; font-size:13px; color:var(--dim); }
+  pre { white-space:pre-wrap; font:12px/1.7 ui-monospace,monospace; color:#333;
+        background:#F3EFE4; padding:12px; margin:10px 0 4px; overflow:auto; }
+  .foot { margin-top:46px; padding-top:16px; border-top:1px solid var(--line);
+          color:var(--dim); font-size:12px; }
+  @media (max-width:430px) {
+    main { padding:28px 16px 60px; }
+    h1 { font-size:22px; }
+    table { font-size:12px; }
+    th, td { padding:8px 5px; }
+    .thumb { width:56px; }
+    .kv { display:block; }
+    .kv > b { display:block; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>拍票据，能不能自动认出金额</h1>
+  <div class="sub">技术可行性验证 · 2026-12-20 · 纯前端 OCR（Tesseract.js）· 未改动任何产品代码</div>
+
+  <div class="verdict">结论：现阶段不做自动识别金额，只做「拍照存票 + 手动填金额」。</div>
+  <p class="dim">理由在下面四组数字里：数字念得出来，但「哪一行是应付」不可靠，而付钱这件事不能靠猜。</p>
+
+  <h2>怎么测的</h2>
+  <p>自己造了 5 张接近真实的小票（2 张便利店、2 张餐饮、1 张药店，含店名、日期、商品行、合计与应付），字号和行距按 80mm 热敏纸来；其中 3 张再压成手机随手拍的样子——透视、暗角、手抖模糊、JPEG 压缩。另外 3 张是原图的拍照版本，所以一共 8 个样本。</p>
+  <p>识别在真实 Chrome 里跑，用 Tesseract.js 7 的中文包（chi_sim），模型放在本地服务器上，等于「断网也能用」的状态。测试机是桌面 Xeon 单核，<b>不是手机</b>。</p>
+
+  <h2>四个问题，四个答案</h2>
+
+  <div class="kv"><b>① 金额认对几成</b><span>「应付/合计」那一行整行认对：<b>2 / 8</b>。放宽到「全文任意位置出现过正确金额、由规则挑出来」：<b>6 / 8</b>。但按最自然的「取最后一条合计」规则，<b>8 张里有 2 张会填错</b>，其中一张把 102.00 认成 110.00（差 8 元，因为那张票有折扣，合计≠应付）。</span></div>
+  <div class="kv"><b>② 单张耗时</b><span>平均 <b>804ms</b>，中位 <b>689.5ms</b>，最慢 1312ms（褪色那张）。模型加载 246ms，加载完第一张 628ms。以上是桌面、本地读取，<b>不含 5.5MB 的网络下载</b>。手机上的真实耗时没有测到，不编数字。</span></div>
+  <div class="kv"><b>③ 要下多少</b><span>首次 <b>5.53MB</b>：中文模型 1.64MB + wasm 核心 3.72MB + 库 0.17MB。<br>换完整版模型（tessdata 4.0.0）是 <b>23.1MB</b>，精度反而更低（整行 1/8），不值得。<br>这 5.53MB 必须缓存进本地，否则断网用不了；而现在的首屏已经 12 秒。</span></div>
+  <div class="kv"><b>④ 会不会卡界面</b><span>要放 worker。放 worker 时识别全程最大帧间隙 <b>17ms</b>（等于不掉帧），界面跟手；如果在主线程做图像预处理（放大两倍 + 二值化），帧间隙飙到 <b>100ms</b>，总耗时还翻倍到 1777ms。Tesseract.js 默认就用 worker，这一点它做对了。</span></div>
+
+  <h2>逐张明细</h2>
+  <table>
+    <thead>
+      <tr><th>票据</th><th>类型</th><th>真值</th><th>应付行</th><th>取合计会填</th><th>耗时</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><img class="thumb" src="img/01-convenience-clean.png" alt=""></td>
+        <td>便利店<br><span class="dim">清晰平铺</span></td>
+        <td class="num">19.90</td>
+        <td class="num bad">没认出来</td>
+        <td class="num">19.90</td>
+        <td class="num">573ms</td>
+      </tr>
+      <tr>
+        <td><img class="thumb" src="img/02-convenience-tilted.png" alt=""></td>
+        <td>便利店<br><span class="dim">倾斜 1.4°、有噪点</span></td>
+        <td class="num">29.40</td>
+        <td class="num ok">认对</td>
+        <td class="num">29.40</td>
+        <td class="num">691ms</td>
+      </tr>
+      <tr>
+        <td><img class="thumb" src="img/03-restaurant-noodle.png" alt=""></td>
+        <td>餐饮<br><span class="dim">有折扣：合计 110 / 应付 102</span></td>
+        <td class="num">102.00</td>
+        <td class="num bad">没认出来</td>
+        <td class="num">110.00</td>
+        <td class="num">502ms</td>
+      </tr>
+      <tr>
+        <td><img class="thumb" src="img/04-restaurant-cafe.png" alt=""></td>
+        <td>餐饮<br><span class="dim">打印发虚</span></td>
+        <td class="num">87.30</td>
+        <td class="num bad">没认出来</td>
+        <td class="num">—</td>
+        <td class="num">688ms</td>
+      </tr>
+      <tr>
+        <td><img class="thumb" src="img/05-drugstore-faint.png" alt=""></td>
+        <td>药店<br><span class="dim">褪色严重</span></td>
+        <td class="num">67.20</td>
+        <td class="num bad">没认出来</td>
+        <td class="num">67.20</td>
+        <td class="num">1333ms</td>
+      </tr>
+      <tr>
+        <td><img class="thumb" src="img/01-convenience-clean-photo.jpg" alt=""></td>
+        <td>便利店<br><span class="dim">拍照模拟（透视/暗角/JPEG）</span></td>
+        <td class="num">19.90</td>
+        <td class="num bad">没认出来</td>
+        <td class="num">—</td>
+        <td class="num">912ms</td>
+      </tr>
+      <tr>
+        <td><img class="thumb" src="img/03-restaurant-noodle-photo.jpg" alt=""></td>
+        <td>餐饮<br><span class="dim">拍照模拟</span></td>
+        <td class="num">102.00</td>
+        <td class="num bad">没认出来</td>
+        <td class="num">110.00</td>
+        <td class="num">468ms</td>
+      </tr>
+      <tr>
+        <td><img class="thumb" src="img/05-drugstore-faint-photo.jpg" alt=""></td>
+        <td>药店<br><span class="dim">拍照模拟 + 褪色</span></td>
+        <td class="num">67.20</td>
+        <td class="num ok">认对</td>
+        <td class="num">67.20</td>
+        <td class="num">1266ms</td>
+      </tr>
+    </tbody>
+  </table>
+  <p class="dim">「应付行」= 直接看关键词「应付」那一行有没有认对；「取合计会填」= 如果偷懒只取最后一条「合计」行会填进多少。</p>
+
+  <h2>错在哪，不是运气问题</h2>
+  <ol>
+    <li><b>加粗的「应付金额」那一行最容易掉。</b>8 张里有 5 张，这一行整个从结果里消失（或被认成 <code>nen</code>、<code>一-应付全策</code> 这样的乱码），金额还在，标签没了。恰好这一行才是真正要付的钱。</li>
+    <li><b>小数点会被认成冒号。</b>完整版模型把 102.00 读成 <code>102:00</code>，数字全对，金额全错。</li>
+    <li><b>有折扣的票据最危险。</b>面馆那张「合计 110 / 应付 102」，应付行消失后，剩下最像金额的是 110——多记 8 元，而且看起来完全正常，用户不会发现。</li>
+    <li><b>褪色小票是整片乱码。</b>药店那张（置信度 46）除了「金额合计 67.20」几乎读不出别的，耗时还是最长的 1312ms。</li>
+    <li><b>加预处理没用，反而更差。</b>自己做的灰度 + 二倍放大 + 局部二值化，整行命中从 2/8 掉到 1/8，置信度普遍掉 20 点，耗时翻倍。中文 LSTM 对二值化后的笔画很敏感。</li>
+    <li><b>只裁出合计区、只认数字，数字读得不错。</b>8 张里 5 张能把正确数字读出来，最快 230ms。说明瓶颈不在「认数字」，在「找到那一行、确认它是应付」。而这一步目前没有可靠办法。</li>
+  </ol>
+
+  <h2>换设置有没有救</h2>
+  <p>一共试了 6 组：默认版中文模型、完整版模型、主线程预处理、只裁合计区认数字、PSM 6、PSM 4。</p>
+  <ul>
+    <li><b>PSM 6</b>（当一整块文字读）：结果和默认一模一样，2/8，没有救回来。</li>
+    <li><b>PSM 4</b>（当单列文字读）：快一倍（平均 329ms），但只认对 2/8，很多行直接丢了，<b>更差</b>。</li>
+    <li><b>完整版 23MB 模型</b>：整行 1/8，比 1.6MB 的还差，白下 21MB。</li>
+    <li><b>主线程二值化</b>：1/8，掉 20 点置信度，慢一倍，还会卡界面。</li>
+  </ul>
+  <p>最好的组合就是默认设置：整行 2/8、任意位置 6/8。调参没有把「找应付那一行」这件事变可靠。</p>
+
+  <h2>没测到的，别当成过了</h2>
+  <ul>
+    <li>样本是合成的小票，不是实物：没有褶皱、没有塑料包装反光、没有手挡、没有曲面卷边。真机拍照只会更差，这里是上限。</li>
+    <li>手机耗时没测。桌面浏览器的降速开关对 worker 不生效（实测无效），我没有拿假数字凑。</li>
+    <li>iOS Safari 的 wasm 内存、PWA 离线缓存 5.5MB 的稳定性，都没验，需要真机。</li>
+  </ul>
+
+  <h2>如果一天要做，最小形态该长什么样</h2>
+  <p>不是「拍完自动填好」，而是「拍完给你一个猜的数，你确认或改」。具体：只在没有折扣、只有一条合计的票上给建议；认不准就不填、不提示、不猜；识别结果永远落在可编辑的输入框里，绝不直接落库。这样做的价值是省一次打字，风险是多一次确认——以现在的准确率，这个交换不划算。</p>
+
+  <h2>识别原文</h2>
+  
+    <details>
+      <summary>01-convenience-clean.png　识别原文</summary>
+      <pre>拾 光 便 利
+沪 太 路 1288 号 1F
+021-6628 4471
+单 号 : 20241215-0371
+卓 期 -2024-12-1508:42: 革
+收银 员 : 03 机 号 : POS-2
+鲜 肉 大 包 4.50
+关东 者 萝卜 3.00
+关东 者 鱼 豆腐 3.50
+农夫 山泉 550ml 2.00
+光阴 优 倍 鲜 奶 280ml 790
+只 折扣 00
+合计 19.90
+nen 19.90
+短信 支付 0
+找 零 0.10
+谢谢 惠顾 欢迎 再 来
+开票 请 扫 码</pre>
+    </details>
+    <details>
+      <summary>02-convenience-tilted.png　识别原文</summary>
+      <pre>和 利 启
+长 宁 路 889 号 B 座
+TEL021-5230 7788
+一 一 -有 DO00421188 一 一 -一 一 一 一 一 一 一 一 一 一
+2024/12/14 19:07
+店员 07
+三 了 治 X 有 3 930
+元 气 森林 白 桃 珠 5.50
+乐事 原味 70g 0
+车 e2
+0
+合计 29.40
+应 付 29.40
+支付 宝 30.00
+找 堆 0.60
+如 需 发 票 请 至 服务 台
+客服 400-820-1188</pre>
+    </details>
+    <details>
+      <summary>03-restaurant-noodle.png　识别原文</summary>
+      <pre>埠 口 面馆
+静安 区 万 航 渡 路 66 号
+营业 时 间 10:00-21:30
+桌 号 : A12 人 数 : 3
+开 台 : 2024-12-15 12:18
+单 号 : 20241215A12
+红烧 牛肉 面 32.00
+葱 油 拌 面 18.00
+== 雪 菜 肉 丝 面 一 ere2209-
+讽 绰 4.00
+凉拌 黄 凤 12.00
+酸 梅 汤 3 杯 24.00
+生 6:00
+合计 110.00
+折扣 -8.00
+实 收 102.00
+本 店 使 用 电子 发 村
+感谢 光临 欢迎 下 次 再 来</pre>
+    </details>
+    <details>
+      <summary>04-restaurant-cafe.png　识别原文</summary>
+      <pre>MORNING 咖啡
+徐汇 区 武康 路 210 号
+一 一 一 一 一 一同 一至 周 日 47:39-2000 -一 -一 一 一 一
+ea 请 且 的
+订单 号 0088
+2024-12-16 15.26:40
+会 员 卡 *…"3182
+拿 铁 上 28.00
+5 业 汪 和
+可 颁 原味 15.00
+提 拉 米 苏 32.00
+ET 87- 析
+忘 行 于
+银行 卡 87.30
+SCAN TO PAY 扫 码 有 礼
+WecChat: morning-cafe</pre>
+    </details>
+    <details>
+      <summary>05-drugstore-faint.png　识别原文</summary>
+      <pre>一 -一 一 中 二 9 号 一 一 一 一 一
+人 臣 和 人 考证 拓 放 和 有 全 相 二
+oo zxTand 芝 站 人生 站
+
+TREE TRNA TT DR 了
+Ta
+“时间 : 2024-12-.152003 全
+5 执业 药师 : 徐 ON 全
+Er 人
+全 全 法 二 的 由
+布 洛 芬 组 释 胶囊 0.3g"20 ”一 妇 人 18.50
+
+直 根 晨 粒 0g"20 80
+
+用 外 料 | 如 :90
+
+|
+
+草 合剂 100m 26.00
+
+数量 合计 4 件
+
+金额 合计 67.20
+
+医保 支付 0.00
+
+酌 品 属 特殊 商品 非 质量 问题 不 退换
+小 票 请 保留 30 天</pre>
+    </details>
+    <details>
+      <summary>01-convenience-clean-photo.jpg　识别原文</summary>
+      <pre>拾 光 便 利
+沪 太 路 1288 号 1F
+021-6628 4471
+旨 单 号 : 20241215-0371 人
+一 日 期 :2024-12.1508-42-11 =
+政 银 员 ; 03 机 号 : POS-2
+鲜 肉 大 包 4.50
+关东 者 萝卜 3.00
+关东 者 鱼 豆腐 3.50
+农夫 山泉 550ml 2.00
+光明 优 倍 鲜 奶 280ml 7.90
+-会 员 折扣 一
+19.90
+二 让 付 生 可 一 一- -2000 一
+了 被 信 支付 0
+IE ee
+谢谢 惠顾 欢迎 再 来
+开票 请 扫 码
+MEhiguangRaGR</pre>
+    </details>
+    <details>
+      <summary>03-restaurant-noodle-photo.jpg　识别原文</summary>
+      <pre>埠 口 面馆
+静安 区 万 航 渡 路 66 号
+营业 时 间 10:00-21:30
+疼 号 : A12 人 数 :3
+开 台 ; 2024-12-15 12:18
+单 号 : 20241215A12
+葱 油 拌 面 1800
+一 雪 菜 肉 丝 面 一 2200 一
+讽 蛋 4.00
+凉拌 黄 由 12.00
+酸 梅 汤 3 杯 24.00
+委 100 减 8 -8.00
+了 位 ~ 2-6.00
+合计 110.00
+折扣 -8.00
+一 实 收 - 102.00
+本 店 使 用 电子 发 票
+感谢 光临 欢迎 下 次 再 来</pre>
+    </details>
+    <details>
+      <summary>05-drugstore-faint-photo.jpg　识别原文</summary>
+      <pre>OO |
+、， 、 灾 度 大 药房
+让 ee 2
+二 出 沿 本 ， 下 全 全
+人
+4 村 0o07.20241316 2
+于 网 : 2024.12-16 2003 2
+执业 药 将 -入 下
+布 释 胶 费 0 38"20 2 18.50
+扳 蓝 根 入 粒 10g"20
+加 屎 一
+Jo0ml -0
+数量 合计 4 件
+金额 合计 67.20
+一 -应付 全 策 67.20 一
+医保 支付 0.00
+Eggameeaeas ES
+一 一 一 00 一
+商品 属 竺 入 古 吕 非 质量 何 蒜 不 赴 失
+小 便衣 保 逢 30 天</pre>
+    </details>
+
+  <div class="foot">
+    Tesseract.js 7.0.0 + chi_sim · Chrome 桌面 · 本地服务器 · 6 组设置 · 每张单次识别，未做多轮投票<br>
+    每张只识别一次，没有做多轮投票或结果后处理；统计只针对「应付/合计」那一行的金额。<br>
+    本页是静态报告，不读写 localStorage，不注册 Service Worker。
+  </div>
+</main>
+</body>
+</html>
