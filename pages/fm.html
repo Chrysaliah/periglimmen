@@ -18,8 +18,15 @@ body{
   background:#F6F0E4 url("assets/paper.webp") center/cover no-repeat}
 .wall::after{content:"";position:absolute;inset:0;pointer-events:none;
   box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
-.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .holder{margin:auto;flex:none;position:relative}
+/* 翻月：三叠纸并排，中间是当月，左右是邻月；整叠跟着手指走 */
+.strip{position:absolute;inset:0;height:100%;will-change:transform;transform:translate3d(0,0,0)}
+.pg{position:absolute;top:0;left:0;width:100%;height:100%}
+.pg#pgA{transform:translateX(-100%)}
+.pg#pgC{transform:translateX(100%)}
+.pg.away{pointer-events:none}
+.pg.away *{pointer-events:none!important}
 .sheet{position:relative;width:min(92vw,420px);aspect-ratio:.68;transform:scale(var(--pk,1));transform-origin:0 0;
   background-color:transparent;overflow:hidden;touch-action:none;
   user-select:none;-webkit-user-select:none}
@@ -136,6 +143,9 @@ body{
 <div class="wall" aria-hidden="true"></div>
 <div class="viewport">
  <div class="holder" id="holder">
+  <div class="strip" id="strip">
+   <div class="pg away" id="pgA"></div>
+   <div class="pg" id="pgB">
   <div class="sheet" id="sheet">
     <div class="head">
       <div class="geo" id="geo">N 26°48′ · E 112°07′</div>
@@ -153,6 +163,9 @@ body{
       <div class="rtip" id="rtip"></div>
       <span class="rlab a">年</span><span class="rlab b on">月</span><span class="rlab c" id="rlday">日</span>
     </div>
+  </div>
+   </div>
+   <div class="pg away" id="pgC"></div>
   </div>
  </div>
 </div>
@@ -339,16 +352,29 @@ function lunarInfo(y,m,d){
 }
 function lunarDay(y,m,d){ return lunarInfo(y,m,d).t; }
 
-function render(){
-  const weeks=document.getElementById('weeks');
-  const y=cur.getFullYear(), m=cur.getMonth();
+/* ===== 画一个月：当月这一叠和左右邻页用的是同一套画法 ===== */
+function paintMonth(root, when){
+  const weeks=root.querySelector('.weeks');
+  if(!weeks) return;
+  const y=when.getFullYear(), m=when.getMonth();
 
-  if(!window.__yrDrag) window.__yrBuild&&window.__yrBuild(y);
-  document.getElementById('ttl').textContent=(m+1)+' 月';
-  const bEl=document.getElementById('brand');
-  bEl.style.cssText='position:absolute;';
-  Object.keys(BS).forEach(k=>{ bEl.style[k]=BS[k]; });
-  document.getElementById('bname').innerHTML='叶<br>隙';
+  const ttlEl=root.querySelector('.ttl'); if(ttlEl) ttlEl.textContent=(m+1)+' 月';
+  const bEl=root.querySelector('.brand');
+  if(bEl){
+    bEl.style.cssText='position:absolute;';
+    Object.keys(BS).forEach(k=>{ bEl.style[k]=BS[k]; });
+    const bn=bEl.querySelector('span'); if(bn) bn.innerHTML='叶<br>隙';
+  }
+  if(!window.__yrDrag){
+    const ys=root.querySelector('.ystack');
+    if(ys&&ys.children.length===3){
+      [y-1,y,y+1].forEach((v,i)=>{
+        const d=ys.children[i];
+        d.textContent=v; d.style.opacity=(i===1?'1':'.20');
+      });
+      ys.style.transform='translateY(-12px)';
+    }
+  }
   const lastDay=new Date(y,m+1,0).getDate();
 
   /* 这个月从周几开始（周日为第一列） */
@@ -358,7 +384,7 @@ function render(){
   const rows=Math.ceil(total/7);
 
   weeks.innerHTML='';
-  let dayNo=1, daysWith=0;
+  let dayNo=1;
 
   /* 整月的条先排一遍：同一条名字、连着几天、同属上午或下午，就粘成一段 */
   const plans={};
@@ -490,22 +516,45 @@ function render(){
     }
     weeks.appendChild(row);
   }
-  const mn=document.getElementById('mnote');
+  const mn=root.querySelector('.mnote');
   const mr=yxRead(SK,{});
   const mst=(mr.ok&&mr.data&&typeof mr.data==='object')?mr.data:{};
+  let daysWith=0;
   if(mr.ok){
-    daysWith=0;
     for(let dn=1;dn<=lastDay;dn++){
       const a=mst[pad(m+1)+'-'+pad(dn)];
-      if((Array.isArray(a)&&a.length)||keBlocks(cur.getFullYear()+'-'+pad(m+1)+'-'+pad(dn)).length) daysWith++;
+      if((Array.isArray(a)&&a.length)||keBlocks(y+'-'+pad(m+1)+'-'+pad(dn)).length) daysWith++;
     }
   }
   if(mn) mn.textContent = mr.ok ? (daysWith? ('记了 '+daysWith+' 张') : '这个月还没有落笔') : '记录暂时读不出来';
+}
+
+function render(){
+  paintMonth(document.getElementById('sheet'), cur);
+  if(!window.__yrDrag && window.__yrBuild) window.__yrBuild(cur.getFullYear());
   if(window.__paintRuler) window.__paintRuler();
-/* ===== 拖着一条积木换日子：时间不变，只换日 ===== */
+}
+
+window.addEventListener('message',function(e){
+  var mm=e.data||{};
+  var hd=document.getElementById('holder');
+  if(hd) hd.classList.remove('shrunk');
+  if(mm.t==='setMonth'&&mm.ym){
+    var a=String(mm.ym).split('-').map(Number);
+    var t=new Date(a[0],(a[1]||1)-1,1);
+    if(!isNaN(t)){
+      if(window.__gReset) window.__gReset();
+      cur=t; try{ render(); }catch(err){}
+    }
+  }
+  if(mm.t==='show'){ if(window.__gReset) window.__gReset(); try{ render(); }catch(err){} }
+});
+
+/* ===== 拖着一条色条换日子：时间不变，只换日；先按住，才算要拖 ===== */
 (function blkDrag(){
   const W=document.getElementById('weeks');
-  let ctx=null, ghost=null, hot=null;
+  const sheetEl=document.getElementById('sheet');
+  let cand=null, drag=null, ghost=null, hot=null, lp=0;
 
   const loadStore=()=>{ const r=yxRead(SK,null); return r.ok?(r.data||{}):null; };
   const saveStore=o=>yxWrite(SK,o);
@@ -556,77 +605,102 @@ function render(){
   }
 
   const clearHot=()=>{ if(hot){ hot.classList.remove('drop'); hot=null; } };
+  const dropGhost=()=>{ if(ghost&&ghost.parentNode) ghost.parentNode.removeChild(ghost); ghost=null; };
 
-  W.addEventListener('pointerdown',e=>{
-    const el=e.target.closest&&e.target.closest('.blk');
-    if(!el) return;
-    const cell=el.closest('.cell');
-    if(!cell||!cell.dataset.d) return;
-    ctx={el:el,cell:cell,ds:cell.dataset.d,x:e.clientX,y:e.clientY,moved:false,
-         span:+(el.dataset.span||1),name:el.dataset.name||'',s:+el.dataset.s,e:+el.dataset.e};
-  },{passive:true});
-
-  W.addEventListener('pointermove',e=>{
-    if(!ctx) return;
-    if(!ctx.moved && Math.hypot(e.clientX-ctx.x,e.clientY-ctx.y)>7){
-      ctx.moved=true;
-      const r=ctx.el.getBoundingClientRect();
-      ghost=ctx.el.cloneNode(true);
-      ghost.classList.add('ghost');
-      ghost.style.width=r.width+'px'; ghost.style.height=r.height+'px';
-      ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px';
-      document.body.appendChild(ghost);
-      ctx.el.classList.add('dim');
-      ctx.dx=e.clientX-r.left; ctx.dy=e.clientY-r.top;
+  /* 落点只认当月这一叠：左右邻页只是影子 */
+  function cellUnder(x,y){
+    const el=document.elementFromPoint(x,y);
+    const c=el&&el.closest?el.closest('.cell'):null;
+    if(!c||!c.dataset.d||!sheetEl.contains(c)) return null;
+    return c;
+  }
+  /* 色条只有不到 7px 高：命中范围上下各放宽 19px；页面排版一点没动 */
+  function barAt(x,y){
+    let best=null,bestD=1e9,direct=false;
+    const all=W.querySelectorAll('.blk');
+    for(let i=0;i<all.length;i++){
+      const el=all[i], r=el.getBoundingClientRect();
+      if(x<r.left-1||x>r.right+1) continue;
+      if(y<r.top-19||y>r.bottom+19) continue;
+      const d=Math.abs(y-(r.top+r.height/2));
+      if(d<bestD){ bestD=d; best=el; direct=(y>=r.top-1&&y<=r.bottom+1); }
     }
-    if(!ctx.moved) return;
-    ghost.style.left=(e.clientX-ctx.dx)+'px';
-    ghost.style.top=(e.clientY-ctx.dy)+'px';
-    const under=document.elementFromPoint(e.clientX,e.clientY);
-    const c=under&&under.closest?under.closest('.cell'):null;
-    if(c!==hot){ clearHot(); if(c&&c.dataset.d){ hot=c; c.classList.add('drop'); } }
-  },{passive:true});
+    return best?{el:best,direct:direct}:null;
+  }
 
-  const finish=(e,cancel)=>{
-    if(!ctx) return;
-    const c=ctx;
-    ctx=null;
-    if(ghost&&ghost.parentNode) ghost.parentNode.removeChild(ghost);
-    ghost=null;
-    clearHot();
-    if(c.el) c.el.classList.remove('dim');
-    if(!c.moved){                             /* 没挪动，就当普通点击：进那天 */
-      window.__blkAt=Date.now();
-      if(!cancel && c.ds) goDay(c.ds);
-      return;
-    }
+  function begin(x,y){
+    if(!cand) return;
+    const el=cand.el, cell=el.closest?el.closest('.cell'):null;
+    if(!cell||!cell.dataset.d){ cand=null; return; }
+    const r=el.getBoundingClientRect();
+    drag={el:el,cell:cell,ds:cell.dataset.d,moved:false,
+          span:+(el.dataset.span||1),name:el.dataset.name||'',s:+el.dataset.s,e:+el.dataset.e,
+          dx:Math.max(0,Math.min(r.width,x-r.left)),dy:r.height/2};
+    ghost=el.cloneNode(true);
+    ghost.classList.add('ghost');
+    ghost.style.width=r.width+'px'; ghost.style.height=r.height+'px';
+    ghost.style.left=(x-drag.dx)+'px'; ghost.style.top=(y-drag.dy)+'px';
+    document.body.appendChild(ghost);
+    el.classList.add('dim');
+    cand=null;
+    window.__blkHeld=true;
+  }
+
+  function finish(commit,x,y){
+    clearTimeout(lp); lp=0; cand=null;
+    if(!drag) return;
+    const d=drag;
+    drag=null;
+    dropGhost(); clearHot();
+    if(d.el) d.el.classList.remove('dim');
+    window.__blkHeld=false;
     window.__blkAt=Date.now();
-    const under=document.elementFromPoint(e.clientX,e.clientY);
-    const tc=under&&under.closest?under.closest('.cell'):null;
-    if(!cancel && tc && tc.dataset.d && tc.dataset.d!==c.ds){
+    if(!commit) return;
+    const tc=cellUnder(x,y);
+    if(tc&&tc.dataset.d&&tc.dataset.d!==d.ds){
       const now=new Date();
       const tdKey=now.getFullYear()+'-'+pad(now.getMonth()+1)+'-'+pad(now.getDate());
       const forceHalf=(tc.dataset.d===tdKey)?(now.getHours()<12?'am':'pm'):null;
-      const ok=shift(c.ds,tc.dataset.d,c.name,c.s,c.e,c.span,forceHalf);
+      const ok=shift(d.ds,tc.dataset.d,d.name,d.s,d.e,d.span,forceHalf);
       if(ok) render();
     }
-  };
-  window.addEventListener('pointerup',e=>finish(e,false));
-  window.addEventListener('pointercancel',e=>finish(e,true));
-})();
-
-window.addEventListener('message',function(e){
-  var mm=e.data||{};
-  var hd=document.getElementById('holder');
-  if(hd) hd.classList.remove('shrunk');
-  if(mm.t==='setMonth'&&mm.ym){
-    var a=String(mm.ym).split('-').map(Number);
-    var t=new Date(a[0],(a[1]||1)-1,1);
-    if(!isNaN(t)){ cur=t; try{ render(); }catch(err){} }
   }
-  if(mm.t==='show'){ try{ render(); }catch(err){} }
-});
-}
+  window.__blkCancel=function(){ finish(false,0,0); };
+
+  W.addEventListener('pointerdown',e=>{
+    if(window.__ptrCount>1) return;               /* 双指落下：不拖块 */
+    const hit=barAt(e.clientX,e.clientY);
+    if(!hit) return;
+    if(!hit.el.closest('.cell')) return;
+    clearTimeout(lp); dropGhost(); clearHot();
+    cand={el:hit.el,x:e.clientX,y:e.clientY,direct:hit.direct,moved:false};
+    lp=setTimeout(function(){ if(cand&&!cand.moved) begin(cand.x,cand.y); },300);
+  },{passive:true});
+
+  window.addEventListener('pointermove',e=>{
+    if(cand){
+      const dx=e.clientX-cand.x, dy=e.clientY-cand.y;
+      if(Math.abs(dx)>6||Math.abs(dy)>6) cand.moved=true;
+      /* 横滑优先：横向过了 26、纵向不到 12，这一下归翻月 */
+      if(Math.abs(dx)>26&&Math.abs(dy)<12){ clearTimeout(lp); cand=null; return; }
+      /* 放宽出来的那段热区只认按住：手一滑就不算 */
+      if(!cand.direct&&Math.hypot(dx,dy)>9){ clearTimeout(lp); cand=null; return; }
+      /* 正好压在条上：明显往上下走，就是要挪日子 */
+      if(cand.direct&&Math.abs(dy)>9&&Math.abs(dy)>Math.abs(dx)){ clearTimeout(lp); begin(e.clientX,e.clientY); }
+    }
+    if(!drag) return;
+    drag.moved=true;
+    if(ghost){
+      ghost.style.left=(e.clientX-drag.dx)+'px';
+      ghost.style.top=(e.clientY-drag.dy)+'px';
+    }
+    const c=cellUnder(e.clientX,e.clientY);
+    if(c!==hot){ clearHot(); if(c){ hot=c; c.classList.add('drop'); } }
+  },{passive:true});
+
+  window.addEventListener('pointerup',e=>finish(true,e.clientX,e.clientY));
+  window.addEventListener('pointercancel',e=>finish(false,e.clientX,e.clientY));
+})();
 
 function shiftMonth(dir){
   cur=new Date(cur.getFullYear(),cur.getMonth()+dir,1);
@@ -636,54 +710,156 @@ function shiftMonth(dir){
   weeks.classList.add(dir>0?'in':'inR');
 }
 
-let drag=null;
-(function swipe(){
-  const sheet=document.getElementById('sheet');
-  sheet.addEventListener('touchstart',e=>{
-    if(e.touches.length!==1){ drag=null; return; }
-    /* 手指按在尺上：那是"挑月份"，不是翻页 */
-    if(e.target.closest&&e.target.closest('#ruler')){ drag=null; return; }
-    if(e.target.closest&&e.target.closest('.blk')){ drag=null; return; }   /* 拖积木，不是翻月 */
-    const t=e.touches[0];
-    drag={x:t.clientX,y:t.clientY,t:Date.now(),moved:false,cell:e.target.closest?e.target.closest('.cell'):null};
-  },{passive:true});
-  sheet.addEventListener('touchmove',e=>{
-    if(!drag) return;
-    const t=e.touches[0];
-    if(Math.abs(t.clientX-drag.x)>10||Math.abs(t.clientY-drag.y)>10) drag.moved=true;
-  },{passive:true});
-  sheet.addEventListener('touchend',e=>{
-    /* 刚做完双指放大，别把这一下当成"点某天" */
-    if(Date.now()<(window.__pinchAt||0)+520){ drag=null; return; }
-    if(!drag) return;
-    const t=(e.changedTouches&&e.changedTouches[0])||{clientX:drag.x,clientY:drag.y};
-    const dx=t.clientX-drag.x, dy=t.clientY-drag.y, dt=Date.now()-drag.t;
-    if(Math.abs(dx)>52 && Math.abs(dx)>Math.abs(dy)*1.4){
-      shiftMonth(dx<0?1:-1);
-    }else if(!drag.moved && dt<700 && drag.cell && drag.cell.dataset.d){
-      window.__cellAt=Date.now();
-      goDay(drag.cell.dataset.d);
+/* ===== 翻月：整叠纸跟着手指走，松手按位移或甩速翻；到头有阻尼 ===== */
+(function monthSwipe(){
+  const sheetEl=document.getElementById('sheet');
+  const strip=document.getElementById('strip');
+  const holder=document.getElementById('holder');
+  const pgA=document.getElementById('pgA');
+  const pgC=document.getElementById('pgC');
+  const MINI=1900*12, MAXI=2100*12+11;
+  const nowT=()=>performance.now();
+  const idxOf=d=>d.getFullYear()*12+d.getMonth();
+  const ptrs=new Set();
+  let g=null, animT=0, flipping=false;
+
+  const canGo=dir=>{ const i=idxOf(cur)+dir; return i>=MINI&&i<=MAXI; };
+  const PW=()=>holder.clientWidth||1;
+
+  function setX(x,anim,ms){
+    clearTimeout(animT);
+    strip.style.transition=anim?('transform '+(ms||300)+'ms cubic-bezier(.22,.61,.36,1)'):'none';
+    strip.style.transform='translate3d('+x.toFixed(1)+'px,0,0)';
+  }
+  function dropPeeks(){
+    [pgA,pgC].forEach(p=>{ while(p.firstChild) p.removeChild(p.firstChild); });
+  }
+  function home(){                       /* 松手回位：不换月 */
+    setX(0,true,320);
+    animT=setTimeout(function(){
+      strip.style.transition='none';
+      strip.style.transform='translate3d(0,0,0)';
+      dropPeeks();
+    },330);
+  }
+  function rubber(dx){                   /* 到头了：越拉越沉，但不硬停 */
+    const W=PW(), s=dx<0?-1:1;
+    return s*W*0.30*(1-Math.exp(-Math.abs(dx)/(W*0.5)));
+  }
+  /* 邻月：照着当月这一叠再画一页，只是不接手指 */
+  function peek(dir){
+    const host=dir>0?pgC:pgA;
+    if(host.firstChild) return true;
+    if(!canGo(dir)) return false;
+    const c=sheetEl.cloneNode(true);
+    c.removeAttribute('id');
+    c.querySelectorAll('[id]').forEach(n=>n.removeAttribute('id'));
+    const wk=c.querySelector('.weeks'); if(wk) wk.className='weeks';
+    host.appendChild(c);
+    paintMonth(c, new Date(cur.getFullYear(),cur.getMonth()+dir,1));
+    return true;
+  }
+  function flip(dir){
+    const W=PW();
+    flipping=true;
+    window.__cellAt=Date.now(); window.__swipeAt=Date.now();
+    setX(-dir*W,true,260);
+    animT=setTimeout(function(){
+      cur=new Date(cur.getFullYear(),cur.getMonth()+dir,1);
+      strip.style.transition='none';
+      strip.style.transform='translate3d('+(-dir*W)+'px,0,0)';   /* 先定住，再换中间这叠的内容 */
+      render();
+      strip.style.transform='translate3d(0,0,0)';               /* 邻页和新的中间页内容一样，看不出接缝 */
+      dropPeeks();
+      flipping=false;
+    },270);
+  }
+  window.__gReset=function(){
+    clearTimeout(animT); flipping=false; g=null;
+    strip.style.transition='none';
+    strip.style.transform='translate3d(0,0,0)';
+    dropPeeks();
+  };
+
+  sheetEl.addEventListener('pointerdown',e=>{
+    if(e.pointerType==='mouse'&&e.button!==0) return;
+    if(flipping) return;                   /* 正在落版：这 0.27 秒不接新手势 */
+    ptrs.add(e.pointerId); window.__ptrCount=ptrs.size;
+    if(ptrs.size>1){                       /* 双指：这一下不是翻月，也不是拖条 */
+      if(g){ g=null; home(); }
+      if(window.__blkCancel) window.__blkCancel();
+      return;
     }
-    drag=null;
+    const t=e.target;
+    if(t.closest&&t.closest('#ruler,.yr')) return;   /* 尺和年份自己处理 */
+    g={id:e.pointerId,x0:e.clientX,y0:e.clientY,x:0,vx:0,lx:e.clientX,lt:nowT(),t:nowT(),
+       h:false,moved:false,cell:(t.closest?t.closest('.cell'):null)};
   },{passive:true});
+
+  window.addEventListener('pointermove',e=>{
+    if(!g||e.pointerId!==g.id) return;
+    if(window.__blkHeld) return;           /* 已经在拖色条：这一下归色条 */
+    const x=e.clientX, y=e.clientY, dx=x-g.x0, dy=y-g.y0, t=nowT();
+    if(t-g.lt>8){ g.vx=(x-g.lx)/(t-g.lt); g.lx=x; g.lt=t; }
+    if(Math.abs(dx)>7||Math.abs(dy)>7) g.moved=true;
+    if(!g.h){
+      /* 横向压过纵向才认：这一下是翻月，不去拖色条 */
+      if(Math.abs(dx)>8&&Math.abs(dx)>=Math.abs(dy)*1.15){
+        g.h=true;
+        window.__swipeAt=Date.now(); window.__cellAt=Date.now();
+        if(window.__blkCancel) window.__blkCancel();
+      }else return;
+    }
+    g.x=dx;
+    const dir=dx<0?1:-1;
+    if(!peek(dir)){ setX(rubber(dx),false); return; }   /* 这一头到头了：阻尼 */
+    setX(dx,false);
+  },{passive:true});
+
+  function endPointer(e,cancel){
+    ptrs.delete(e.pointerId); window.__ptrCount=ptrs.size;
+    if(!g||e.pointerId!==g.id) return;
+    const gg=g; g=null;
+    if(gg.h){
+      const W=PW(), dx=gg.x||0, dir=dx<0?1:-1;
+      let vx=gg.vx; if(nowT()-gg.lt>90) vx=0;
+      const host=dir>0?pgC:pgA;
+      const fast=Math.abs(vx)>0.55&&Math.abs(dx)>26;
+      const far=Math.abs(dx)>W*0.25;
+      if(!cancel&&(fast||far)&&host.firstChild) flip(dir);
+      else home();
+      return;
+    }
+    /* 没横滑：点某一天，进那一天的日页 */
+    if(cancel) return;
+    if(Date.now()<(window.__pinchAt||0)+520) return;
+    if(Date.now()<(window.__blkAt||0)+400) return;
+    if(gg.cell&&gg.cell.dataset.d&&sheetEl.contains(gg.cell)&&!gg.moved&&nowT()-gg.t<700){
+      window.__cellAt=Date.now();
+      goDay(gg.cell.dataset.d);
+    }
+  }
+  window.addEventListener('pointerup',e=>endPointer(e,false));
+  window.addEventListener('pointercancel',e=>endPointer(e,true));
+
   document.addEventListener('click',e=>{
     const n=Date.now();
     if(n<(window.__pinchAt||0)+520) return;   /* 刚双指放大过 */
-    if(n<(window.__cellAt||0)+600) return;    /* touchend 已经跳过这一下了 */
+    if(n<(window.__cellAt||0)+600) return;    /* 刚刚翻月，或已经点过某天 */
+    if(n<(window.__blkAt||0)+500) return;     /* 刚拖过积木 */
     const cell=e.target.closest&&e.target.closest('.cell');
-    if(Date.now()<(window.__blkAt||0)+500) return;   /* 刚拖过积木 */
-    if(cell&&cell.dataset.d) goDay(cell.dataset.d);
+    if(cell&&cell.dataset.d&&document.getElementById('sheet').contains(cell)) goDay(cell.dataset.d);
   });
   document.getElementById('yr').addEventListener('click',e=>{
-  e.stopPropagation();
-  if(window.__yrSkipClick){ window.__yrSkipClick=false; return; }  /* 刚在那一按里复位了年 */
-  if(window.__yrMoved) return;          /* 刚才是在搓年份，不是点 */
-  if(window.__toThisYear && window.__toThisYear()) return;   /* 年搓歪了：先回今年 */
-  const yy=cur.getFullYear();
-  if(window.parent!==window){ try{ parent.postMessage({t:'openYear',y:yy},'*'); }catch(err){} return; }
-  location.href='paper-year.html?y='+yy;
-});
-document.addEventListener('keydown',e=>{
+    e.stopPropagation();
+    if(window.__yrSkipClick){ window.__yrSkipClick=false; return; }  /* 刚在那一按里复位了年 */
+    if(window.__yrMoved) return;          /* 刚才是在搓年份，不是点 */
+    if(window.__toThisYear && window.__toThisYear()) return;   /* 年搓歪了：先回今年 */
+    const yy=cur.getFullYear();
+    if(window.parent!==window){ try{ parent.postMessage({t:'openYear',y:yy},'*'); }catch(err){} return; }
+    location.href='paper-year.html?y='+yy;
+  });
+  document.addEventListener('keydown',e=>{
     if(e.key==='ArrowLeft') shiftMonth(-1);
     if(e.key==='ArrowRight') shiftMonth(1);
   });
@@ -946,6 +1122,8 @@ placeGeo();
     var k=Math.min(window.innerWidth*.965,560)/b;
     k=Math.max(1,Math.min(2,k));
     sh.style.setProperty('--pk',k);
+    var st=document.getElementById('strip');
+    if(st) st.style.setProperty('--pk',k);   /* 左右邻页沿用同一倍率 */
     ho.style.width=Math.round(b*k)+'px';
     ho.style.height=Math.round(sh.offsetHeight*k)+'px';
   }
