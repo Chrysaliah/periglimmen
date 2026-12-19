@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>笺 · 拍立得相机 · 方向稿 · 2026-12-20</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#FBFAF6;color:#222;-webkit-text-size-adjust:100%;
+  font-family:"Noto Serif SC",Georgia,serif;
+}
+main{max-width:430px;margin:0 auto;padding:34px 20px 64px}
+
+.kicker{font-size:10.5px;font-weight:300;letter-spacing:.2em;color:rgba(34,34,34,.46)}
+h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10px 0 12px;color:#1d1b18}
+.lead{margin:0 0 24px;font-size:13px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.76)}
+
+/* 390 × 844 的纸页 */
+.stage-wrap{position:relative;width:390px;height:844px;margin:0 auto}
+.phone{
+  position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;
+  background:#F6F0E4;overflow:hidden;border:.5px solid rgba(34,34,34,.18);
+  color:#3A342A;font-family:"Noto Serif SC",Georgia,serif;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+  touch-action:manipulation;
+}
+.phone::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:#F6F0E4 url("assets/paper.webp") center/cover no-repeat}
+.phone::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+
+/* 纸上原有的字 */
+.hdr{position:absolute;left:34px;right:34px;top:52px;z-index:2;
+  display:flex;align-items:baseline;justify-content:space-between}
+.geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10px;
+  letter-spacing:.2em;color:rgba(58,52,42,.52)}
+.kk{font-size:8.4px;font-weight:300;letter-spacing:.3em;color:rgba(58,52,42,.42)}
+.rule{position:absolute;left:34px;top:76px;width:26px;height:.5px;z-index:2;
+  background:rgba(58,52,42,.34)}
+.write{position:absolute;left:34px;right:34px;top:106px;z-index:2}
+.write p{margin:0 0 11px;font-size:11.6px;font-weight:300;line-height:2.05;
+  letter-spacing:.05em;color:rgba(58,52,42,.76)}
+
+/* 墨线相机：不填色、不描边、不打影 */
+.cam-layer{position:absolute;left:75px;top:185px;width:240px;height:152px;z-index:5;
+  opacity:0;pointer-events:none}
+.cam{display:block;width:100%;height:100%;overflow:visible}
+.cp{fill:none;stroke:rgba(58,52,42,.72);stroke-width:1.1;
+  stroke-linecap:round;stroke-linejoin:round;
+  stroke-dasharray:1;stroke-dashoffset:var(--d,1)}
+.cp.core{fill:rgba(58,52,42,.09);fill-opacity:var(--d,0)}
+.cp.slot{stroke-width:1.6}
+
+/* 出片口：相机下缘 150 宽，往下 184 就是整张相纸 */
+.mouth{position:absolute;left:120px;top:335px;width:150px;height:184px;overflow:hidden;
+  z-index:4;pointer-events:none}
+.free{position:absolute;inset:0;z-index:3;pointer-events:none}
+
+/* 相纸：比纸底白一档，四角利落，上左右窄、下宽 */
+.polaroid{position:absolute;width:150px;height:184px;background:#FDFBF6;
+  box-shadow:0 0 0 .5px rgba(58,52,42,.16), 0 2px 3px -1.2px rgba(58,52,42,.30);
+  transform-origin:50% 50%;will-change:transform}
+.frame{position:absolute;left:14px;top:14px;width:122px;height:122px;overflow:hidden;
+  background:#FDFBF6;contain:paint}
+.pimg{display:block;width:100%;height:100%;object-fit:cover;
+  opacity:var(--o,0);
+  filter:blur(var(--b,7.6px)) saturate(var(--s,.18)) contrast(var(--c,.50))
+         brightness(var(--br,1.26)) sepia(var(--sep,.52));
+  transform:translateZ(0);will-change:filter,opacity}
+.milk{position:absolute;inset:0;background:#FDFBF6;opacity:var(--milk,.97);pointer-events:none}
+.film{position:absolute;inset:0;pointer-events:none;
+  background:url("assets/paper.webp") center/cover;opacity:.07;mix-blend-mode:multiply}
+.cap{position:absolute;left:14px;right:9px;top:145px;font-size:8.4px;font-weight:300;
+  line-height:1.6;letter-spacing:.09em;color:rgba(58,52,42,.62);
+  opacity:var(--ca,0);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 入口 */
+.entries{position:absolute;left:0;right:0;top:762px;height:44px;z-index:6;
+  display:flex;align-items:center;justify-content:center}
+.entries b{font-weight:300;font-size:10.4px;letter-spacing:.2em;text-indent:.2em;
+  color:rgba(58,52,42,.60);padding:11px 8px;cursor:pointer;
+  transition:color .18s ease}
+.entries b:active{color:rgba(58,52,42,.94)}
+.phone.busy .entries b{color:rgba(58,52,42,.32)}
+
+/* 页外：状态与重播 */
+.controls{width:390px;margin:16px auto 0;display:flex;flex-wrap:wrap;align-items:baseline;
+  gap:2px 16px;font-size:12px;font-weight:300;letter-spacing:.06em;color:rgba(34,34,34,.66)}
+.controls button{font:inherit;color:inherit;background:none;border:0;padding:6px 0;cursor:pointer;
+  border-bottom:.5px solid transparent}
+.controls button:hover{color:#222}
+.controls button[aria-pressed="true"]{color:#222;border-bottom-color:rgba(34,34,34,.55)}
+.controls .state{width:100%;margin-top:2px;font-size:11px;letter-spacing:.04em;color:rgba(34,34,34,.42)}
+
+.note{margin:30px auto 0;max-width:390px;padding-top:15px;border-top:1px solid rgba(34,34,34,.16);
+  font-size:12px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.68)}
+.note b{font-weight:400;color:rgba(34,34,34,.88)}
+.note p{margin:0 0 9px}
+.note .fine{margin-top:12px;font-size:11px;line-height:1.9;color:rgba(34,34,34,.46)}
+
+@media (max-width:430px){
+  main{padding:24px 10px 48px}
+  h1{font-size:18px}
+}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">笺 · 拍立得相机 · 方向稿 · 2026-12-20</div>
+  <h1>先有一台相机，照片从它嘴边落下来</h1>
+  <p class="lead">点「照片」：纸上先用墨线画出一台拍立得，照片从机身下缘的嘴里匀速吐出来，吐完在嘴边挂一下，再落到纸上；落定才开始显影。相机吐完就退场，不留在纸上。</p>
+
+  <div class="stage-wrap" id="wrap">
+    <div class="phone" id="phone">
+      <div class="hdr">
+        <span class="geo">20 · XII · 2026</span>
+        <span class="kk">笺</span>
+      </div>
+      <div class="rule"></div>
+
+      <div class="write">
+        <p>下午三点的光斜进来，落在桌上。</p>
+        <p>杯子里的水亮了一会儿。</p>
+      </div>
+
+      <div class="free" id="free"></div>
+
+      <div class="mouth" id="mouth"></div>
+
+      <div class="cam-layer" id="camLayer">
+        <svg class="cam" viewBox="0 0 240 152" aria-hidden="true">
+          <path class="cp" pathLength="1" d="M14 2H226C232.6 2 238 7.4 238 14V138C238 144.6 232.6 150 226 150H14C7.4 150 2 144.6 2 138V14C2 7.4 7.4 2 14 2Z"/>
+          <path class="cp" pathLength="1" d="M2 34H238"/>
+          <path class="cp" pathLength="1" d="M88 52A46 46 0 1 0 88 144A46 46 0 1 0 88 52Z"/>
+          <path class="cp" pathLength="1" d="M88 67A31 31 0 1 0 88 129A31 31 0 1 0 88 67Z"/>
+          <circle class="cp core" cx="88" cy="98" r="15" pathLength="1"/>
+          <path class="cp" pathLength="1" d="M26 24H52"/>
+          <rect class="cp" x="170" y="44" width="46" height="30" rx="2" pathLength="1"/>
+          <rect class="cp" x="177" y="51" width="32" height="16" rx="1" pathLength="1"/>
+          <rect class="cp" x="170" y="90" width="46" height="22" rx="2" pathLength="1"/>
+          <path class="cp" pathLength="1" d="M170 101H216"/>
+          <rect class="cp" x="190" y="19" width="22" height="12" rx="3" pathLength="1"/>
+          <path class="cp slot" pathLength="1" d="M45 150H195"/>
+          <path class="cp" pathLength="1" d="M45 142V150"/>
+          <path class="cp" pathLength="1" d="M195 142V150"/>
+        </svg>
+      </div>
+
+      <div class="entries">
+        <b data-add="photo">照片</b>
+      </div>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <button type="button" data-state="replay">重播</button>
+    <button type="button" data-state="hang">相机吐纸</button>
+    <button type="button" data-state="land">落纸</button>
+    <button type="button" data-state="develop">显影中</button>
+    <button type="button" data-state="done">显影完成</button>
+    <button type="button" data-state="stack">三张叠着</button>
+    <span class="state" id="stateText">待用</span>
+  </div>
+
+  <div class="note">
+    <p><b>相机</b>　14 笔墨线，1.1px，墨 .72；只有镜片里垫了一点淡墨，不打影、没有一道高光。300ms 依次画上，吐完 160ms 淡掉，只在这几秒里存在。</p>
+    <p><b>出纸</b>　机身下缘 150px 的嘴，正好是相纸的宽；0.46px/ms 吐出 184px，然后在嘴边挂 220ms。</p>
+    <p><b>落纸</b>　从嘴边落到纸上，280ms 加速下落，带一点偏转；落定 90ms 压平，才开始显影。</p>
+    <p><b>显影</b>　照旧 1000ms：前 18% 出影，78% 前乳白退净；模糊 7.6→0、饱和 .18→1、暖黄 .52→0，最后一行小字淡入 240ms。</p>
+    <p><b>快进</b>　画相机、吐纸、落纸、显影中，点纸面任意处就是 9 倍速走到头；页外按钮可以直接停在几个时刻看。</p>
+    <p><b>怎么看出是一套</b>　相机没有一块实色，和纸上的字是同一支笔；出片口 150 正好是相纸宽，吐出来的就是这张纸，不是贴在旁边的一个物件。</p>
+    <p class="fine">这轮只做相机给照片用。贴纸怎么出来没定，所以这稿里没有贴纸，等这条过了再单独接。显影之后留纸还是化成星，也仍然不讨论。原来的纸缝版留在 preview/2026-12-20-polaroid/，没有覆盖。</p>
+  </div>
+</main>
+
+<script>
+(function(){
+  var phone=document.getElementById('phone');
+  var free=document.getElementById('free');
+  var mouth=document.getElementById('mouth');
+  var camLayer=document.getElementById('camLayer');
+  var camPaths=Array.prototype.slice.call(camLayer.querySelectorAll('.cp'));
+  var wrap=document.getElementById('wrap');
+  var controls=document.getElementById('controls');
+  var stateEl=document.getElementById('stateText');
+
+  var DUR={draw:300,eject:400,hang:220,fall:280,dev:1000,cap:220};
+  var EJECT_AT=300, FALL_AT=920, DEV_AT=1200, CAP_AT=2200, TOTAL=2420;
+  var MOUTH_X=120, MOUTH_Y=335, PHOTO_H=184;
+
+  var PHOTO_SLOTS=[
+    {l:120,t:465,r:-3.2,src:'desk.jpg',cap:'十二月二十 · 窗边的光'},
+    {l:86, t:483,r:2.6, src:'rain.jpg',cap:'十二月十八 · 雨夜'},
+    {l:146,t:505,r:-1.1,src:'book.jpg',cap:'十二月十七 · 书里的叶子'}
+  ];
+
+  var active=null, raf=0, seq=0, label='', frozen=false, autoTimer=0;
+
+  function clamp(v,a,b){return v<a?a:v>b?b:v}
+  function smooth(d){return d*d*(3-2*d)}
+
+  function makePhoto(slot){
+    var d=document.createElement('div');
+    d.className='polaroid';
+    d.innerHTML='<div class="frame"><img class="pimg" src="'+slot.src+'" alt="">'+
+      '<i class="milk"></i><i class="film"></i></div>'+
+      '<div class="cap">'+slot.cap+'</div>';
+    return d;
+  }
+  function setBlank(node){
+    node.style.setProperty('--o',0);
+    node.style.setProperty('--b','7.6px');
+    node.style.setProperty('--s',.18);
+    node.style.setProperty('--c',.50);
+    node.style.setProperty('--br',1.26);
+    node.style.setProperty('--sep',.52);
+    node.style.setProperty('--milk',.97);
+    node.style.setProperty('--ca',0);
+  }
+  function setState(txt){
+    if(txt===label)return;
+    label=txt; stateEl.textContent=txt;
+  }
+  function markBusy(on){ phone.classList.toggle('busy',!!on); }
+  function markBtn(name){
+    Array.prototype.forEach.call(controls.querySelectorAll('button'),function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-state')===name ? 'true':'false');
+    });
+  }
+  function clearAll(){
+    if(raf)cancelAnimationFrame(raf); raf=0;
+    active=null;
+    label='';
+    free.innerHTML='';
+    mouth.innerHTML='';
+    camLayer.style.opacity=0;
+    for(var i=0;i<camPaths.length;i++)camPaths[i].style.setProperty('--d',1);
+    markBusy(false);
+  }
+  function trim(){
+    var kids=free.children;
+    while(kids.length>3) free.removeChild(kids[0]);
+  }
+  function ensureFree(r){
+    if(r.freed)return;
+    r.freed=true;
+    free.appendChild(r.node);
+    r.node.style.left=MOUTH_X+'px';
+    r.node.style.top=MOUTH_Y+'px';
+    trim();
+  }
+
+  function renderCamera(t){
+    for(var i=0;i<camPaths.length;i++){
+      var p=clamp((t-i*8)/184,0,1);
+      camPaths[i].style.setProperty('--d',(1-smooth(p)).toFixed(3));
+    }
+    var fade = t<FALL_AT ? 1 : 1-clamp((t-FALL_AT)/160,0,1);
+    camLayer.style.opacity=fade.toFixed(3);
+  }
+  function renderPhoto(r,t){
+    var node=r.node;
+    if(t<FALL_AT){
+      var pe=clamp((t-EJECT_AT)/DUR.eject,0,1);
+      node.style.transform='translate3d(0,'+(PHOTO_H*pe).toFixed(2)+'px,0)';
+    }else{
+      ensureFree(r);
+      var pf=clamp((t-FALL_AT)/DUR.fall,0,1);
+      var e=Math.pow(pf,2.2);
+      var dy=(r.slot.t-MOUTH_Y)*e;
+      var dx=(r.slot.l-MOUTH_X)*e;
+      var rot=r.slot.r*e;
+      var sc=1+0.006*(1-clamp((t-(FALL_AT+DUR.fall))/90,0,1));
+      node.style.transform='translate3d('+dx.toFixed(2)+'px,'+dy.toFixed(2)+'px,0) rotate('+
+        rot.toFixed(2)+'deg) scale('+sc.toFixed(4)+')';
+    }
+    var d=clamp((t-DEV_AT)/DUR.dev,0,1);
+    var k=smooth(d);
+    node.style.setProperty('--b',(7.6*Math.pow(1-k,1.35)).toFixed(2)+'px');
+    node.style.setProperty('--s',(0.18+0.82*k).toFixed(3));
+    node.style.setProperty('--c',(0.50+0.50*k).toFixed(3));
+    node.style.setProperty('--br',(1.26-0.26*k).toFixed(3));
+    node.style.setProperty('--sep',(0.52*Math.pow(1-k,1.2)).toFixed(3));
+    node.style.setProperty('--o',clamp(d/0.18,0,1).toFixed(3));
+    node.style.setProperty('--milk',(0.97*(1-clamp(d/0.78,0,1))).toFixed(3));
+    node.style.setProperty('--ca',(clamp((t-CAP_AT)/DUR.cap,0,1)*0.74).toFixed(3));
+  }
+  function render(r,t){
+    renderCamera(t);
+    renderPhoto(r,t);
+    if(t<EJECT_AT) setState('相机画出来 · 点纸面快进');
+    else if(t<FALL_AT-DUR.hang) setState('出纸中 · 点纸面快进');
+    else if(t<FALL_AT) setState('照片挂在嘴边 · 点纸面快进');
+    else if(t<DEV_AT) setState('落纸中 · 点纸面快进');
+    else setState('显影中 · 点纸面快进');
+  }
+
+  function tick(now){
+    var r=active; if(!r)return;
+    if(!r.last)r.last=now;
+    var dt=Math.min(64, now-r.last); r.last=now;
+    r.t=Math.min(TOTAL, r.t+dt*(r.rush?9:1));
+    render(r,r.t);
+    if(r.t>=TOTAL){
+      r.node.classList.add('done');
+      active=null; raf=0;
+      markBusy(false);
+      setState('显影完成 · 约 2.4 秒');
+      return;
+    }
+    raf=requestAnimationFrame(tick);
+  }
+
+  function start(){
+    if(active)return;
+    if(frozen){ clearAll(); frozen=false; }
+    markBtn('');
+    var slot=PHOTO_SLOTS[seq%PHOTO_SLOTS.length]; seq++;
+    var node=makePhoto(slot);
+    node.style.left='0'; node.style.top=(-PHOTO_H)+'px';
+    setBlank(node);
+    mouth.appendChild(node);
+    var r={node:node,slot:slot,freed:false,t:0,rush:false,last:0};
+    active=r;
+    markBusy(true);
+    setState('相机画出来 · 点纸面快进');
+    raf=requestAnimationFrame(tick);
+  }
+
+  function freezeAt(t,btn){
+    clearAll(); markBtn(btn);
+    frozen=true;
+    var slot=PHOTO_SLOTS[0];
+    var node=makePhoto(slot);
+    node.style.left='0'; node.style.top=(-PHOTO_H)+'px';
+    setBlank(node);
+    mouth.appendChild(node);
+    var r={node:node,slot:slot,freed:false,t:0};
+    render(r,t);
+    if(t>=FALL_AT) node.classList.add('done');
+    renderCamera(t);
+  }
+
+  function stack(){
+    clearAll(); markBtn('stack');
+    frozen=true;
+    camLayer.style.opacity=0;
+    for(var i=0;i<3;i++){
+      var slot=PHOTO_SLOTS[i];
+      var node=makePhoto(slot);
+      node.style.left=slot.l+'px';
+      node.style.top=slot.t+'px';
+      node.style.transform='rotate('+slot.r+'deg)';
+      node.classList.add('done');
+      free.appendChild(node);
+      var r={node:node,slot:slot,freed:true,t:0};
+      renderPhoto(r,TOTAL);
+      node.style.transform='rotate('+slot.r+'deg)';
+    }
+    setState('三张相片已经叠好');
+  }
+
+  function fit(){
+    var k=Math.min(1,(document.documentElement.clientWidth-20)/390);
+    k=Math.max(k,0.72);
+    phone.style.transform='scale('+k+')';
+    wrap.style.width=(390*k)+'px';
+    wrap.style.height=(844*k)+'px';
+    controls.style.width=(390*k)+'px';
+  }
+
+  var addBtn=document.querySelector('[data-add="photo"]');
+  addBtn.addEventListener('click',function(ev){
+    ev.stopPropagation();
+    if(autoTimer){clearTimeout(autoTimer);autoTimer=0;}
+    start();
+  });
+
+  phone.addEventListener('pointerdown',function(ev){
+    if(ev.target.closest && ev.target.closest('.entries'))return;
+    if(active) active.rush=true;
+  });
+
+  Array.prototype.forEach.call(controls.querySelectorAll('button'),function(b){
+    b.addEventListener('click',function(){
+      if(autoTimer){clearTimeout(autoTimer);autoTimer=0;}
+      var s=b.getAttribute('data-state');
+      if(s==='replay'){ clearAll(); markBtn(''); start(); return; }
+      if(s==='hang'){ freezeAt(780,'hang'); setState('相机吐纸 · 照片在嘴边'); return; }
+      if(s==='land'){ freezeAt(1200,'land'); setState('落纸 · 还没开始显影'); return; }
+      if(s==='develop'){ freezeAt(1740,'develop'); setState('显影中'); return; }
+      if(s==='done'){ freezeAt(TOTAL,'done'); setState('显影完成 · 约 2.4 秒'); return; }
+      if(s==='stack'){ stack(); return; }
+    });
+  });
+
+  window.addEventListener('resize',fit);
+  fit();
+  setState('待用 · 点纸下的「照片」');
+  camLayer.style.opacity=0;
+
+  var reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!reduce) autoTimer=setTimeout(function(){autoTimer=0;start();},900);
+})();
+</script>
+</body>
+</html>
