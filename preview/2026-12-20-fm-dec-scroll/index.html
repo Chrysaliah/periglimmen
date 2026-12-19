@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>脉 · 月页：12 月档位修正（预览）</title>
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{font-family:"Noto Serif SC","Songti SC",Georgia,serif;-webkit-text-size-adjust:100%}
+  main{box-sizing:border-box;max-width:900px;margin:0 auto;padding:22px 18px 40px}
+  h1{margin:0 0 6px;font-size:17px;font-weight:400;letter-spacing:.06em;line-height:1.6}
+  .sub{margin:0 0 18px;font-size:13px;font-weight:300;line-height:1.9;letter-spacing:.03em;color:rgba(34,34,34,.66)}
+  .pair{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-start}
+  figure{margin:0;flex:1 1 330px;max-width:390px}
+  figure img{display:block;width:100%;height:auto;border:1px solid rgba(34,34,34,.16);background:#F6F0E4}
+  figcaption{margin-top:8px;font-size:12.5px;font-weight:300;line-height:1.85;letter-spacing:.03em;color:rgba(34,34,34,.82)}
+  figcaption b{font-weight:500}
+  .note{margin-top:22px;padding-top:14px;border-top:1px solid rgba(34,34,34,.14);
+    font-size:12.5px;font-weight:300;line-height:1.95;letter-spacing:.03em;color:rgba(34,34,34,.82)}
+  .note p{margin:0 0 10px}
+  .note b{font-weight:500}
+  .how{margin-top:14px;font-size:12.5px;font-weight:300;line-height:1.95;letter-spacing:.03em;color:rgba(34,34,34,.72)}
+  .foot{margin-top:22px;padding-top:12px;border-top:1px solid rgba(34,34,34,.14);
+    font-size:11.5px;font-weight:300;line-height:1.9;letter-spacing:.03em;color:rgba(34,34,34,.52)}
+  @media print{body{background:#fff}}
+</style>
+</head>
+<body>
+<main>
+  <h1>脉 · 月页：12 月档位修正</h1>
+  <p class="sub">只改了月页底部那根尺的刻度分段。字号、色条、今天光斑、其他四页、数据都没动。两张图都是 390×844 视口（2 倍像素），手势相同：手指从「年」往右拖，停在「月」字右边约 4 像素。</p>
+
+  <div class="pair">
+    <figure>
+      <a href="before.png"><img src="before.png" width="390" height="844" alt="改前：手指停在月字右边，尺上却显示 1、日字亮起"></a>
+      <figcaption><b>改前</b>　提示变成「1」，「日」亮起。<br>这时松手会直接跳进 12 月 1 日的日页。</figcaption>
+    </figure>
+    <figure>
+      <a href="after.png"><img src="after.png" width="390" height="844" alt="改后：同一位置显示 12，月字保持亮，仍停在 12 月"></a>
+      <figcaption><b>改后</b>　提示是「12」，「月」保持亮。<br>松手仍停在 12 月，标题与年份滚轴都对得上。</figcaption>
+    </figure>
+  </div>
+
+  <div class="note">
+    <p><b>原来错在哪：</b>月份是从尺子的最左边开始算的，可最左 9% 是「年」；结果 1 月、2 月在尺上根本选不到。12 月又被挤在「月」字边上，手指一滑就翻成「1 日」，松手就跳走了。</p>
+    <p><b>现在怎么算：</b>十二个月等分在「年」后面的月段里，1 月从「年」的右边开始，12 月落在「月」字上；月段一直管到日段开始（56%），不会再提前跳成某一天。日段也从 56% 起按格子等分，第一天不会被挤成一条缝。</p>
+    <p><b>没动的：</b>年前往年份页、点「日」回今天、翻月手势、色条与光斑、页面字号与位置，都和原来一样。</p>
+  </div>
+
+  <p class="how">
+    怎么验：打开脉 → 月页 → 翻到 12 月；在底部尺上从「年」慢慢往右拖，停在「月」字：应显示「12」，松手仍是 12 月；再拖到最左试 1 月、2 月，应都能选到；手指别抬，直接拖进日段，才会变成某一天。
+  </p>
+
+  <p class="foot">
+    本页只读：不写浏览器存储、不注册 Service Worker、不引 manifest；页内已标记 noindex。<br>
+    图上没有真实日记内容。
+  </p>
+</main>
+</body>
+</html>
