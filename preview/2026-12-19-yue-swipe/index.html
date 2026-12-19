@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>叶隙 · 脉 · 月页翻月手感（预览）</title>
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{
+    font-family:"Noto Serif SC","Songti SC",Georgia,serif;
+    -webkit-text-size-adjust:100%;
+  }
+  main{box-sizing:border-box;width:100%;max-width:460px;margin:0 auto;padding:20px 20px 36px}
+  h1{margin:0 0 5px;font-weight:400;font-size:16px;line-height:1.6;letter-spacing:.06em}
+  .sub{margin:0 0 12px;font-size:12px;font-weight:300;line-height:1.8;letter-spacing:.03em;color:rgba(34,34,34,.62)}
+  .stage{display:flex;justify-content:center;align-items:flex-start}
+  .phone{width:390px;height:844px;flex:none;position:relative;transform-origin:top center;
+    border:1px solid rgba(34,34,34,.16);background:#F6F0E4}
+  .phone iframe{display:block;width:390px;height:844px;border:0;background:#F6F0E4}
+  .said{min-height:20px;margin:10px 0 0;font-size:12.5px;font-weight:300;line-height:1.8;
+    letter-spacing:.03em;color:rgba(34,34,34,.82)}
+  ol{margin:20px 0 14px;padding:0 0 0 18px;border-top:1px solid rgba(34,34,34,.14);padding-top:16px}
+  li{font-size:12.5px;font-weight:300;line-height:1.95;letter-spacing:.03em;margin-bottom:8px}
+  li b{font-weight:400}
+  .how{margin:0;font-size:12.5px;font-weight:300;line-height:1.95;letter-spacing:.03em}
+  .how span{color:rgba(34,34,34,.56)}
+  .foot{margin:22px 0 0;padding-top:12px;border-top:1px solid rgba(34,34,34,.14);
+    font-size:11.5px;font-weight:300;line-height:1.9;letter-spacing:.03em;color:rgba(34,34,34,.52)}
+  @media (min-width:520px){ main{padding-top:30px} }
+</style>
+</head>
+<body>
+<main>
+  <h1>脉 · 月页：翻月手感</h1>
+  <p class="sub">只动月页和它的手势层：纸色、字、色条的粗细颜色长度都没动，别的页也没动。</p>
+
+  <div class="stage" id="stage">
+    <div class="phone" id="phone">
+      <iframe id="pv" src="month.html" title="脉 · 月页演示"></iframe>
+    </div>
+  </div>
+  <p class="said" id="said"></p>
+
+  <ol>
+    <li><b>翻月跟手。</b>横滑时整叠纸跟着手指走，能看见下一个月从旁边进来；松手时超过约四分之一屏宽，或甩得够快，就翻过去；不够就回原位。到了能翻的第一头或最后一头，纸会越拖越沉，再弹回来，不硬停。</li>
+    <li><b>横滑优先。</b>手指落在色条上横着划，不再当成拖色条，而是翻月。要挪一条到别的日子，先按住约三分之一秒，等它浮起来再拖；双指落下时不拖块。</li>
+    <li><b>色条更好按。</b>色条还是那么细，但上下各多出约 19 像素的可按范围。点日期照旧进日页，不受影响。</li>
+  </ol>
+
+  <p class="how">
+    试着用手指：<br>
+    1. 慢慢横滑一小段再松手 <span>（应该弹回原月）</span><br>
+    2. 横滑过四分之一屏，或快速甩一下 <span>（应该翻到上／下个月）</span><br>
+    3. 压住某条色条不动约三分之一秒，再拖到别的日子 <span>（条跟着走，那天的记录挪过去）</span><br>
+    4. 轻点一个日期 <span>（下面会写出“会进哪一天的日页”）</span><br>
+    5. 双指张开／收拢 <span>（照旧进日页／回年页，不会被当成拖条）</span>
+  </p>
+
+  <p class="foot">
+    演示页里的几笔记录只放在内存里，不写浏览器存储，刷新就还原。<br>
+    手机上直接用手指试；电脑上可以用鼠标按住拖动。
+  </p>
+</main>
+
+<script>
+(function(){
+  var stage=document.getElementById('stage');
+  var phone=document.getElementById('phone');
+  var said=document.getElementById('said');
+  function fit(){
+    var top=stage.getBoundingClientRect().top+window.scrollY;
+    var availH=window.innerHeight-top-24;
+    var availW=window.innerWidth-40;
+    var s=Math.min(1, availW/390, availH/844);
+    if(!isFinite(s)||s<=0) s=1;
+    phone.style.transform='scale('+s+')';
+    stage.style.height=(844*s)+'px';
+  }
+  fit();
+  window.addEventListener('resize',fit);
+  window.addEventListener('orientationchange',function(){ setTimeout(fit,120); });
+
+  window.addEventListener('message',function(e){
+    var m=e.data||{};
+    if(m.t==='openDay'){
+      var p=String(m.d||'').split('-');
+      said.textContent='轻点日期：这里会进入 '+(+p[1]||'')+' 月 '+(+p[2]||'')+' 日的日页。';
+    }else if(m.t==='openYear'){
+      said.textContent='这里会进入 '+(m.y||'')+' 年的年页。';
+    }else if(m.t==='openMonth'){
+      said.textContent='这里会进入 '+(m.ym||'')+' 的月页。';
+    }else if(m.t==='saveFail'){
+      said.textContent='存不上时会提示：'+(m.m||'这次没存上');
+    }
+  });
+})();
+</script>
+</body>
+</html>
