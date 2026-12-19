@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>叶隙 · 「我」页：右上只留放大镜，页头那串年月拿掉（预览 2026-12-20）</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{font-family:"Noto Serif SC","Songti SC",Georgia,serif;-webkit-text-size-adjust:100%}
+  main{box-sizing:border-box;width:100%;max-width:900px;margin:0 auto;padding:24px 20px 44px}
+  h1{margin:0 0 8px;font-weight:400;font-size:17px;line-height:1.6;letter-spacing:.04em}
+  .sub{margin:0 0 14px;font-size:12.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;
+    color:rgba(34,34,34,.66)}
+  .lead{margin:0 0 4px;font-size:13px;font-weight:300;line-height:1.95;letter-spacing:.02em;
+    color:rgba(34,34,34,.86)}
+  .pair{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:16px 0 8px}
+  figure{margin:0;width:390px;max-width:100%}
+  figure img{display:block;width:100%;height:auto;border:1px solid rgba(34,34,34,.16);background:#F6F0E4}
+  figcaption{margin-top:6px;font-size:11.5px;font-weight:300;letter-spacing:.1em;
+    color:rgba(34,34,34,.56);text-align:center}
+  .zoom{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;margin:6px 0 0}
+  .zoom figure{width:390px}
+  h2{margin:34px 0 6px;font-weight:400;font-size:14.5px;line-height:1.6;letter-spacing:.06em}
+  ul{margin:10px 0 0;padding:0 0 0 18px}
+  li{font-size:12.5px;font-weight:300;line-height:1.95;letter-spacing:.02em;margin-bottom:7px}
+  li b{font-weight:400}
+  li span{color:rgba(34,34,34,.52)}
+  .how{margin:22px 0 0;padding-top:14px;border-top:1px solid rgba(34,34,34,.16);
+    font-size:12.5px;font-weight:300;line-height:2;letter-spacing:.02em}
+  .how span{color:rgba(34,34,34,.52)}
+  .foot{margin:20px 0 0;padding-top:12px;border-top:1px solid rgba(34,34,34,.14);
+    font-size:11.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;color:rgba(34,34,34,.52)}
+  @media (max-width:820px){ .pair,.zoom{gap:14px} }
+  @media print{html,body{background:#fff} main{padding:0}}
+</style>
+</head>
+<body>
+<main>
+  <h1>「我」页：右上只留一个放大镜，页头那串年月拿掉</h1>
+  <p class="sub">2026-12-20 · 只动 <b>pages/fi.html</b>｜两张都是 390×844、DPR2 的真渲染，同一份演示数据（今天 3 段 · 专注 70 分、连 38 天、贝 836 元 / 预算 6,000、笺 25 段 609 字、整本 2,493 字），只差这两处。</p>
+
+  <p class="lead">圈出来的两处就是全部改动：左上那串「2026 · 12」整段没了；右上不再是「放大镜 + 找」，只剩一个细线放大镜，墨色和正文同一档。</p>
+
+  <div class="pair">
+    <figure><img src="before.png" alt="「我」页 改前"><figcaption>改前</figcaption></figure>
+    <figure><img src="after.png" alt="「我」页 改后"><figcaption>改后</figcaption></figure>
+  </div>
+
+  <div class="zoom">
+    <figure><img src="detail-before.png" alt="改前 顶部放大"><figcaption>改前 · 顶部放大两倍</figcaption></figure>
+    <figure><img src="detail-after.png" alt="改后 顶部放大"><figcaption>改后 · 顶部放大两倍</figcaption></figure>
+  </div>
+
+  <h2>改了两处</h2>
+  <ul>
+    <li><b>右上：去掉「找」字，只留一个细线放大镜。</b>图标仍是 11px、1.1 的线宽；颜色从 .55 的灰提成 .90，与正文同一档墨。<span>（pages/fi.html 第 87–94 行）</span></li>
+    <li><b>右上：热区 44×44 不变。</b>热区以图标为中心，实测点在图心上下左右各 21px 仍命中，到 22px 才落到纸上。<span>（第 93–94 行）</span></li>
+    <li><b>右上：位置与原「找」同高。</b>图标中线 y=28.3px，原来那一行是 28.8px，差 0.5px；因为去掉了字，图标右端落到纸的右边距上，比原来往右 15px。<span>（第 89–90 行）</span></li>
+    <li><b>左上：页头那串年月整段删掉。</b>「2026 · 12」连同它的页头规则一起去掉，页头不再留字；品牌落款「叶隙 Periglimmen」按原位留在纸脚右下。<span>（原第 21–23 行的 .head 规则已删，年月节点在第 103 行前移除）</span></li>
+  </ul>
+
+  <h2>没有动的</h2>
+  <ul>
+    <li><b>六格没上移、没错位。</b>六格的坐标一个没改，改前改后逐格量过：今天 58.2–235.8、专注与连着写 235.8–536.0、贝 385.9–536.0、笺与整本 536.0–669.7，四条边完全一致。</li>
+    <li>六格的数据与跳转、纸脚的「备份」、纸色、边影、底部五入口：一律没碰。</li>
+  </ul>
+
+  <p class="how">
+    怎么看：<br>
+    1. 看右上：是不是只剩一个放大镜，没有「找」字，颜色不发灰<br>
+    2. 看左上：原来那串年月的位置是不是空了，六格第一行有没有跟着往上跑<br>
+    3. 手指按住右上角按一按 <span>（真机上）</span>：44px 的方块里都能点中，进的是「找」那张纸
+  </p>
+
+  <p class="foot">这一批只在工作区，未提交、未推 main。本页 noindex，不读写浏览器存储，不注册 Service Worker；图上没有叠任何新样式。
+    线上地址要等这一批排到、推上 main 之后才有。</p>
+</main>
+</body>
+</html>

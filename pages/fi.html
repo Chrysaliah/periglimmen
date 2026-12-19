@@ -18,10 +18,6 @@ body{
 .wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent}
 .page{position:absolute;inset:0;z-index:1}
 
-.head{position:absolute;left:8.5%;right:8.5%;top:3.4%;display:flex;align-items:baseline}
-.head span{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.4px;
-  letter-spacing:.14em;color:rgba(58,52,42,.40)}
-
 /* 一格：只有纸上的线，没有框、没有圆角、没有底色；点它才进那一页 */
 .cell{position:absolute;padding:15px 15px 12px;display:flex;flex-direction:column;cursor:pointer}
 .cell.hb{border-bottom:.5px solid rgba(58,52,42,.11)}
@@ -88,13 +84,14 @@ svg.spark{display:block;width:100%;height:30px}
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
   color:rgba(58,52,42,.52);white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .bnote::before{content:"";position:absolute;left:-18px;right:-18px;top:-12px;bottom:-12px}
-/* 「找」：纸的右上角，和左上角那行年月同一条线。将来组件墙也是这一格 */
-.find{position:absolute;right:8.5%;top:2.9%;z-index:9;display:flex;align-items:center;gap:5px;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.6px;letter-spacing:.16em;
-  color:rgba(58,52,42,.55);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+/* 找：纸的右上角只有一个细线放大镜，没有字；墨色与正文同一档。
+   热区 44×44，以图标为中心，视觉位置与原「找」那一行同高 */
+.find{position:absolute;right:8.5%;top:2.9%;z-index:9;display:flex;align-items:center;
+  color:rgba(58,52,42,.90);cursor:pointer;-webkit-tap-highlight-color:transparent}
 .find svg{width:11px;height:11px;display:block;fill:none;stroke:currentColor;
   stroke-width:1.1;stroke-linecap:round}
-.find::before{content:"";position:absolute;left:-18px;right:-18px;top:-16px;bottom:-16px}
+.find::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;
+  transform:translate(-50%,-50%)}
 .sign{position:absolute;right:8.5%;bottom:2.2%;z-index:8;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.4px;letter-spacing:.12em;
   color:rgba(58,52,42,.28);white-space:nowrap}
@@ -103,11 +100,8 @@ svg.spark{display:block;width:100%;height:30px}
 <body>
 <div class="wall" aria-hidden="true"></div>
 <div class="page">
-  <div class="head"><span id="hym"></span></div>
-
   <div class="find" id="find" role="button" aria-label="找">
     <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="5.1" cy="5.1" r="3.55"/><path d="M7.75 7.75 10.5 10.5"/></svg>
-    <span>找</span>
   </div>
 
   <div class="cell today hb" id="cToday">
@@ -308,8 +302,6 @@ function render(){
     const md=mdOf(d), ds=dsOf(d);
     return !!((mai&&mai[md]&&mai[md].length)||jianDays[md]||keDays[ds]||beiDays[ds]);
   }
-
-  el('hym').textContent=now.getFullYear()+' · '+pad(now.getMonth()+1);
 
   /* ---------- 今天 ---------- */
   const tj=(jian||[]).filter(function(x){ return x.t&&x.t.m===now.getMonth()+1&&x.t.d===now.getDate()&&x.s; });
