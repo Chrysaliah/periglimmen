@@ -274,7 +274,7 @@ body{
     var b=text.indexOf('\n',i);
     if(b<0) b=text.length;
     var line=text.slice(a,b);
-    var j=i-a, max=48;
+    var j=i-a, max=Math.max(48,qLow.length+18);
     var st=Math.max(0,j-14);
     var en=Math.min(line.length,st+max);
     if(en-st<max) st=Math.max(0,en-max);
