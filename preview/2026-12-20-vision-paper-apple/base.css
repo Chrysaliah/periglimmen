@@ -1,0 +1,42 @@
+/* 纸与天 · 两张样张（预览专用） */
+*{box-sizing:border-box}
+:root{
+  --paper:#F6F0E4;
+  --ink:rgba(46,42,34,.92);
+  --ink2:rgba(58,52,42,.56);
+  --ink3:rgba(58,52,42,.36);
+  --accent:#9A4A38;
+  --ivory:#FBF2E0;
+}
+html,body{margin:0;padding:0;background:#E9E9EA;overflow:hidden}
+body{display:flex;align-items:flex-start;justify-content:center;height:100vh;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue","Noto Sans CJK SC","Noto Sans SC",sans-serif;
+  -webkit-font-smoothing:antialiased;color:var(--ink);-webkit-tap-highlight-color:transparent}
+@media (min-width:430px){body{padding:28px;height:auto;min-height:100vh}}
+
+.phone{position:relative;width:390px;height:844px;overflow:hidden;background:var(--paper)}
+
+.sheet{position:absolute;left:0;right:0;background:var(--paper) url("../../assets/paper.webp") center/cover no-repeat}
+.sheet::after{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+
+/* 底部五入口：只图标，当前入口才亮 */
+.nav{position:absolute;left:0;right:0;top:752px;height:58px;z-index:20;
+  display:flex;align-items:center;justify-content:center;gap:44px}
+.nav a{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
+  color:rgba(58,52,42,.42);text-decoration:none;
+  transition:color .16s ease,opacity .16s ease,transform .16s ease}
+.nav a.on{color:var(--accent)}
+.nav a:active{opacity:.55;transform:scale(.94)}
+.nav svg{width:23px;height:23px;display:block;fill:none;stroke:currentColor;
+  stroke-width:1;stroke-linecap:round;stroke-linejoin:round}
+.homebar{position:absolute;left:128px;bottom:8px;width:134px;height:5px;border-radius:3px;
+  background:rgba(58,52,42,.52);z-index:20}
+
+/* 进场：短距离淡入，像系统页面 */
+@keyframes rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:no-preference){
+  .rise{animation:rise .42s cubic-bezier(.22,.68,.24,1) both}
+  .d1{animation-delay:.05s}
+  .d2{animation-delay:.1s}
+}
