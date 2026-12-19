@@ -1,0 +1,739 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>脉 · 盖章打卡原型</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:#F6F0E4;font-family:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
+  color:#2F3129;overflow:hidden;-webkit-tap-highlight-color:transparent}
+/* 一整张纸：一色，一道静态边影 */
+.wall{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:#F6F0E4 url("../../assets/paper.webp") center/cover no-repeat}
+.wall::after{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.holder{margin:auto;flex:none;position:relative}
+.holder[hidden]{display:none}
+.sheet{position:relative;width:min(92vw,420px);aspect-ratio:.68;transform:scale(var(--pk,1));transform-origin:0 0;
+  background-color:transparent;overflow:hidden;touch-action:none;
+  user-select:none;-webkit-user-select:none}
+
+/* 纸头 */
+.head{position:absolute;left:8.5%;right:8.5%;top:6%;display:flex;flex-direction:column;z-index:7}
+.geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.2px;
+  letter-spacing:.16em;color:rgba(58,52,42,.50);line-height:1.2}
+.hrow{display:flex;align-items:baseline;gap:9px;margin-top:7px}
+.ttl{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:11.8px;letter-spacing:.11em;
+  color:rgba(58,52,42,.74);line-height:1}
+.sep{width:3.2px;height:3.2px;border-radius:50%;background:rgba(58,52,42,.52);flex:none;margin:0 2px 2px}
+.yr{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.6px;letter-spacing:.15em;
+  color:rgba(58,52,42,.50);line-height:1;font-variant-numeric:lining-nums}
+.brand{position:absolute;z-index:7;display:flex;flex-direction:column;align-items:center;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.8px;line-height:1.7;
+  letter-spacing:.1em;color:rgba(58,52,42,.44);text-align:center;white-space:nowrap}
+
+/* ===== 月 ===== */
+.grid{position:absolute;left:8.5%;right:8.5%;top:17.6%;bottom:13%;z-index:5;display:flex;flex-direction:column}
+.wk{display:flex;flex:none;height:12px}
+.wk span{flex:1;text-align:left;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
+  font-size:7.4px;letter-spacing:.06em;color:rgba(58,52,42,.80)}
+.weeks{flex:1;display:flex;flex-direction:column;justify-content:flex-start;min-height:0;padding-top:2px}
+.wrow{flex:1 1 0;min-height:54px;display:flex}
+.cell{flex:1;position:relative;cursor:pointer;min-width:0;transform-origin:50% 46%}
+.dt{position:absolute;left:0;right:0;top:calc(50% - 17.5px);text-align:center;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:11.2px;
+  letter-spacing:.02em;color:rgba(66,55,42,.80);line-height:1}
+.cell.past .dt{color:rgba(68,57,44,.62)}
+.cell.fut .dt{color:rgba(68,57,44,.48)}
+.cell.today .dt{font-size:12.6px;top:calc(50% - 19.6px);color:rgba(58,52,42,.98)}
+/* 今日光斑：全站唯一允许的光，参数与脉·月一致，只在今日这一格 */
+.cell.today::before{content:"";position:absolute;left:50%;top:calc(50% - 5px);width:56px;height:48px;
+  margin:-24px 0 0 -28px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,222,154,.74),rgba(255,228,164,.46) 36%,rgba(255,233,178,.19) 64%,rgba(255,239,194,.05) 83%,rgba(255,243,204,0) 100%)}
+.ln{position:absolute;left:0;right:0;top:calc(50% - 4.5px);text-align:center;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.5px;letter-spacing:.02em;
+  color:rgba(88,76,58,.58);line-height:1;pointer-events:none}
+.cell.term .ln{color:rgba(96,84,66,.78);letter-spacing:.06em}
+
+/* 日期格里的印：只表示「那天落了几枚」，同一枚印缩到很小，只剩墨块 */
+.mk{position:absolute;width:7.4px;height:7.4px;color:rgba(58,52,42,.58);
+  mix-blend-mode:multiply;pointer-events:none;transform-origin:50% 50%}
+.mk svg{display:block;width:100%;height:100%;overflow:visible}
+
+/* 页脚 */
+.ruler{position:absolute;right:9%;width:30%;bottom:2.3%;height:16px;z-index:8;user-select:none}
+.rline{position:absolute;left:0;right:0;top:11px;height:.5px;background:rgba(120,104,80,.30)}
+.rlab{position:absolute;top:0;display:block;width:22px;margin-left:-11px;text-align:center;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
+  font-size:7.6px;letter-spacing:.08em;color:rgba(58,52,42,.50);line-height:1}
+.rlab.on{color:rgba(58,52,42,.96)}
+.rlab.a{left:0}
+.rlab.b{left:50%}
+.rlab.c{left:100%}
+.mnote{position:absolute;left:8.5%;bottom:3.6%;text-align:left;z-index:6;white-space:nowrap;
+  display:flex;align-items:center;gap:7px;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.4px;letter-spacing:.16em;
+  color:rgba(58,52,42,.52);line-height:1;pointer-events:none}
+.mnote .times{color:rgba(58,52,42,.38);letter-spacing:.12em}
+.mnote .sep{width:2px;height:2px;background:rgba(58,52,42,.30)}
+.reset{position:absolute;left:50%;bottom:2.6%;transform:translateX(-50%);z-index:8;
+  padding:6px 8px;margin:0;border:0;background:none;cursor:pointer;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.4px;letter-spacing:.16em;
+  color:rgba(58,52,42,.30);line-height:1;white-space:nowrap}
+.reset.arm{color:rgba(58,52,42,.58)}
+.reset:active{color:rgba(58,52,42,.62)}
+
+/* ===== 日 ===== */
+.dstamp{display:block;width:58px;height:58px;margin:-4px 0 2px -3px}
+.dwk{position:absolute;right:8.5%;top:16.4%;text-align:right;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:9px;
+  letter-spacing:.13em;color:rgba(58,52,42,.58);line-height:1.5}
+.hab{position:absolute;left:8.5%;right:8.5%;top:24.4%;bottom:12.4%;z-index:6;padding-bottom:4px;
+  display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;
+  touch-action:pan-y;scrollbar-width:none}
+.hab::-webkit-scrollbar{display:none}
+.seclab{display:flex;align-items:center;gap:9px;flex:none;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7px;letter-spacing:.22em;
+  color:rgba(58,52,42,.42);line-height:1;margin:0 0 7px}
+.seclab::after{content:"";flex:1;height:.5px;background:rgba(120,104,80,.16)}
+.seclab.low{margin-top:auto;padding-top:22px}
+.rows{display:flex;flex-direction:column;flex:none}
+.row{position:relative;display:flex;align-items:center;height:36px;flex:none;cursor:pointer;
+  transform-origin:80% 50%;transition:transform .1s cubic-bezier(.3,.7,.3,1)}
+.row .nm{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.8px;letter-spacing:.1em;
+  color:rgba(58,52,42,.74);line-height:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  max-width:calc(100% - 30px)}
+.row.done .nm{color:rgba(58,52,42,.92)}
+.row.down{transform:scale(.978)}
+/* 空的印位：一张纸上的浅框，等着被落印 */
+.slot{position:absolute;right:0;top:50%;width:19px;height:19px;margin-top:-9.5px;
+  border:.6px solid rgba(120,104,80,.30);border-radius:1px;
+  transition:transform .1s cubic-bezier(.3,.7,.3,1),border-color .1s,opacity .12s}
+.row.down .slot{transform:scale(.82);border-color:rgba(120,104,80,.52);background:rgba(58,52,42,.045)}
+.row.done .slot{opacity:0}
+.sealwrap{position:absolute;right:0;top:50%;width:19px;height:19px;margin-top:-9.5px;pointer-events:none}
+.seal{position:relative;display:block;width:19px;height:19px;
+  color:rgba(58,52,42,.76);mix-blend-mode:multiply;
+  transform:rotate(var(--r,0deg))}
+.seal svg{display:block;width:100%;height:100%;overflow:visible}
+.seal svg text{font-family:"Noto Serif SC",Georgia,serif;font-weight:400;fill:currentColor}
+.seal::after{content:"";position:absolute;inset:-1.6px;background:currentColor;
+  opacity:.07;filter:blur(1.3px);pointer-events:none}
+.seal.land{animation:land .23s cubic-bezier(.2,.84,.3,1) both}
+@keyframes land{
+  0%{opacity:0;filter:blur(.9px);transform:rotate(var(--r,0deg)) scale(1.46)}
+  55%{opacity:1;filter:blur(.1px)}
+  78%{transform:rotate(var(--r,0deg)) scale(.972);filter:none}
+  100%{opacity:1;transform:rotate(var(--r,0deg)) scale(1)}
+}
+.seal.lift{animation:lift .16s cubic-bezier(.4,0,.6,1) both}
+@keyframes lift{
+  0%{opacity:1;filter:none;transform:rotate(var(--r,0deg)) scale(1)}
+  100%{opacity:0;filter:blur(.7px);transform:rotate(var(--r,0deg)) scale(1.04)}
+}
+/* 纸面被按下去：整张纸极轻微地一沉，随即弹回 */
+.dsheet{transform:scale(var(--pk,1)) scale(var(--press,1));
+  transition:transform .17s cubic-bezier(.3,.7,.3,1)}
+.dsheet.pressing{--press:.9948;transition:transform .085s cubic-bezier(.3,.7,.3,1)}
+
+/* 今日临时的事：一行空着的横线 */
+.addwrap{position:relative;height:18px;margin-top:4px;flex:none;cursor:text}
+.addwrap input{position:absolute;left:0;top:-7px;width:200%;height:30px;
+  transform:scale(.5);transform-origin:0 50%;
+  border:0;outline:none;background:none;padding:0;margin:0;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:19px;letter-spacing:.09em;
+  color:rgba(58,52,42,.92);border-radius:0;-webkit-appearance:none;appearance:none}
+.addwrap input::placeholder{color:rgba(58,52,42,.32);letter-spacing:.16em}
+.addline{position:absolute;left:0;right:0;bottom:1px;height:.5px;background:rgba(120,104,80,.24);
+  transition:background .12s}
+.addwrap.focus .addline{background:rgba(120,104,80,.44)}
+.hint{margin-top:10px;text-align:center;flex:none;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.2px;
+  letter-spacing:.16em;color:rgba(58,52,42,.32);line-height:1.7}
+.foot{position:absolute;left:8.5%;right:9%;bottom:2.2%;height:16px;z-index:12;
+  display:flex;align-items:flex-start;justify-content:flex-start;pointer-events:none;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.2px;
+  letter-spacing:.14em;color:rgba(96,84,66,.70)}
+.foot .pg{white-space:nowrap}
+.foot .pg i{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;font-size:9.6px;
+  letter-spacing:.04em;margin:0 3px;color:rgba(80,70,54,.66)}
+.foot .ruler{position:relative;width:36.4%;height:16px;margin-left:auto;pointer-events:auto}
+.foot .rlab{font-size:8.2px;color:rgba(58,52,42,.60);cursor:pointer;padding-top:0}
+.foot .rlab.on{color:rgba(58,52,42,.88)}
+
+/* 页进来时轻轻滑一下，与脉的翻月一致 */
+.mIn{animation:mIn .26s cubic-bezier(.28,.7,.3,1)}
+.mInR{animation:mInR .26s cubic-bezier(.28,.7,.3,1)}
+@keyframes mIn{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+@keyframes mInR{from{opacity:0;transform:translateX(-14px)}to{opacity:1;transform:none}}
+
+/* 存不上时当场说一句 */
+.toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:99;
+  padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);
+  color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em;white-space:nowrap;
+  font-family:"Noto Serif SC",Georgia,serif}
+</style>
+</head>
+<body>
+<div class="wall" aria-hidden="true"></div>
+
+<div class="viewport">
+  <!-- 月 -->
+  <div class="holder" id="mholder">
+    <div class="sheet msheet" id="msheet">
+      <div class="head">
+        <div class="geo">N 26°48′ · E 112°07′</div>
+        <div class="hrow"><span class="ttl" id="mtitle">12 月</span><span class="sep"></span><span class="yr" id="myear">2026</span></div>
+      </div>
+      <div class="brand" style="right:8.6%;top:5.4%">叶<br>隙</div>
+      <div class="grid">
+        <div class="wk"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+        <div class="weeks" id="weeks"></div>
+      </div>
+      <div class="mnote" id="mnote">
+        <span id="mw">记了 17 张</span><span class="sep"></span><span class="times" id="mt">本月 61 次</span>
+      </div>
+      <button class="reset" id="reset" type="button">清空重来</button>
+      <div class="ruler">
+        <div class="rline"></div>
+        <span class="rlab a">年</span><span class="rlab b on" id="rthis">月</span><span class="rlab c" id="rday">日</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- 日 -->
+  <div class="holder" id="dholder" hidden>
+    <div class="sheet dsheet" id="dsheet">
+      <div class="head">
+        <div class="geo">N 26°48′ · E 112°07′</div>
+        <svg class="dstamp" viewBox="0 0 100 100" aria-label="日期">
+          <g fill="rgba(58,52,42,.74)" font-family="'Cormorant Garamond',Georgia,serif" font-weight="300" font-size="38">
+            <text x="14" y="42" id="s1">12</text>
+            <text x="50" y="78" id="s2">19</text>
+          </g>
+          <line x1="86" y1="4" x2="14" y2="92" stroke="rgba(58,52,42,.74)" stroke-width="0.8"/>
+        </svg>
+      </div>
+      <div class="brand" style="right:8.5%;top:6.4%">叶<br>隙</div>
+      <div class="dwk" id="dwk">Saturday · 2026</div>
+
+      <div class="hab" id="hab">
+        <div class="seclab">每天</div>
+        <div class="rows" id="frows"></div>
+        <div class="hint">点一下那一行，纸上一枚印</div>
+        <div class="seclab low">今日</div>
+        <div class="rows" id="xrows"></div>
+        <div class="addwrap" id="addwrap">
+          <input id="add" type="text" placeholder="今天还做了什么" maxlength="14"
+                 autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done">
+          <div class="addline"></div>
+        </div>
+      </div>
+
+      <div class="foot">
+        <span class="pg">第<i id="pgn">353</i>张</span>
+        <div class="ruler">
+          <div class="rline"></div>
+          <span class="rlab a">年</span><span class="rlab b" id="dback">月</span><span class="rlab c on">日</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ============ 盖章打卡 · 原型 ============
+   数据只写这一个键：yexi.habit.proto.v1
+   绝不读写 yexi 名下其他记录（yejian_v3 / yexiday_v1 / yexike_v1 / yexibei_v1 …）
+   原型里「今天」固定为 2026-12-19，与演示记录的末日一致 */
+(function(){
+'use strict';
+
+var KEY='yexi.habit.proto.v1';
+var TODAY=new Date(2026,11,19);
+var EN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+var FIXED=[
+  {id:'zao', k:'早', t:'早起'},
+  {id:'du',  k:'读', t:'读二十页'},
+  {id:'xing',k:'行', t:'走六千步'},
+  {id:'shui',k:'水', t:'喝够水'}
+];
+/* 农历：原型只覆盖 2026-11 ~ 2027-01，与脉·月同源（solarlunar），不为此再塞一整包库 */
+var LUNAR={
+'2026-11-01':'廿三','2026-11-02':'廿四','2026-11-03':'廿五','2026-11-04':'廿六','2026-11-05':'廿七','2026-11-06':'廿八',
+'2026-11-07':'立冬','2026-11-08':'三十','2026-11-09':'十月','2026-11-10':'初二','2026-11-11':'初三','2026-11-12':'初四',
+'2026-11-13':'初五','2026-11-14':'初六','2026-11-15':'初七','2026-11-16':'初八','2026-11-17':'初九','2026-11-18':'初十',
+'2026-11-19':'十一','2026-11-20':'十二','2026-11-21':'十三','2026-11-22':'小雪','2026-11-23':'十五','2026-11-24':'十六',
+'2026-11-25':'十七','2026-11-26':'十八','2026-11-27':'十九','2026-11-28':'二十','2026-11-29':'廿一','2026-11-30':'廿二',
+'2026-12-01':'廿三','2026-12-02':'廿四','2026-12-03':'廿五','2026-12-04':'廿六','2026-12-05':'廿七','2026-12-06':'廿八',
+'2026-12-07':'大雪','2026-12-08':'三十','2026-12-09':'冬月','2026-12-10':'初二','2026-12-11':'初三','2026-12-12':'初四',
+'2026-12-13':'初五','2026-12-14':'初六','2026-12-15':'初七','2026-12-16':'初八','2026-12-17':'初九','2026-12-18':'初十',
+'2026-12-19':'十一','2026-12-20':'十二','2026-12-21':'十三','2026-12-22':'冬至','2026-12-23':'十五','2026-12-24':'十六',
+'2026-12-25':'十七','2026-12-26':'十八','2026-12-27':'十九','2026-12-28':'二十','2026-12-29':'廿一','2026-12-30':'廿二',
+'2026-12-31':'廿三','2027-01-01':'廿四','2027-01-02':'廿五','2027-01-03':'廿六','2027-01-04':'廿七','2027-01-05':'小寒',
+'2027-01-06':'廿九','2027-01-07':'三十','2027-01-08':'腊月','2027-01-09':'初二','2027-01-10':'初三','2027-01-11':'初四',
+'2027-01-12':'初五','2027-01-13':'初六','2027-01-14':'初七','2027-01-15':'初八','2027-01-16':'初九','2027-01-17':'初十',
+'2027-01-18':'十一','2027-01-19':'十二','2027-01-20':'大寒','2027-01-21':'十四','2027-01-22':'十五','2027-01-23':'十六',
+'2027-01-24':'十七','2027-01-25':'十八','2027-01-26':'十九','2027-01-27':'二十','2027-01-28':'廿一','2027-01-29':'廿二',
+'2027-01-30':'廿三','2027-01-31':'廿四'
+};
+var TERM={'2026-11-07':1,'2026-11-22':1,'2026-12-07':1,'2026-12-22':1,'2027-01-05':1,'2027-01-20':1};
+
+var pad=function(n){ return String(n).padStart(2,'0'); };
+var dsOf=function(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); };
+
+/* ---------- 演示记录：12 月 1–19 日 ---------- */
+function demo(){
+  var days={}, plan={
+    '01':'zw',  '02':'zdxw','03':'zdw', '04':'zxw', '05':'zdxw',
+    '07':'zdxw','08':'zxw', '09':'zdxw','10':'zdw', '11':'zxw',
+    '12':'zdxw','13':'zd',  '15':'zdxw','16':'zxw', '17':'zdxw',
+    '18':'zdw', '19':'zdx'
+  };
+  var extra={'04':'买菜','07':'洗床单','11':'寄快递','16':'理发','18':'给妈打电话'};
+  var lp={z:'zao',d:'du',x:'xing',w:'shui'};
+  Object.keys(plan).forEach(function(dd){
+    days['2026-12-'+dd]={a:plan[dd].split('').map(function(c){ return lp[c]; }),x:[]};
+  });
+  Object.keys(extra).forEach(function(dd){
+    var t=extra[dd];
+    days['2026-12-'+dd].x=[{id:'x'+dd,t:t,k:t.slice(0,1),d:1}];
+  });
+  return {v:1,days:days};
+}
+
+/* ---------- 存储：唯一的写入口 ---------- */
+var S={v:1,days:{}}, ro=false, toastT=0;
+function toast(m){
+  var now=Date.now(); if(now-toastT<1200) return; toastT=now;
+  var d=document.createElement('div'); d.className='toast'; d.textContent=m;
+  document.body.appendChild(d);
+  setTimeout(function(){ if(d.parentNode) d.parentNode.removeChild(d); },2600);
+}
+function norm(o){
+  var s={v:1,days:{}};
+  if(o&&typeof o==='object'&&o.days&&typeof o.days==='object'){
+    Object.keys(o.days).forEach(function(k){
+      var d=o.days[k]||{};
+      s.days[k]={a:Array.isArray(d.a)?d.a.filter(function(x){ return typeof x==='string'; }):[],
+                 x:Array.isArray(d.x)?d.x.filter(function(v){ return v&&typeof v.t==='string'; })
+                   .map(function(v){ return {id:String(v.id||('x'+Math.random().toString(36).slice(2,7))),
+                                            t:v.t,k:v.k||v.t.slice(0,1),d:v.d?1:0}; }):[]};
+    });
+  }
+  return s;
+}
+function load(){
+  var raw=null;
+  try{ raw=localStorage.getItem(KEY); }
+  catch(e){ ro=true; S=demo(); toast('浏览器不许存储 · 这次只在眼前'); return; }
+  if(raw==null){ S=demo(); save(); return; }
+  try{ S=norm(JSON.parse(raw)); }
+  catch(e){ ro=true; S=norm(null); toast('原有记录读不出来，先没有覆盖它'); }
+}
+function save(){
+  if(ro) return false;
+  try{ localStorage.setItem(KEY,JSON.stringify(S)); return true; }
+  catch(e){ toast('这次没存上 · 只在这一次有效'); return false; }
+}
+
+/* ---------- 读写某一天 ---------- */
+function dayOf(ds,make){
+  var d=S.days[ds];
+  if(!d&&make) d=S.days[ds]={a:[],x:[]};
+  return d||null;
+}
+function marksOf(ds){
+  var d=S.days[ds]; if(!d) return [];
+  var out=[];
+  FIXED.forEach(function(f){ if(d.a.indexOf(f.id)>=0) out.push({k:f.k}); });
+  d.x.forEach(function(v){ if(v.d) out.push({k:v.k||v.t.slice(0,1)}); });
+  return out;
+}
+function prune(ds){
+  var d=S.days[ds]; if(!d) return;
+  if(!d.a.length&&!d.x.length) delete S.days[ds];
+}
+
+/* ---------- 一枚印 ---------- */
+function sealSVG(ch,mini){
+  if(mini){
+    /* 月里只剩墨：两块错开叠印，边角不齐，像真按下去过 */
+    return '<svg viewBox="0 0 22 22" aria-hidden="true">'+
+      '<path d="M3.1 2.3 C7 2 15.6 1.85 19.2 2.2 L20 7.6 C20.3 12.4 20.05 17 19.6 19.7 L13.4 20.15 C9 20.3 4.6 20.05 2.3 19.8 L1.85 14.6 C1.7 10.2 1.9 5.6 2.35 2.9 Z" fill="currentColor"/>'+
+      '<path d="M1.6 3.4 C6 3 16 2.8 20.4 3 L20.3 20.4 L6 20.6 C3 20.5 1.6 20.3 1.4 20 L1.3 8 Z" fill="currentColor" opacity=".34"/>'+
+      '</svg>';
+  }
+  return '<svg viewBox="0 0 22 22" aria-hidden="true">'+
+    '<path d="M11 2.15 L19.5 1.9 L20.05 19.75 L2.1 20 L2.35 2.2 Z" fill="none" stroke="currentColor"'+
+    ' stroke-width="1.7" stroke-linejoin="round" stroke-dasharray="60.4 1.8"/>'+
+    '<text x="11" y="15.9" text-anchor="middle" font-size="13.6">'+ch+'</text>'+
+    '</svg>';
+}
+/* 每一枚印的歪斜与深浅，由「哪天 + 第几枚」定，重画也不跑 */
+function hash(s){ var h=0; for(var i=0;i<s.length;i++) h=(h*31+s.charCodeAt(i))%100000; return h/100000; }
+
+/* ---------- 月 ---------- */
+var curM=new Date(2026,11,1);
+var weeks=document.getElementById('weeks');
+
+function monthCount(y,m){
+  var last=new Date(y,m+1,0).getDate(), days=0, times=0;
+  for(var d=1;d<=last;d++){
+    var n=marksOf(y+'-'+pad(m+1)+'-'+pad(d)).length;
+    if(n){ days++; times+=n; }
+  }
+  return {days:days,times:times};
+}
+function renderMonth(){
+  var y=curM.getFullYear(), m=curM.getMonth();
+  document.getElementById('mtitle').textContent=(m+1)+' 月';
+  document.getElementById('myear').textContent=y;
+
+  var last=new Date(y,m+1,0).getDate();
+  var lead=new Date(y,m,1).getDay();
+  var rows=Math.ceil((lead+last)/7);
+  weeks.innerHTML='';
+
+  var t0=new Date(TODAY); t0.setHours(0,0,0,0);
+  var dayNo=1;
+  for(var r=0;r<rows;r++){
+    var row=document.createElement('div'); row.className='wrow';
+    for(var c=0;c<7;c++){
+      var cell=document.createElement('div'); cell.className='cell';
+      var idx=r*7+c;
+      if(idx>=lead&&dayNo<=last){
+        var ds=y+'-'+pad(m+1)+'-'+pad(dayNo);
+        var d0=new Date(y,m,dayNo); d0.setHours(0,0,0,0);
+        cell.dataset.d=ds;
+        if(d0<t0) cell.classList.add('past');
+        else if(d0>t0) cell.classList.add('fut');
+        if(ds===dsOf(TODAY)) cell.classList.add('today');
+
+        var dt=document.createElement('div'); dt.className='dt'; dt.textContent=dayNo;
+        cell.appendChild(dt);
+        var ln=document.createElement('div'); ln.className='ln';
+        ln.textContent=LUNAR[ds]||'';
+        if(TERM[ds]) cell.classList.add('term');
+        cell.appendChild(ln);
+
+        /* 这一天落下过几枚印：缩小排布，做得越多越满 */
+        var marks=marksOf(ds);
+        var base=(ds===dsOf(TODAY))?19:11.5;
+        marks.slice(0,6).forEach(function(mk,i){
+          var col=i%3, rr=(i/3)|0;
+          var sz=7.0+hash(ds+i+'s')*1.4;
+          var jx=(hash(ds+i+'x')-.5)*2.2, jy=(hash(ds+i+'y')-.5)*2.0;
+          var rot=(hash(ds+i+'r')-.5)*19;
+          var op=.34+hash(ds+i+'o')*.14;
+          var el=document.createElement('i');
+          el.className='mk';
+          el.style.width=sz.toFixed(1)+'px'; el.style.height=sz.toFixed(1)+'px';
+          el.style.left='calc(50% + '+(col*8.0-sz/2+jx).toFixed(2)+'px)';
+          el.style.top='calc(50% + '+(base+rr*8.2+jy).toFixed(2)+'px)';
+          el.style.transform='rotate('+rot.toFixed(2)+'deg)';
+          el.style.color='rgba(58,52,42,'+op.toFixed(2)+')';
+          el.innerHTML=sealSVG('',true);
+          cell.appendChild(el);
+        });
+        dayNo++;
+      }
+      row.appendChild(cell);
+    }
+    weeks.appendChild(row);
+  }
+
+  var cnt=monthCount(y,m);
+  var mw=document.getElementById('mw'), mt=document.getElementById('mt');
+  if(ro&&!cnt.times&&!Object.keys(S.days).length){
+    mw.textContent='记录暂时读不出来'; mt.textContent='';
+  }else{
+    mw.textContent=cnt.days?('记了 '+cnt.days+' 张'):'这个月还没有落笔';
+    mt.textContent=cnt.times?('本月 '+cnt.times+' 次'):'';
+    document.querySelector('.mnote .sep').style.display=cnt.times?'':'none';
+  }
+  syncReset(hasData());
+}
+function hasData(){
+  return Object.keys(S.days).some(function(k){
+    var d=S.days[k]; return (d.a&&d.a.length)||(d.x&&d.x.length);
+  });
+}
+function syncReset(has){
+  var b=document.getElementById('reset');
+  b.textContent=has?'清空重来':'放回演示';
+  b.classList.remove('arm');
+  b.dataset.armed='';
+}
+function renderMonthIn(dir){
+  renderMonth();
+  weeks.classList.remove('mIn','mInR'); void weeks.offsetWidth;
+  if(dir) weeks.classList.add(dir>0?'mIn':'mInR');
+}
+function shiftMonth(dir){
+  var t=new Date(curM.getFullYear(),curM.getMonth()+dir,1);
+  /* 原型只备了 2026-11 ~ 2027-01 的农历，翻到这儿为止 */
+  if(t<new Date(2026,10,1)||t>new Date(2027,0,1)) return;
+  curM=t;
+  renderMonthIn(dir);
+}
+
+/* ---------- 日 ---------- */
+var curD=new Date(TODAY);
+var hab=document.getElementById('hab');
+var dsheet=document.getElementById('dsheet');
+
+function rowEl(kind,id,ch,name,done,justLand){
+  var row=document.createElement('div');
+  row.className='row'+(done?' done':'');
+  row.dataset.kind=kind; row.dataset.id=id;
+  var nm=document.createElement('div'); nm.className='nm'; nm.textContent=name;
+  row.appendChild(nm);
+  var slot=document.createElement('div'); slot.className='slot';
+  row.appendChild(slot);
+  var wrap=document.createElement('div'); wrap.className='sealwrap';
+  if(done){
+    var s=document.createElement('div');
+    s.className='seal'+(justLand?' land':'');
+    var r=(hash(id+dsOf(curD))-.5)*7;
+    s.style.setProperty('--r',r.toFixed(2)+'deg');
+    s.style.opacity=(.60+hash(id+'o')*.11).toFixed(2);
+    s.innerHTML=sealSVG(ch,false);
+    wrap.appendChild(s);
+  }
+  row.appendChild(wrap);
+  return row;
+}
+function renderDay(just){
+  var ds=dsOf(curD), d=dayOf(ds);
+  document.getElementById('s1').textContent=curD.getMonth()+1;
+  document.getElementById('s2').textContent=curD.getDate();
+  document.getElementById('dwk').textContent=EN[curD.getDay()]+' · '+curD.getFullYear();
+  document.getElementById('pgn').textContent=doy(curD);
+
+  var frows=document.getElementById('frows'), xrows=document.getElementById('xrows');
+  frows.innerHTML=''; xrows.innerHTML='';
+  FIXED.forEach(function(f){
+    var done=!!(d&&d.a.indexOf(f.id)>=0);
+    frows.appendChild(rowEl('f',f.id,f.k,f.t,done,just===('f:'+f.id)));
+  });
+  if(d){
+    d.x.forEach(function(v){
+      xrows.appendChild(rowEl('x',v.id,v.k||v.t.slice(0,1),v.t,!!v.d,just===('x:'+v.id)));
+    });
+  }
+}
+function doy(d){
+  var a=new Date(d.getFullYear(),0,0);
+  return Math.round((new Date(d.getFullYear(),d.getMonth(),d.getDate())-a)/86400000);
+}
+
+/* ---------- 勾掉：先压纸，再落印 ---------- */
+var pr=null, pStart=null;
+function endPress(){
+  if(pr&&pr.classList) pr.classList.remove('down');
+  dsheet.classList.remove('pressing');
+  pr=null; pStart=null;
+}
+hab.addEventListener('pointerdown',function(e){
+  if(e.target.closest('input')) return;
+  var row=e.target.closest('.row'); if(!row) return;
+  pr=row; pStart={x:e.clientX,y:e.clientY};
+  row.classList.add('down'); dsheet.classList.add('pressing');
+},{passive:true});
+hab.addEventListener('pointermove',function(e){
+  if(!pStart) return;
+  if(Math.hypot(e.clientX-pStart.x,e.clientY-pStart.y)>12) endPress();
+},{passive:true});
+window.addEventListener('pointerup',function(e){
+  if(!pr) return;
+  var row=pr, ok=pStart?Math.hypot(e.clientX-pStart.x,e.clientY-pStart.y)<=12:false;
+  endPress();
+  if(!ok||!row.contains(e.target)) return;
+  toggle(row.dataset.kind,row.dataset.id);
+});
+window.addEventListener('pointercancel',endPress);
+
+function toggle(kind,id){
+  if(ro){ toast('原有记录读不出来，这次不保存'); return; }
+  var ds=dsOf(curD), d=dayOf(ds,true);
+  var on;
+  if(kind==='f'){
+    var i=d.a.indexOf(id);
+    if(i>=0){ d.a.splice(i,1); on=false; } else { d.a.push(id); on=true; }
+  }else{
+    for(var j=0;j<d.x.length;j++){
+      if(d.x[j].id===id){ d.x[j].d=d.x[j].d?0:1; on=!!d.x[j].d; break; }
+    }
+  }
+  prune(ds); save();
+  var el=document.querySelector('.row[data-kind="'+kind+'"][data-id="'+id.replace(/"/g,'')+'"]');
+  if(el){
+    /* 就地改这一行：落印带压下的动，取消印就轻轻抬起 */
+    if(on){
+      el.classList.add('done');
+      var w=el.querySelector('.sealwrap'); w.innerHTML='';
+      var f=(kind==='f')?FIXED.filter(function(x){ return x.id===id; })[0]:null;
+      var ch=f?f.k:'';
+      if(kind==='x'){
+        var dd=dayOf(ds); var it=dd&&dd.x.filter(function(v){ return v.id===id; })[0];
+        ch=it?(it.k||it.t.slice(0,1)):'';
+      }
+      var s=document.createElement('div'); s.className='seal land';
+      var r=(hash(id+dsOf(curD))-.5)*7;
+      s.style.setProperty('--r',r.toFixed(2)+'deg');
+      s.style.opacity=(.60+hash(id+'o')*.11).toFixed(2);
+      s.innerHTML=sealSVG(ch,false); w.appendChild(s);
+    }else{
+      var s2=el.querySelector('.seal');
+      if(s2){
+        s2.classList.remove('land'); s2.classList.add('lift');
+        setTimeout(function(){
+          if(!s2.parentNode) return;      /* 这一下又盖回去了，别把新印抹掉 */
+          s2.parentNode.removeChild(s2);
+          el.classList.remove('done');
+        },165);
+      }else{
+        el.classList.remove('done');
+      }
+    }
+  }
+}
+
+/* ---------- 加一件今天临时的事 ---------- */
+var add=document.getElementById('add');
+document.getElementById('addwrap').addEventListener('click',function(){ add.focus(); });
+add.addEventListener('focus',function(){ document.getElementById('addwrap').classList.add('focus'); });
+add.addEventListener('blur',function(){ document.getElementById('addwrap').classList.remove('focus'); });
+add.addEventListener('keydown',function(e){
+  if(e.key!=='Enter') return;
+  e.preventDefault();
+  var t=add.value.replace(/^\s+|\s+$/g,'').slice(0,14);
+  if(!t) return;
+  if(ro){ toast('原有记录读不出来，这次不保存'); return; }
+  var ds=dsOf(curD), d=dayOf(ds,true);
+  var id='x'+Date.now().toString(36);
+  d.x.push({id:id,t:t,k:t.slice(0,1),d:1});
+  save();
+  add.value=''; add.blur();
+  renderDay('x:'+id);
+});
+
+/* ---------- 页与页之间 ---------- */
+var mholder=document.getElementById('mholder'), dholder=document.getElementById('dholder');
+function fit(sh,ho){
+  if(!sh||!ho||ho.hidden) return;
+  var b=sh.offsetWidth; if(!b) return;
+  var k=Math.min(window.innerWidth*.965,560)/b;
+  k=Math.max(1,Math.min(2,k));
+  sh.style.setProperty('--pk',k);
+  ho.style.width=Math.round(b*k)+'px';
+  ho.style.height=Math.round(sh.offsetHeight*k)+'px';
+}
+function openDay(ds){
+  if(ds){ var a=ds.split('-').map(Number); curD=new Date(a[0],a[1]-1,a[2]); }
+  mholder.hidden=true; dholder.hidden=false;
+  fit(document.getElementById('dsheet'),dholder);
+  renderDay();
+  var sh=document.getElementById('dsheet');
+  sh.classList.remove('mInR'); void sh.offsetWidth; sh.classList.add('mIn');
+  window.scrollTo(0,0);
+}
+function closeDay(){
+  dholder.hidden=true; mholder.hidden=false;
+  fit(document.getElementById('msheet'),mholder);
+  renderMonthIn(-1);
+}
+
+/* 月页：滑一下翻月，点一格进那天 */
+(function monthGestures(){
+  var sh=document.getElementById('msheet');
+  var p=null;
+  sh.addEventListener('pointerdown',function(e){
+    if(e.target.closest('.ruler')||e.target.closest('.reset')) return;
+    p={x:e.clientX,y:e.clientY,t:Date.now(),cell:e.target.closest('.cell')};
+  },{passive:true});
+  window.addEventListener('pointerup',function(e){
+    if(!p) return; var m=p; p=null;
+    var dx=e.clientX-m.x, dy=e.clientY-m.y, dt=Date.now()-m.t;
+    if(Math.abs(dx)>52&&Math.abs(dx)>Math.abs(dy)*1.4&&dt<800){ shiftMonth(dx<0?1:-1); return; }
+    if(!m.cell||Math.hypot(dx,dy)>10) return;
+    openDay(m.cell.dataset.d);
+  });
+})();
+document.getElementById('rday').addEventListener('click',function(){ openDay(dsOf(TODAY)); });
+document.getElementById('rthis').addEventListener('click',function(){
+  curM=new Date(2026,11,1); renderMonthIn(1);
+});
+document.getElementById('dback').addEventListener('click',closeDay);
+
+/* 日页：往右滑回月 */
+(function dayBack(){
+  var p=null;
+  dsheet.addEventListener('pointerdown',function(e){
+    if(e.target.closest('input')) return;
+    p={x:e.clientX,y:e.clientY};
+  },{passive:true});
+  window.addEventListener('pointerup',function(e){
+    if(!p) return; var m=p; p=null;
+    var dx=e.clientX-m.x, dy=e.clientY-m.y;
+    if(dx>52&&Math.abs(dx)>Math.abs(dy)*1.4) closeDay();
+  });
+})();
+
+/* 清空 / 放回演示 */
+(function resetBtn(){
+  var b=document.getElementById('reset'), timer=0;
+  b.addEventListener('click',function(){
+    if(hasData()){
+      if(b.dataset.armed==='1'){
+        b.dataset.armed=''; b.classList.remove('arm');
+        if(ro){ toast('原有记录读不出来，这次不保存'); return; }
+        S={v:1,days:{}}; save(); renderMonth();
+        toast('清空了 · 想放回演示，点下面那行');
+      }else{
+        b.dataset.armed='1'; b.classList.add('arm'); b.textContent='再点一下，清空';
+        clearTimeout(timer);
+        timer=setTimeout(function(){ syncReset(true); },3600);
+      }
+    }else{
+      if(ro){ toast('原有记录读不出来，这次不保存'); return; }
+      S=demo(); save();
+      curM=new Date(2026,11,1); renderMonthIn(1);
+      toast('演示记录放回来了');
+    }
+  });
+})();
+
+/* 键盘左右翻月 */
+document.addEventListener('keydown',function(e){
+  if(!mholder.hidden){
+    if(e.key==='ArrowLeft') shiftMonth(-1);
+    if(e.key==='ArrowRight') shiftMonth(1);
+  }else if(e.key==='Escape'){ closeDay(); }
+});
+
+/* 起手 */
+load();
+(function firstView(){
+  var q=location.search.match(/[?&]d=(\d{4})-(\d{1,2})-(\d{1,2})/);
+  fit(document.getElementById('msheet'),mholder);
+  renderMonth();
+  if(q){
+    var t=new Date(+q[1],+q[2]-1,+q[3]);
+    if(!isNaN(t)) openDay(dsOf(t));
+  }
+})();
+window.addEventListener('resize',function(){
+  fit(document.getElementById('msheet'),mholder);
+  fit(document.getElementById('dsheet'),dholder);
+});
+})();
+</script>
+</body>
+</html>
