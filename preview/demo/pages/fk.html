@@ -135,38 +135,37 @@ body{
 }
 /* 纸由外层那一张铺到屏幕最底；这里只占位置，不再铺第二份纸纹 */
 .wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent}
-.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.holder{margin:auto;flex:none;position:relative}
-.sheet{position:relative;width:min(92vw,420px);aspect-ratio:.68;transform:scale(var(--pk,1));transform-origin:0 0;
-  background-color:transparent;overflow:hidden;
+.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:hidden;overscroll-behavior:contain}
+.holder{margin:0;width:100%;height:100%;flex:none;position:relative}
+/* 纸：整屏一张，左右各留 26；字号与其余四页同一套骨架 */
+.sheet{position:relative;width:100%;height:100%;background-color:transparent;overflow:hidden;
   user-select:none;-webkit-user-select:none;touch-action:none}
-.sheet::before{display:none}
 
-.geo{position:absolute;left:8.5%;top:5.6%;z-index:7;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.6px;
-  letter-spacing:.16em;color:rgba(58,52,42,.60)}
-.brand{position:absolute;right:8.6%;top:5.4%;z-index:7;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;line-height:1.7;
-  letter-spacing:.1em;color:rgba(58,52,42,.58);text-align:center;white-space:nowrap}
+/* 纸头：坐标一行、日期一行；右上「叶隙」一行横排 */
+.head{position:absolute;left:26px;right:26px;top:38px;height:52px;z-index:7;display:flex;flex-direction:column}
+.geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.5px;line-height:1;
+  letter-spacing:.16em;color:rgba(58,52,42,.60);margin-bottom:7px}
+.hrow{display:flex;align-items:baseline;justify-content:space-between;gap:14px}
+.hd{display:flex;align-items:baseline;font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;
+  font-size:20px;letter-spacing:.04em;color:rgba(58,52,42,.80);line-height:1}
+.hd s{font-size:15.5px;text-decoration:none;margin-left:3px;color:rgba(58,52,42,.62)}
+.hw{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10.5px;letter-spacing:.13em;
+  color:rgba(58,52,42,.60);white-space:nowrap}
+.brand{position:absolute;right:26px;top:38px;z-index:7;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;line-height:1;
+  letter-spacing:.16em;color:rgba(58,52,42,.60);text-align:right;white-space:nowrap}
 
-.head{position:absolute;left:8.5%;right:8.5%;top:11.4%;z-index:7;display:flex;align-items:baseline;justify-content:space-between}
-.hd{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:27px;letter-spacing:.04em;
-  color:rgba(58,52,42,.80);line-height:1}
-.hd s{font-size:15px;opacity:.42;text-decoration:none;margin-left:2px}
-.hw{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9px;letter-spacing:.14em;
-  color:rgba(58,52,42,.54)}
-
-/* 一圈：走的就是这一段的长度 */
-.ring{position:absolute;left:50%;top:15.6%;width:204px;height:204px;margin-left:-102px;z-index:6}
-.ring svg{position:absolute;inset:0;width:204px;height:204px;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:1.4}
-.ring .bgc{stroke:rgba(58,52,42,.10)}
+/* 一圈：走的就是这一段的长度；直径按内容区收，不铺满 */
+.ring{position:absolute;left:50%;top:118px;width:168px;height:168px;margin-left:-84px;z-index:6}
+.ring svg{position:absolute;inset:0;width:168px;height:168px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:1.3}
+.ring .bgc{stroke:rgba(58,52,42,.12)}
     .ring .fgc{stroke:rgba(58,52,42,.78);stroke-linecap:round;
   transition:stroke-dashoffset .5s linear}
 .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   cursor:ns-resize}
-.num{--cell:54px;display:flex;align-items:center;justify-content:center;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:44px;line-height:1;
+.num{--cell:52px;display:flex;align-items:center;justify-content:center;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:42px;line-height:1;
   color:rgba(46,42,34,.92);font-variant-numeric:tabular-nums}
 .num.done{color:rgba(46,42,34,.62)}
 .dg{position:relative;width:.52em;height:var(--cell);overflow:hidden;margin:0 .014em}
@@ -175,87 +174,88 @@ body{
 .st i{display:block;height:var(--cell);line-height:var(--cell);text-align:center;font-style:normal}
 .cl{width:.30em;text-align:center;line-height:var(--cell);font-weight:300}
 
-.unit{margin-top:7px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;
-  letter-spacing:.26em;text-indent:.26em;color:rgba(58,52,42,.58)}
+.unit{margin-top:8px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.5px;
+  letter-spacing:.18em;text-indent:.18em;color:rgba(58,52,42,.78)}
 
 /* 到点：只在纸上留一行字，不弹窗、不遮纸 */
-.notice{position:absolute;left:0;right:0;top:52.2%;z-index:7;text-align:center;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;letter-spacing:.1em;
-  color:rgba(58,52,42,.60);white-space:nowrap;opacity:0;pointer-events:none;
+.notice{position:absolute;left:26px;right:26px;top:450px;z-index:7;text-align:center;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;letter-spacing:.08em;
+  color:rgba(58,52,42,.68);white-space:nowrap;opacity:0;pointer-events:none;
   transition:opacity .3s ease}
 .notice.on{opacity:1}
-.notice b{font-weight:300;margin-left:12px;color:rgba(58,52,42,.54);cursor:pointer;
+.notice b{font-weight:300;margin-left:12px;color:rgba(58,52,42,.70);cursor:pointer;
   position:relative;pointer-events:auto;-webkit-tap-highlight-color:transparent}
 .notice b::before{content:"";position:absolute;left:-14px;right:-14px;top:-18px;bottom:-18px}
 .notice b.hide{display:none}
 
 /* 正 / 倒：两个词并排，中间一道折缝，不是按钮 */
-.modes{position:absolute;left:0;right:0;top:55.6%;z-index:6;display:flex;justify-content:center;align-items:center;gap:16px}
-.modes b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9px;
-  letter-spacing:.14em;text-indent:.14em;color:rgba(58,52,42,.54);
-  position:relative;padding:10px 2px 6px}
-.modes b.on{color:rgba(58,52,42,.80)}
-.modes b.on::after{content:"";position:absolute;left:50%;bottom:0;width:10px;height:.8px;
-  transform:translateX(-50%);background:rgba(58,52,42,.44)}
-.modes u{width:1px;height:9px;background:rgba(58,52,42,.18);text-decoration:none}
+.modes{position:absolute;left:26px;right:26px;top:302px;z-index:6;display:flex;justify-content:center;align-items:center;gap:18px}
+.modes b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.5px;
+  letter-spacing:.14em;text-indent:.14em;color:rgba(58,52,42,.68);
+  position:relative;padding:9px 2px 7px}
+.modes b.on{color:rgba(58,52,42,.88)}
+.modes b.on::after{content:"";position:absolute;left:50%;bottom:0;width:12px;height:.8px;
+  transform:translateX(-50%);background:rgba(58,52,42,.52)}
+.modes u{width:1px;height:10px;background:rgba(58,52,42,.22);text-decoration:none}
 
-/* 四档：名字与分钟对应 */
-.opts{position:absolute;left:0;right:0;top:61.4%;z-index:6;display:flex;justify-content:center;
-  align-items:baseline;gap:18px;transition:opacity .2s linear}
-.opts b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.2px;
-  letter-spacing:.14em;text-indent:.14em;color:rgba(58,52,42,.58);
-  position:relative;padding:9px 1px 6px;white-space:nowrap}
+/* 四档：名字在上、分钟在下，四列等宽，行与行对齐 */
+.opts{position:absolute;left:26px;right:26px;top:340px;z-index:6;display:grid;grid-template-columns:repeat(4,1fr);
+  transition:opacity .2s linear}
+.opts b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.5px;
+  letter-spacing:.12em;text-indent:.12em;color:rgba(58,52,42,.74);
+  position:relative;padding:9px 0 10px;white-space:nowrap;
+  display:flex;flex-direction:column;align-items:center;gap:6px;line-height:1}
 .opts b i{font-family:"Cormorant Garamond",Georgia,serif;font-style:normal;font-weight:400;
-  font-size:8.4px;letter-spacing:.02em;margin-left:3px}
-.opts b.on{color:rgba(58,52,42,.84)}
-.opts b.on i{opacity:.85}
-.opts b.on::after{content:"";position:absolute;left:50%;bottom:0;width:10px;height:.8px;
-  transform:translateX(-50%);background:rgba(58,52,42,.44)}
+  font-size:10.5px;letter-spacing:.06em;text-indent:.06em;color:rgba(58,52,42,.68);line-height:1}
+.opts b.on{color:rgba(58,52,42,.90)}
+.opts b.on i{color:rgba(58,52,42,.80)}
+.opts b.on::after{content:"";position:absolute;left:50%;bottom:0;width:12px;height:.8px;
+  transform:translateX(-50%);background:rgba(58,52,42,.52)}
 .opts.mute{opacity:0;pointer-events:none}
 
 /* 两个符号：开始/暂停，停 */
-.ctrls{position:absolute;left:0;right:0;top:68.4%;z-index:6;display:flex;justify-content:center;
-  align-items:center;gap:46px}
-.ctrls b{width:38px;height:38px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.ctrls{position:absolute;left:0;right:0;top:400px;z-index:6;display:flex;justify-content:center;
+  align-items:center;gap:52px}
+.ctrls b{width:44px;height:44px;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .ctrls .ic{fill:rgba(58,52,42,.62)}
 .ctrls b:active .ic{fill:rgba(58,52,42,.92)}
-.ctrls b.off .ic{fill:rgba(58,52,42,.15)}
+.ctrls b.off .ic{fill:rgba(58,52,42,.16)}
 
 /* 今天刻下的痕 */
-.log{position:absolute;left:8.5%;right:8.5%;top:76.4%;bottom:8%;z-index:6;overflow-y:auto;scrollbar-width:none}
+.log{position:absolute;left:26px;right:26px;top:474px;bottom:82px;z-index:6;overflow-y:auto;scrollbar-width:none}
 .log::-webkit-scrollbar{display:none}
-.rec{display:block;padding:5.4px 0;border-bottom:.4px solid rgba(58,52,42,.055)}
+.rec{display:block;padding:6px 0;border-bottom:.4px solid rgba(58,52,42,.07)}
 .rec .rline{display:flex;align-items:center;gap:9px}
-.rec i{width:1px;height:9px;background:rgba(58,52,42,.20);flex:none}
-.rec .sp{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10.4px;
-  letter-spacing:.05em;color:rgba(58,52,42,.56);font-variant-numeric:tabular-nums}
-.rec .d{margin-left:auto;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.6px;
-  letter-spacing:.08em;color:rgba(58,52,42,.60)}
+.rec i{width:1px;height:10px;background:rgba(58,52,42,.22);flex:none}
+.rec .sp{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10.5px;
+  letter-spacing:.05em;color:rgba(58,52,42,.68);font-variant-numeric:tabular-nums}
+.rec .d{margin-left:auto;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.5px;
+  letter-spacing:.08em;color:rgba(58,52,42,.76)}
 /* 这一段写了什么：一行可写的位置，写在时段下面 */
-.rec .note{margin:2px 0 1px 10px;min-height:13px;outline:none;cursor:text;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.2px;line-height:1.55;
-  letter-spacing:.05em;color:rgba(48,44,36,.68);
+.rec .note{margin:3px 0 1px 10px;min-height:15px;outline:none;cursor:text;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10px;line-height:1.55;
+  letter-spacing:.05em;color:rgba(48,44,36,.78);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   -webkit-user-select:text;user-select:text;-webkit-touch-callout:none;touch-action:auto}
-.rec .note:empty:not(:focus)::before{content:attr(data-ph);color:rgba(58,52,42,.50)}
+.rec .note:empty:not(:focus)::before{content:attr(data-ph);color:rgba(58,52,42,.62)}
 /* 长按一段：原地两个极轻的字 */
 .rec .ops{display:none;margin:1px 0 1px 10px;align-items:center;gap:16px}
 .rec.open .ops{display:flex}
-.rec .ops b,.undo b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;
-  letter-spacing:.1em;color:rgba(58,52,42,.50);position:relative;cursor:pointer;
+.rec .ops b,.undo b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;
+  letter-spacing:.1em;color:rgba(58,52,42,.66);position:relative;cursor:pointer;
   padding:4px 2px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .rec .ops b::before,.undo b::before{content:"";position:absolute;left:-12px;right:-12px;top:-10px;bottom:-10px}
-.rec .ops b[data-off="1"]{color:rgba(58,52,42,.28)}
+.rec .ops b[data-off="1"]{color:rgba(58,52,42,.30)}
 /* 删掉以后原地留的一句 */
 .undo{margin:3px 0 2px 10px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
-  font-size:8.4px;letter-spacing:.08em;color:rgba(58,52,42,.48)}
-.undo b{margin-left:6px;color:rgba(58,52,42,.58)}
-.empty{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.4px;
-  letter-spacing:.18em;color:rgba(58,52,42,.48);text-align:center;margin-top:6px}
+  font-size:9.5px;letter-spacing:.08em;color:rgba(58,52,42,.62)}
+.undo b{margin-left:6px;color:rgba(58,52,42,.70)}
+.empty{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10px;
+  letter-spacing:.16em;color:rgba(58,52,42,.68);text-align:center;margin-top:10px}
 
-.foot{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;letter-spacing:.1em;
-  color:rgba(58,52,42,.60);white-space:nowrap}
+.foot{position:absolute;left:26px;bottom:38px;height:30px;z-index:8;display:flex;align-items:center;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;letter-spacing:.12em;
+  color:rgba(58,52,42,.70);white-space:nowrap}
 </style>
 </head>
 <body>
@@ -263,19 +263,21 @@ body{
 <div class="viewport">
  <div class="holder">
   <div class="sheet" id="sheet">
-    <div class="geo" id="geo">N 26°48′ · E 112°07′</div>
-    <div class="brand"><span>叶<br>隙</span></div>
+    <div class="brand">叶隙</div>
 
     <div class="head">
-      <div class="hd" id="hd">12<s>/17</s></div>
-      <div class="hw" id="hw">Thursday · 2026</div>
+      <div class="geo">N 26°48′ · E 112°07′</div>
+      <div class="hrow">
+        <div class="hd" id="hd">12<s>/20</s></div>
+        <div class="hw" id="hw">Sunday · 2026</div>
+      </div>
     </div>
 
     <div class="ring" id="ring">
-      <svg viewBox="0 0 204 204">
-        <circle class="bgc" cx="102" cy="102" r="96"></circle>
-        <circle class="fgc" id="arc" cx="102" cy="102" r="96"
-          stroke-dasharray="603.19" stroke-dashoffset="0"></circle>
+      <svg viewBox="0 0 168 168">
+        <circle class="bgc" cx="84" cy="84" r="78"></circle>
+        <circle class="fgc" id="arc" cx="84" cy="84" r="78"
+          stroke-dasharray="490.09" stroke-dashoffset="0"></circle>
       </svg>
       <div class="mid" id="mid">
         <div class="num" id="num" role="timer">
@@ -349,7 +351,7 @@ body{
   var goBtn=el('go'), stopBtn=el('stop'), mid=el('mid');
   var notice=el('notice'), nmsg=el('nmsg'), muteBtn=el('mute');
 
-  var C=603.19;   /* 2πr, r=96 */
+  var C=490.09;   /* 2πr, r=78 */
   var two=function(n){ return (n<10?'0':'')+n; };
   function dayKey(){ var d=new Date(); return d.getFullYear()+'-'+two(d.getMonth()+1)+'-'+two(d.getDate()); }
   function nowMin(){ var d=new Date(); return d.getHours()*60+d.getMinutes(); }
@@ -835,7 +837,7 @@ body{
   window.addEventListener('pageshow',calibrate);
   window.addEventListener('message',function(e){
     var d=e.data||{};
-    if(d.t==='askTone') calibrate();
+    if(d.t==='askTone'){ redraw(); calibrate(); }
     if(d.t==='kb'){ kbH=Math.max(0,+d.h||0); kbVis=Math.max(0,+d.vh||0); setTimeout(keepNote,60); }
     if(d.t==='keBlur' && editingNote){ try{ applyNote(editingNote,true); }catch(err){} editingNote=null; liftReset(); }
   });
@@ -877,21 +879,11 @@ body{
 
   setTotal(15,true); paintLog(); icons();
 
-  (function(){
-    var sh=document.querySelector('.sheet'), ho=document.querySelector('.holder');
-    function fit(){
-      var b=sh.offsetWidth; if(!b) return;
-      var k=Math.min(window.innerWidth*.965,560)/b;
-      k=Math.max(1,Math.min(2,k));
-      sh.style.setProperty('--pk',k);
-      ho.style.width=Math.round(b*k)+'px';
-      ho.style.height=Math.round(sh.offsetHeight*k)+'px';
-      redraw();
-    }
-    fit(); window.addEventListener('resize',fit); window.addEventListener('load',fit);
-    if(document.fonts && document.fonts.ready){ document.fonts.ready.then(fit); }
-    if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
-  })();
+  /* 整屏一张纸，不再缩放；只在字号加载完、尺寸变化和重新露出来时重摆一次数字 */
+  redraw();
+  window.addEventListener('resize',redraw);
+  window.addEventListener('load',redraw);
+  if(document.fonts && document.fonts.ready){ document.fonts.ready.then(redraw); }
 })();
 </script>
 <script>
