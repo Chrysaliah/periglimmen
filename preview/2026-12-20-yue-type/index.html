@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="stylesheet" href="fonts.css">
+<title>叶隙 · 脉的月：字号与骨架对照（2026-12-20）</title>
+<style>/* 交付文档：暖白纸、深墨、无纹理；表头一道墨线 */
+html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+body{font-family:"Noto Serif SC","Songti SC",Georgia,serif;-webkit-text-size-adjust:100%}
+main{box-sizing:border-box;max-width:900px;margin:0 auto;padding:26px 20px 48px}
+h1{margin:0 0 6px;font-weight:400;font-size:19px;line-height:1.6;letter-spacing:.03em}
+.sub{margin:0 0 14px;font-size:12.5px;font-weight:300;line-height:1.9;color:rgba(34,34,34,.62)}
+.lead{margin:0 0 18px;font-size:13px;font-weight:300;line-height:2;color:rgba(34,34,34,.88)}
+h2{margin:38px 0 8px;padding-top:12px;font-weight:400;font-size:15px;line-height:1.6;letter-spacing:.06em;
+  border-top:1px solid rgba(34,34,34,.22)}
+h3{margin:30px 0 4px;font-weight:400;font-size:14px;letter-spacing:.08em}
+.said{margin:0 0 10px;font-size:12.5px;font-weight:300;line-height:1.95;color:rgba(34,34,34,.78)}
+table.t{width:100%;border-collapse:collapse;margin:10px 0 8px;font-size:12px;font-weight:300;line-height:1.7}
+table.t th{text-align:left;font-weight:400;padding:7px 8px;border-bottom:1px solid rgba(34,34,34,.5);
+  font-size:11.5px;letter-spacing:.04em;vertical-align:bottom}
+table.t td{padding:7px 8px;border-bottom:1px solid rgba(34,34,34,.12);vertical-align:top}
+table.t tr:last-child td{border-bottom:1px solid rgba(34,34,34,.35)}
+table.t .n{color:rgba(34,34,34,.5);font-size:11px}
+table.small{font-size:11.5px}
+table.small td{padding:5px 8px}
+.note{margin:0 0 6px;font-size:11.5px;font-weight:300;line-height:1.9;color:rgba(34,34,34,.56)}
+.pair{display:flex;gap:24px;justify-content:center;align-items:flex-start;margin:10px 0 14px;flex-wrap:wrap}
+figure.ph{margin:0;width:390px;max-width:100%}
+.screen{position:relative;width:390px;height:844px;max-width:100%;overflow:hidden;
+  background:#F6F0E4;outline:1px solid rgba(34,34,34,.14)}
+.screen img{display:block;width:100%;height:100%}
+figure.ph figcaption{margin-top:7px;font-size:11.5px;font-weight:300;letter-spacing:.12em;
+  color:rgba(34,34,34,.55);text-align:center}
+/* 图上的字号标注：一个小墨点 + 数值 */
+.mk{position:absolute;transform:translateY(-50%);white-space:nowrap;
+  font-style:normal;font-size:10.5px;line-height:1.1;letter-spacing:0;
+  color:rgba(40,34,26,.92);background:rgba(246,240,228,.88);
+  padding:1px 3px;border-radius:0;pointer-events:none}
+.mk::before{content:"";position:absolute;left:-3px;top:50%;width:2px;height:2px;margin-top:-1px;
+  border-radius:50%;background:rgba(40,34,26,.75)}
+.pair.zoom .screen{height:auto;background:#F6F0E4}
+.pair.zoom img{height:auto}
+ol{margin:8px 0 14px;padding-left:18px}
+li{font-size:12.5px;font-weight:300;line-height:1.95;margin-bottom:6px}
+.foot{margin:24px 0 0;padding-top:12px;border-top:1px solid rgba(34,34,34,.16);
+  font-size:11.5px;font-weight:300;line-height:1.9;color:rgba(34,34,34,.52)}
+@media (max-width:860px){ .pair{gap:14px} }
+@media (max-width:700px){
+  main{padding:20px 16px 40px}
+  table.t{font-size:12px}
+  table.t thead{display:none}
+  table.t tr{display:block;padding:9px 0;border-bottom:1px solid rgba(34,34,34,.14)}
+  table.t tr:last-child{border-bottom:1px solid rgba(34,34,34,.36)}
+  table.t td{display:block;border:0;padding:1px 0}
+  table.t td:first-child{font-size:13px;margin-bottom:3px}
+  table.t td[data-l]:not(:first-child)::before{content:attr(data-l) "　";color:rgba(34,34,34,.45);font-size:11px}
+  figure.ph{width:100%}
+  .screen{height:auto;aspect-ratio:390/844}
+  .pair.zoom .screen{aspect-ratio:auto}
+}
+@media print{ html,body{background:#fff} .mk{background:none} }
+
+pre.tokens{margin:10px 0 14px;padding:12px 14px;background:rgba(34,34,34,.028);
+  border-left:2px solid rgba(34,34,34,.22);overflow-x:auto;
+  font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:10.5px;line-height:1.7;
+  color:rgba(34,34,34,.86)}
+code{font-family:"SFMono-Regular",Menlo,Consolas,monospace;font-size:11px}
+</style></head><body><main>
+<h1>月页字太小：先把字放大，再把版面重排</h1>
+<p class="sub">2026-12-20 · 同一部手机（390×844）、同一份 12 月样例数据。左边旧、右边新；图上标的是这一处字号的实际渲染像素。产品代码没有动。</p>
+
+<p class="lead">字小的根子是两层：一是绝对字号本身太小（农历 6.5px、色条名 4.9px，屏上渲染出来只有 6.8 / 5.1px）；二是整页还被当成一张「卡片」——纸固定成 376×553 缩在屏幕中间，上下各留 145px 空，字再大也显不出来。所以这次两件事一起做：字号提到三档，纸改成铺满整屏，页头、日历、页脚按同一套骨架重新分。</p>
+
+<h2>一 · 字号阶梯</h2>
+<table class="t">
+<thead><tr><th style="width:104px">档位</th><th>管什么</th><th style="width:118px">旧（CSS）</th><th style="width:104px">新（CSS）</th><th>390 宽下排不排得开</th></tr></thead><tbody><tr><td data-l="档位">一档<br><span class="n">一眼读到</span></td><td data-l="管什么">月：月份标题 / 日期数字 / 今天；年：年份；贝：金额、日期；日：日期印</td><td data-l="旧（CSS）">11.8 / 11.2 / 12.6</td><td data-l="新（CSS）">20 / 15.5 / 17.5</td><td data-l="390 宽下">七列每列 48.3px，两位数字宽约 17px，排得开；月份「12 月」连年份共占 96px，不换行</td></tr><tr><td data-l="档位">二档<br><span class="n">要读的</span></td><td data-l="管什么">农历与节气、星期行、色条上的名字、贝的事由、日的事名</td><td data-l="旧（CSS）">6.5 / 7.4 / 4.9</td><td data-l="新（CSS）">10 / 10.5 / 8</td><td data-l="390 宽下">农历两字 20px，格宽 48.3px；色条最长 5 字 ≈ 40px，条宽放到 46px 刚好装下</td></tr><tr><td data-l="档位">三档<br><span class="n">辅助</span></td><td data-l="管什么">坐标、叶隙、页脚统计、尺上的年 / 月 / 日</td><td data-l="旧（CSS）">8 / 7.8 / 6.4 / 7.6</td><td data-l="新（CSS）">9.5 / 9.5 / 9.5 / 9.5</td><td data-l="390 宽下">「记了 26 张」宽 49px，尺 128px，两者相距 60px，不撞</td></tr></tbody></table>
+<p class="note">旧的 CSS 值在页面上还要被纸整体放大 1.048 倍（纸按 0.965 撑满屏宽），所以旧的实际渲染是 6.8px 而不是 6.5px；新版的纸就是整屏，CSS 像素＝实际像素。表里的放大比例一律按「实际渲染」算。</p>
+
+<h2>二 · 页面骨架</h2>
+<table class="t">
+<thead><tr><th style="width:150px">参数</th><th style="width:300px">旧</th><th>新</th></tr></thead><tbody><tr><td data-l="参数">纸面</td><td data-l="旧">92vw×按 0.68 比例的纸，376×553，居中</td><td data-l="新">整屏 390×844，纸边距左右 26</td></tr><tr><td data-l="参数">页头离纸顶</td><td data-l="旧">6%（纸上 33）</td><td data-l="新">38</td></tr><tr><td data-l="参数">页头高度</td><td data-l="旧">39（两行挤在一起，叶隙贴边）</td><td data-l="新">52（坐标一行，标题一行）</td></tr><tr><td data-l="参数">页头到内容</td><td data-l="旧">约 24</td><td data-l="新">12</td></tr><tr><td data-l="参数">日历区高度</td><td data-l="旧">384（5 行 × 74）</td><td data-l="新">660（5 行 × 126）</td></tr><tr><td data-l="参数">行高</td><td data-l="旧">74</td><td data-l="新">126（六行的月份 104）</td></tr><tr><td data-l="参数">星期行</td><td data-l="旧">12.6</td><td data-l="新">22</td></tr><tr><td data-l="参数">页脚高度</td><td data-l="旧">17</td><td data-l="新">30</td></tr><tr><td data-l="参数">页脚离纸底</td><td data-l="旧">21（尺）/ 27（页脚字）</td><td data-l="新">38（尺与页脚同一基线）</td></tr><tr><td data-l="参数">内容到页脚</td><td data-l="旧">39</td><td data-l="新">14</td></tr></tbody></table>
+<p class="note">骨架全部换算成固定像素，四页共用同一组：纸边距 26、页头 38 起 52 高、页头到内容 12、页脚 30 高、页脚离纸底 38、内容到页脚 14。以上数值都是按 390 宽量的；更窄的机器按同一比例收边距，见文末。</p>
+
+<h2>三 · 四页并排</h2>
+<h3 id="fm">脉 · 月</h3><p class="said">页头收成一条：坐标一行、标题一行，叶隙回到右侧正文边线上（旧版它离纸边只有 32px、又比正文小一号，看着像被啃掉一块）。日历从页头下沿一直铺到尺，日期 11.2→15.5，农历 6.5→10，色条上的名字 4.9→8。</p>
+<div class="pair"><figure class="ph"><div class="screen"><img src="mo-old.jpg?v=1797706965" alt="脉 · 月 旧"><i class="mk" style="left:51.05%;top:20.13%">址 8.4</i><i class="mk" style="left:77.51%;top:20.95%">叶 8.2</i><i class="mk" style="left:28.12%;top:23.28%">月 12.4</i><i class="mk" style="left:37.79%;top:21.93%">轮 10.1</i><i class="mk" style="left:17.26%;top:27.91%">星 7.8</i><i class="mk" style="left:24.23%;top:33.35%">日 11.7</i><i class="mk" style="left:25.77%;top:34.79%">农 6.8</i><i class="mk" style="left:5.46%;top:59.42%">今 13.2</i><i class="mk" style="left:49.28%;top:35.70%">条 5.4</i><i class="mk" style="left:16.37%;top:78.42%">脚 6.7</i><i class="mk" style="left:77.17%;top:77.69%">尺 8</i></div><figcaption>旧</figcaption></figure><figure class="ph"><div class="screen"><img src="mo-new.jpg?v=1797706965" alt="脉 · 月 新"><i class="mk" style="left:51.03%;top:3.52%">址 9.5</i><i class="mk" style="left:80.76%;top:4.77%">叶 9.5</i><i class="mk" style="left:27.00%;top:6.34%">月 20</i><i class="mk" style="left:39.77%;top:5.04%">轮 11</i><i class="mk" style="left:14.40%;top:11.85%">星 10.5</i><i class="mk" style="left:23.27%;top:18.60%">日 15.5</i><i class="mk" style="left:24.81%;top:20.64%">农 10</i><i class="mk" style="left:2.60%;top:63.52%">今 17.5</i><i class="mk" style="left:47.62%;top:22.41%">条 8</i><i class="mk" style="left:14.54%;top:93.04%">脚 9.5</i><i class="mk" style="left:78.90%;top:91.68%">尺 9.5</i></div><figcaption>新</figcaption></figure></div>
+<table class="t small"><thead><tr><th>部位</th><th>旧 · CSS</th><th>旧 · 屏上实际</th><th>新（＝实际）</th><th>放大</th></tr></thead><tbody><tr><td data-l="部位">页头坐标</td><td data-l="旧 CSS">8</td><td data-l="旧 屏上实际">8.4</td><td data-l="新">9.5</td><td data-l="放大">＋13%</td></tr><tr><td data-l="部位">右上「叶隙」</td><td data-l="旧 CSS">7.8</td><td data-l="旧 屏上实际">8.2</td><td data-l="新">9.5</td><td data-l="放大">＋16%</td></tr><tr><td data-l="部位">页标题</td><td data-l="旧 CSS">11.8</td><td data-l="旧 屏上实际">12.4</td><td data-l="新">20</td><td data-l="放大">＋62%</td></tr><tr><td data-l="部位">年份小轮</td><td data-l="旧 CSS">9.6</td><td data-l="旧 屏上实际">10.1</td><td data-l="新">11</td><td data-l="放大">＋9%</td></tr><tr><td data-l="部位">星期行「日一二…」</td><td data-l="旧 CSS">7.4</td><td data-l="旧 屏上实际">7.8</td><td data-l="新">10.5</td><td data-l="放大">＋35%</td></tr><tr><td data-l="部位">日期数字</td><td data-l="旧 CSS">11.2</td><td data-l="旧 屏上实际">11.7</td><td data-l="新">15.5</td><td data-l="放大">＋32%</td></tr><tr><td data-l="部位">农历 / 节气 / 节日</td><td data-l="旧 CSS">6.5</td><td data-l="旧 屏上实际">6.8</td><td data-l="新">10</td><td data-l="放大">＋47%</td></tr><tr><td data-l="部位">今天那个数字</td><td data-l="旧 CSS">12.6</td><td data-l="旧 屏上实际">13.2</td><td data-l="新">17.5</td><td data-l="放大">＋33%</td></tr><tr><td data-l="部位">色条上的名字</td><td data-l="旧 CSS">5.2</td><td data-l="旧 屏上实际">5.4</td><td data-l="新">8</td><td data-l="放大">＋47%</td></tr><tr><td data-l="部位">页脚「记了 N 张」</td><td data-l="旧 CSS">6.4</td><td data-l="旧 屏上实际">6.7</td><td data-l="新">9.5</td><td data-l="放大">＋42%</td></tr><tr><td data-l="部位">尺上的年 / 月 / 日</td><td data-l="旧 CSS">7.6</td><td data-l="旧 屏上实际">8</td><td data-l="新">9.5</td><td data-l="放大">＋19%</td></tr></tbody></table>
+<h3 id="fd">脉 · 日</h3><p class="said">页头「坐标／日期印／叶隙／星期」各归各位，时间轴从页头下沿一直长到尺上。刻度 8.2→9.5，事名 10.2→12.5。</p>
+<div class="pair"><figure class="ph"><div class="screen"><img src="ri-old.jpg?v=1797706965" alt="脉 · 日 旧"><i class="mk" style="left:23.23%;top:20.22%">址 9</i><i class="mk" style="left:77.47%;top:21.75%">叶 8.8</i><i class="mk" style="left:33.85%;top:27.06%">印 23.6</i><i class="mk" style="left:70.53%;top:28.98%">星 9.4</i><i class="mk" style="left:3.35%;top:30.95%">刻 8.6</i><i class="mk" style="left:37.63%;top:46.68%">名 9.9</i><i class="mk" style="left:26.92%;top:49.76%">时 9</i><i class="mk" style="left:15.82%;top:78.38%">页 8.6</i><i class="mk" style="left:77.64%;top:77.91%">尺 8.6</i></div><figcaption>旧</figcaption></figure><figure class="ph"><div class="screen"><img src="ri-new.jpg?v=1797706965" alt="脉 · 日 新"><i class="mk" style="left:51.03%;top:3.52%">址 9.5</i><i class="mk" style="left:80.76%;top:4.77%">叶 9.5</i><i class="mk" style="left:31.54%;top:10.96%">印 23.6</i><i class="mk" style="left:74.14%;top:9.75%">星 9.5</i><i class="mk" style="left:2.82%;top:15.30%">刻 9.5</i><i class="mk" style="left:39.32%;top:41.33%">名 12.5</i><i class="mk" style="left:27.00%;top:44.41%">时 10.5</i><i class="mk" style="left:13.12%;top:92.65%">页 9.5</i><i class="mk" style="left:73.46%;top:87.65%">尺 9.5</i></div><figcaption>新</figcaption></figure></div>
+<table class="t small"><thead><tr><th>部位</th><th>旧 · CSS</th><th>旧 · 屏上实际</th><th>新（＝实际）</th><th>放大</th></tr></thead><tbody><tr><td data-l="部位">页头坐标</td><td data-l="旧 CSS">8.6</td><td data-l="旧 屏上实际">9</td><td data-l="新">9.5</td><td data-l="放大">＋5%</td></tr><tr><td data-l="部位">右上「叶隙」</td><td data-l="旧 CSS">8.4</td><td data-l="旧 屏上实际">8.8</td><td data-l="新">9.5</td><td data-l="放大">＋8%</td></tr><tr><td data-l="部位">日期印</td><td data-l="旧 CSS">38</td><td data-l="旧 屏上实际">23.6</td><td data-l="新">23.6</td><td data-l="放大">＋0%</td></tr><tr><td data-l="部位">星期与年份</td><td data-l="旧 CSS">9</td><td data-l="旧 屏上实际">9.4</td><td data-l="新">9.5</td><td data-l="放大">＋1%</td></tr><tr><td data-l="部位">小时刻度</td><td data-l="旧 CSS">8.2</td><td data-l="旧 屏上实际">8.6</td><td data-l="新">9.5</td><td data-l="放大">＋11%</td></tr><tr><td data-l="部位">块里的事名</td><td data-l="旧 CSS">9.4</td><td data-l="旧 屏上实际">9.9</td><td data-l="新">12.5</td><td data-l="放大">＋27%</td></tr><tr><td data-l="部位">块里的时间</td><td data-l="旧 CSS">8.6</td><td data-l="旧 屏上实际">9</td><td data-l="新">10.5</td><td data-l="放大">＋17%</td></tr><tr><td data-l="部位">页码「第 N 张」</td><td data-l="旧 CSS">8.2</td><td data-l="旧 屏上实际">8.6</td><td data-l="新">9.5</td><td data-l="放大">＋11%</td></tr><tr><td data-l="部位">尺上的年 / 月 / 日</td><td data-l="旧 CSS">8.2</td><td data-l="旧 屏上实际">8.6</td><td data-l="新">9.5</td><td data-l="放大">＋11%</td></tr></tbody></table>
+<h3 id="fy">脉 · 年</h3><p class="said">年份标题 14.4→20，十二个月名 7.8→10.5，点阵跟着放大一档；尺从纸底提上来，与最后一排月对齐。</p>
+<div class="pair"><figure class="ph"><div class="screen"><img src="nian-old.jpg?v=1797706965" alt="脉 · 年 旧"><i class="mk" style="left:51.05%;top:20.20%">址 9</i><i class="mk" style="left:77.42%;top:21.07%">叶 8.8</i><i class="mk" style="left:17.05%;top:23.40%">年 15.1</i><i class="mk" style="left:13.37%;top:25.97%">月 8.2</i><i class="mk" style="left:17.13%;top:78.35%">脚 8</i><i class="mk" style="left:77.68%;top:77.74%">尺 8.8</i></div><figcaption>旧</figcaption></figure><figure class="ph"><div class="screen"><img src="nian-new.jpg?v=1797706965" alt="脉 · 年 新"><i class="mk" style="left:51.03%;top:3.52%">址 9.5</i><i class="mk" style="left:80.76%;top:4.77%">叶 9.5</i><i class="mk" style="left:17.95%;top:6.10%">年 20</i><i class="mk" style="left:10.65%;top:11.05%">月 10.5</i><i class="mk" style="left:14.54%;top:93.04%">脚 9.5</i><i class="mk" style="left:80.90%;top:91.68%">尺 9.5</i></div><figcaption>新</figcaption></figure></div>
+<table class="t small"><thead><tr><th>部位</th><th>旧 · CSS</th><th>旧 · 屏上实际</th><th>新（＝实际）</th><th>放大</th></tr></thead><tbody><tr><td data-l="部位">页头坐标</td><td data-l="旧 CSS">8.6</td><td data-l="旧 屏上实际">9</td><td data-l="新">9.5</td><td data-l="放大">＋5%</td></tr><tr><td data-l="部位">右上「叶隙」</td><td data-l="旧 CSS">8.4</td><td data-l="旧 屏上实际">8.8</td><td data-l="新">9.5</td><td data-l="放大">＋8%</td></tr><tr><td data-l="部位">页标题</td><td data-l="旧 CSS">14.4</td><td data-l="旧 屏上实际">15.1</td><td data-l="新">20</td><td data-l="放大">＋33%</td></tr><tr><td data-l="部位">月份名</td><td data-l="旧 CSS">7.8</td><td data-l="旧 屏上实际">8.2</td><td data-l="新">10.5</td><td data-l="放大">＋28%</td></tr><tr><td data-l="部位">页脚</td><td data-l="旧 CSS">7.6</td><td data-l="旧 屏上实际">8</td><td data-l="新">9.5</td><td data-l="放大">＋19%</td></tr><tr><td data-l="部位">尺上的年 / 月 / 日</td><td data-l="旧 CSS">8.4</td><td data-l="旧 屏上实际">8.8</td><td data-l="新">9.5</td><td data-l="放大">＋8%</td></tr></tbody></table>
+<h3 id="fb">贝</h3><p class="said">金额 38→46，事由 11.2→12.5，账目行距拉开；纸脚与加号贴着内容收口，不再沉到纸底。</p>
+<div class="pair"><figure class="ph"><div class="screen"><img src="bei-old.jpg?v=1797706965" alt="贝 旧"><i class="mk" style="left:23.28%;top:19.93%">址 9</i><i class="mk" style="left:77.42%;top:21.07%">叶 8.8</i><i class="mk" style="left:6.33%;top:29.45%">日 28.3</i><i class="mk" style="left:63.18%;top:25.50%">星 9.6</i><i class="mk" style="left:51.05%;top:31.17%">额 39.8</i><i class="mk" style="left:51.05%;top:36.83%">支 9.9</i><i class="mk" style="left:54.73%;top:41.28%">事 11.7</i><i class="mk" style="left:5.99%;top:43.31%">时 10.3</i><i class="mk" style="left:88.64%;top:41.40%">数 12.6</i><i class="mk" style="left:36.51%;top:75.81%">脚 9.4</i></div><figcaption>旧</figcaption></figure><figure class="ph"><div class="screen"><img src="bei-new.jpg?v=1797706965" alt="贝 新"><i class="mk" style="left:20.37%;top:3.52%">址 9.5</i><i class="mk" style="left:80.76%;top:4.77%">叶 9.5</i><i class="mk" style="left:2.82%;top:15.28%">日 27</i><i class="mk" style="left:73.73%;top:11.32%">星 10.5</i><i class="mk" style="left:51.03%;top:19.79%">额 46</i><i class="mk" style="left:51.03%;top:25.89%">支 10.5</i><i class="mk" style="left:54.72%;top:31.26%">事 12.5</i><i class="mk" style="left:2.82%;top:33.21%">时 10.5</i><i class="mk" style="left:91.59%;top:31.32%">数 14</i><i class="mk" style="left:33.76%;top:92.48%">脚 9.5</i></div><figcaption>新</figcaption></figure></div>
+<table class="t small"><thead><tr><th>部位</th><th>旧 · CSS</th><th>旧 · 屏上实际</th><th>新（＝实际）</th><th>放大</th></tr></thead><tbody><tr><td data-l="部位">页头坐标</td><td data-l="旧 CSS">8.6</td><td data-l="旧 屏上实际">9</td><td data-l="新">9.5</td><td data-l="放大">＋5%</td></tr><tr><td data-l="部位">右上「叶隙」</td><td data-l="旧 CSS">8.4</td><td data-l="旧 屏上实际">8.8</td><td data-l="新">9.5</td><td data-l="放大">＋8%</td></tr><tr><td data-l="部位">日期数字</td><td data-l="旧 CSS">27</td><td data-l="旧 屏上实际">28.3</td><td data-l="新">27</td><td data-l="放大">＋-5%</td></tr><tr><td data-l="部位">星期与年份</td><td data-l="旧 CSS">9.2</td><td data-l="旧 屏上实际">9.6</td><td data-l="新">10.5</td><td data-l="放大">＋9%</td></tr><tr><td data-l="部位">金额</td><td data-l="旧 CSS">38</td><td data-l="旧 屏上实际">39.8</td><td data-l="新">46</td><td data-l="放大">＋16%</td></tr><tr><td data-l="部位">收支与笔数</td><td data-l="旧 CSS">9.4</td><td data-l="旧 屏上实际">9.9</td><td data-l="新">10.5</td><td data-l="放大">＋7%</td></tr><tr><td data-l="部位">账目事由</td><td data-l="旧 CSS">11.2</td><td data-l="旧 屏上实际">11.7</td><td data-l="新">12.5</td><td data-l="放大">＋6%</td></tr><tr><td data-l="部位">时间列</td><td data-l="旧 CSS">9.8</td><td data-l="旧 屏上实际">10.3</td><td data-l="新">10.5</td><td data-l="放大">＋2%</td></tr><tr><td data-l="部位">数额</td><td data-l="旧 CSS">12</td><td data-l="旧 屏上实际">12.6</td><td data-l="新">14</td><td data-l="放大">＋11%</td></tr><tr><td data-l="部位">纸脚「本月 / 今年」</td><td data-l="旧 CSS">9</td><td data-l="旧 屏上实际">9.4</td><td data-l="新">9.5</td><td data-l="放大">＋1%</td></tr></tbody></table>
+<h2 id="zoom">四 · 月页的两处细节</h2>
+<p class="said">20 号那一格：光斑尺寸按规矩锁死（56×48、峰值 .74），只跟着日期整体上移，两条色条落在光斑下沿之外，互不压。月底最后一行（27–31）：最长的条「看完那本旧」在 8px 下占 40px，条宽上限放到 46px（格宽 48.3），不撑破格子、不压到邻列。</p>
+<p class="note">一处要请用户定：纸从 376 宽变成 390 满宽、行高从 74 变成 126 之后，56×48 的光斑在纸上的相对大小比原来小了三成。规矩写的是「参数锁死、不外溢」，所以这版没有动它；若觉得光斑偏小，需要在规矩上另行开口。</p>
+<div class="pair zoom"><figure class="ph"><div class="screen"><img src="zoom-today-old.png?v=1797706965" alt="20 号 旧"></div><figcaption>20 号 · 旧</figcaption></figure>
+<figure class="ph"><div class="screen"><img src="zoom-today-new.png?v=1797706965" alt="20 号 新"></div><figcaption>20 号 · 新</figcaption></figure></div>
+<div class="pair zoom"><figure class="ph"><div class="screen"><img src="zoom-last-old.png?v=1797706965" alt="末行 旧"></div><figcaption>27–31 · 旧</figcaption></figure>
+<figure class="ph"><div class="screen"><img src="zoom-last-new.png?v=1797706965" alt="末行 新"></div><figcaption>27–31 · 新</figcaption></figure></div>
+
+<h2>五 · 可直接抄的参数</h2>
+<p class="said">四页共用这一组，写在页面的 <code>:root</code> 里；下面的骨架全部引用它，任何一页都不再写死百分比。</p>
+<pre class="tokens">:root{
+  /* 纸与骨架（按 390×844 定的固定像素） */
+  --pd:26px;        /* 纸左右边距 */
+  --hd-top:38px;    /* 页头离纸顶 */
+  --hd-h:52px;      /* 页头高：坐标一行 + 标题一行 */
+  --hd-gap:12px;    /* 页头与内容之间 */
+  --wk-h:22px;      /* 星期行（月页） */
+  --ft-gap:14px;    /* 内容与页脚之间 */
+  --ft-h:30px;      /* 页脚高 */
+  --ft-bot:38px;    /* 页脚离纸底 */
+  --c-top:102px;    /* = 38 + 52 + 12 */
+  --c-bot:82px;     /* = 38 + 30 + 14 */
+
+  /* 字号三档 */
+  --fs-1:20px;      /* 一档：页标题（12 月 / 2026） */
+  --fs-1d:15.5px;   /* 一档：日期数字、项目名 */
+  --fs-1t:17.5px;   /* 一档：今天那个数字 */
+  --fs-2:10.5px;    /* 二档：星期、价目备注 */
+  --fs-2b:10px;     /* 二档：农历 / 节气 */
+  --fs-2c:8px;      /* 二档：色条上的名字 */
+  --fs-3:9.5px;     /* 三档：坐标、叶隙、页脚、尺 */
+  --fs-3b:9px;      /* 三档：尺上的提示数字 */
+}
+.sheet{width:100%;height:100%;aspect-ratio:auto;transform:none}</pre>
+
+<p class="note">字号一变，有三处写死在脚本里的常量也要跟着走，否则条的宽度还按旧字号算、字会被截：月页色条的字号表（2/3/4/5 字 → 8 / 7.8 / 7.6 / 7.4）、条宽上限 41 → 46、年份卷的格高 12 → 14；日页年份卷 12 → 14；年页 15 → 22。这一批没有动产品代码，改动清单在这里备查。</p>
+
+<h2>六 · 怎么验</h2>
+<ol>
+<li>手机 390 宽（或浏览器开 390×844 的设备模式）打开这四张「新」。</li>
+<li>看三处：页头是不是一条、日历最后一行与尺之间是不是只剩一道缝、七列有没有换行或挤到邻格。</li>
+<li>手指点 20 号，看是否仍然进得去；光斑有没有盖到色条。</li>
+</ol>
+<p class="foot">这一批只出对照稿：产品代码未改、未提交。窄于 360 时建议把纸边距 26 收到 22、日期 15.5 收到 14.5，其余不动。</p>
+</main></body></html>
