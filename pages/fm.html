@@ -833,7 +833,7 @@ placeGeo();
   /* 三个数字各守一个字，位置不动，只换内容 */
   function place(i){ const l=labs[i]; tip.style.left=(l.offsetLeft+l.offsetWidth/2)+'px'; }
   const labD=document.getElementById('rlday');
-  const M0=0,M1=.50,D0=.56,D1=1;
+  const M0=.09,M1=.53,D0=.56,D1=1;
   let live=null,downX=null,moved=false;
 
   function lastDay(){ return new Date(cur.getFullYear(),cur.getMonth()+1,0).getDate(); }
@@ -848,12 +848,14 @@ placeGeo();
   }
   function at(t){
     if(t<.09) return {zone:'y',v:0,txt:cur.getFullYear()+''};   /* 拖到最左：这一年的年份 */
-    if(t<=.53){
-      const mm=Math.max(1,Math.min(12,Math.round((t-M0)/(M1-M0)*11)+1));
+    if(t<D0){
+      /* 十二个月等分在「月」段里；十二月一直管到日段开始，不提前跳成某一天 */
+      const mm=Math.max(1,Math.min(12,Math.floor((t-M0)/(M1-M0)*12)+1));
       return {zone:'m',v:mm,txt:String(mm)};
     }
     const ld=lastDay();
-    const dd=Math.max(1,Math.min(ld,Math.round((t-D0)/(D1-D0)*(ld-1))+1));
+    /* 日和月一样按等分格子算：日段从 56% 起，第一天也有正常的宽度 */
+    const dd=Math.max(1,Math.min(ld,Math.floor((t-D0)/(D1-D0)*ld)+1));
     return {zone:'d',v:dd,txt:String(dd)};
   }
   function move(e){
@@ -863,7 +865,7 @@ placeGeo();
     live=at(t);
     dot.style.left=(t*100)+'%'; dot.style.opacity=1;
     /* 年 / 月 / 日 三段各钉在各自的字上，不跟手跑 */
-    place(t<.09?0:(t<=.53?1:2));
+    place(t<.09?0:(t<D0?1:2));
     tip.textContent=live.txt; tip.style.opacity=1;
     mark(live.zone);
   }
