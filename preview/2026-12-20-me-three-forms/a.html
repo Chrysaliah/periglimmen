@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我 · 形态一 · 一张写过很多次的纸</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:390px;height:844px;overflow:hidden;background:#F6F0E4}
+  body{font-family:"Noto Serif SC",Georgia,serif;color:rgba(58,52,42,.9);-webkit-font-smoothing:antialiased}
+  .wall{position:fixed;inset:0;background:#F6F0E4 url("../../assets/paper.webp") center/cover no-repeat}
+  .wall::after{content:"";position:absolute;inset:0;box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+  .page{position:absolute;inset:0 0 58px 0;overflow:hidden}
+
+  /* 以前的字：透过来的旧墨，压在今天这张纸下面 */
+  .ghost{position:absolute;left:33px;right:58px;top:88px;bottom:96px;
+    font-size:15px;line-height:33px;letter-spacing:.02em;color:rgba(52,46,36,1);
+    opacity:.075;filter:none;mix-blend-mode:multiply}
+  .ghost p{margin:0 0 33px;transform:rotate(-.18deg)}
+  .ghost p:nth-child(2){transform:rotate(.22deg);margin-left:8px}
+  .ghost p:nth-child(3){transform:rotate(-.1deg);margin-left:-4px}
+
+  /* 行线：被写过很多次，线已经不平了 */
+  .rules{position:absolute;left:33px;right:46px;top:88px;bottom:92px;
+    background:repeating-linear-gradient(to bottom,rgba(58,52,42,.095) 0 .5px,transparent .5px 33px);
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 40px),transparent 100%);
+    mask-image:linear-gradient(to bottom,transparent 0,#000 26px,#000 calc(100% - 40px),transparent 100%)}
+  /* 一道旧的折痕 */
+  .crease{position:absolute;left:0;right:0;top:566px;height:.5px;background:rgba(58,52,42,.085)}
+
+  /* 这叠纸的厚度：右边一层层露出来的纸边 */
+  .stack{position:absolute;right:0;top:70px;bottom:76px;width:20px}
+  .stack i{position:absolute;top:0;bottom:0;width:.5px;background:rgba(70,58,42,.22)}
+  .stack i:nth-child(1){right:3px;opacity:.30}
+  .stack i:nth-child(2){right:5px;opacity:.42}
+  .stack i:nth-child(3){right:7px;opacity:.34}
+  .stack i:nth-child(4){right:9px;opacity:.52}
+  .stack i:nth-child(5){right:11px;opacity:.40}
+  .stack i:nth-child(6){right:13px;opacity:.58}
+  .stack i:nth-child(7){right:15px;opacity:.46}
+  .stack i:nth-child(8){right:17px;opacity:.62}
+  /* 月份：像用铅笔写在纸边上 */
+  .mo{position:absolute;right:22px;font-family:"Noto Serif SC",Georgia,serif;
+    font-size:7.6px;letter-spacing:.14em;color:rgba(58,52,42,.48)}
+  .mo::after{content:"";position:absolute;right:-8px;top:4px;width:7px;height:.5px;background:rgba(58,52,42,.22)}
+
+  /* 底部：一本用旧了的本子，只剩一句自己知道的话 */
+  .note{position:absolute;left:33px;bottom:30px;font-size:8.6px;letter-spacing:.22em;
+    color:rgba(58,52,42,.46)}
+
+  /* 全站底部五入口：透明，跟着纸 */
+  .nav{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:9;
+    display:flex;align-items:center;justify-content:center;gap:44px}
+  .nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
+    color:rgba(58,52,42,.46)}
+  .nav b.on{color:rgba(58,52,42,.90)}
+  .nav svg{width:23px;height:23px;display:block}
+</style>
+</head>
+<body>
+<div class="wall"></div>
+<div class="page">
+  <div class="rules"></div>
+  <div class="ghost">
+    <p>今天把桌子清出来一半，剩下的明天再说。窗台上那盆水养的东西又长了一寸，忘了它叫什么，就先这么放着。</p>
+    <p>下午出去走了一圈，回来的时候天已经暗了。路上想到一句话，没有记，到家就忘了。</p>
+    <p>这一页写得很慢。慢到能听见外面的车过去，又过来。</p>
+  </div>
+  <div class="crease"></div>
+
+  <div class="stack"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  <span class="mo" style="top:150px">三</span>
+  <span class="mo" style="top:322px">六</span>
+  <span class="mo" style="top:494px">九</span>
+  <span class="mo" style="top:666px">十二</span>
+
+  <div class="note">还是这一本</div>
+</div>
+<div class="nav">
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg></b>
+  <b class="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg></b>
+</div>
+</body>
+</html>

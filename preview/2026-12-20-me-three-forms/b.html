@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>我 · 形态二 · 一面只有星的夜空</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;width:390px;height:844px;overflow:hidden;background:#221D18}
+  body{font-family:"Noto Serif SC",Georgia,serif;-webkit-font-smoothing:antialiased}
+  .sky{position:fixed;inset:0;background:#221D18}
+  .sky::after{content:"";position:absolute;inset:0;
+    box-shadow:inset 0 -30px 44px -30px rgba(12,10,8,.55)}
+  .page{position:absolute;inset:0 0 58px 0;overflow:hidden}
+  svg.lines{position:absolute;inset:0;width:100%;height:100%}
+  .dot{position:absolute;border-radius:50%;background:rgba(246,240,228,.82)}
+  .today{position:absolute;width:2.5px;height:2.5px;border-radius:50%;background:rgba(252,247,236,.96)}
+  .today::before,.today::after{content:"";position:absolute;left:50%;top:50%;background:rgba(250,244,232,.55)}
+  .today::before{width:11px;height:.7px;margin:-.35px 0 0 -5.5px}
+  .today::after{width:.7px;height:11px;margin:-5.5px 0 0 -.35px}
+  .ring{position:absolute;width:15px;height:15px;border-radius:50%;border:.4px solid rgba(246,240,228,.18)}
+
+  .nav{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:9;
+    display:flex;align-items:center;justify-content:center;gap:44px}
+  .nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
+    color:rgba(246,240,228,.46)}
+  .nav b.on{color:rgba(252,247,236,.94)}
+  .nav svg{width:23px;height:23px;display:block}
+</style>
+</head>
+<body>
+<div class="sky"></div>
+<div class="page">
+  <svg class="lines" viewBox="0 0 390 786" preserveAspectRatio="none">
+    <g fill="none" stroke="rgba(246,240,228,.10)" stroke-width=".5">
+      <path d="M64 132 L112 108 L158 126 L146 170"/>
+      <path d="M248 88 L286 116 L322 104"/>
+      <path d="M96 512 L128 486 L170 502 L188 542"/>
+      <path d="M268 604 L300 580 L336 596"/>
+    </g>
+  </svg>
+  <div class="today" style="left:295px;top:245px"></div>
+</div>
+<div class="nav">
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg></b>
+  <b class="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg></b>
+</div>
+<script>
+  /* 星的分布：固定种子，每次打开一样；一页写过的一张纸，就是这里的一粒 */
+  (function(){
+    var seed=20261220, page=document.querySelector('.page');
+    function rnd(){ seed=(seed*16807)%2147483647; return seed/2147483647; }
+    for(var i=0;i<94;i++){
+      var x=14+rnd()*362, y=26+rnd()*700;
+      /* 别落在今天那颗星和缩小圈里 */
+      if(Math.hypot(x-296,y-246)<26) continue;
+      if(y>712 && rnd()<0.6) continue;
+      var s=(rnd()<0.82?1:1.6)+rnd()*1.1;
+      var o=(0.16+rnd()*0.58).toFixed(2);
+      var d=document.createElement('span');
+      d.className='dot';
+      d.style.cssText='left:'+x.toFixed(1)+'px;top:'+y.toFixed(1)+'px;width:'+s.toFixed(1)+'px;height:'+s.toFixed(1)+'px;opacity:'+o;
+      page.appendChild(d);
+    }
+  })();
+</script>
+</body>
+</html>
