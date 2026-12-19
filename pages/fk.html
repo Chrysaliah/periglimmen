@@ -45,27 +45,19 @@ body{
   transition:stroke-dashoffset .5s linear}
 .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
 
-/* 时 / 分 / 秒：每一位一根轴，上下拨；时也是两位 */
+/* 时 / 分 / 秒：圆里只有这六位数字和两个冒号，每一位一根轴 */
 .dials{position:relative;display:grid;
-  grid-template-columns:19px 19px 8px 19px 19px 8px 19px 19px;
-  grid-template-rows:38px 12px;row-gap:7px;align-items:start;justify-items:center;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:32px;line-height:1;
+  grid-template-columns:30px 30px 12px 30px 30px 12px 30px 30px;
+  grid-template-rows:57px;align-items:center;justify-items:center;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:48px;line-height:1;
   color:rgba(46,42,34,.94);font-variant-numeric:tabular-nums}
 .dials.done{color:rgba(46,42,34,.70)}
-.dcol{grid-row:1;width:19px;height:38px;overflow:hidden;position:relative;z-index:1;
+.dcol{grid-row:1;width:30px;height:57px;overflow:hidden;position:relative;z-index:1;
   cursor:ns-resize;touch-action:none;-webkit-tap-highlight-color:transparent}
 .dstrip{display:block;position:absolute;left:0;top:0;width:100%;will-change:transform;
   transition:transform 260ms cubic-bezier(.22,.68,.24,1)}
-.dstrip i{display:block;height:38px;line-height:38px;text-align:center;font-style:normal}
-.dsep{grid-row:1;width:8px;text-align:center;line-height:38px;font-size:18px;color:rgba(58,52,42,.66)}
-.dlab{grid-row:2;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.5px;
-  line-height:1;letter-spacing:.14em;text-indent:.14em;color:rgba(58,52,42,.90);white-space:nowrap}
-.dlab.h{grid-column:1/3}
-.dlab.m{grid-column:4/6}
-.dlab.s{grid-column:7/9}
-
-.unit{margin-top:8px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.5px;
-  letter-spacing:.18em;text-indent:.18em;color:rgba(58,52,42,.90)}
+.dstrip i{display:block;height:57px;line-height:57px;text-align:center;font-style:normal}
+.dsep{grid-row:1;width:12px;text-align:center;line-height:57px;font-size:27px;color:rgba(58,52,42,.66)}
 
 /* 到点：只在纸上留一行字，不弹窗、不遮纸 */
 .notice{position:absolute;left:26px;right:26px;top:550px;z-index:7;text-align:center;
@@ -159,9 +151,7 @@ body{
           <div class="dsep">:</div>
           <div class="dcol" data-k="st"><div class="dstrip"></div></div>
           <div class="dcol" data-k="so"><div class="dstrip"></div></div>
-          <span class="dlab h">时</span><span class="dlab m">分</span><span class="dlab s">秒</span>
         </div>
-        <div class="unit" id="unit">一刻 · 15 分</div>
       </div>
     </div>
 
@@ -216,7 +206,7 @@ body{
   function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
   function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
   var el=function(id){ return document.getElementById(id); };
-  var num=el('num'), unit=el('unit'), arc=el('arc'), modes=el('modes'), log=el('log');
+  var num=el('num'), arc=el('arc'), modes=el('modes'), log=el('log');
   var goBtn=el('go'), stopBtn=el('stop');
   var notice=el('notice'), nmsg=el('nmsg'), muteBtn=el('mute');
 
@@ -620,25 +610,12 @@ body{
   function ring(p){
     arc.style.strokeDashoffset=(C*(1-Math.max(0,Math.min(1,p)))).toFixed(2);
   }
-  function tierName(sec){
-    var n='未满一刻', T=[[900,'一刻'],[1800,'半时'],[2700,'三刻'],[3600,'一时']];
-    for(var i=0;i<T.length;i++){ if(sec>=T[i][0]) n=T[i][1]; }
-    return n;
-  }
-  function label(){
-    if(mode!=='down') return tierName(elapsed);
-    var h=Math.floor(total/3600), m=Math.floor(total/60)%60;
-    if(h>0) return h+' 时'+(m? ' '+m+' 分':'');
-    if(total>=60) return tierName(total)+' · '+Math.round(total/60)+' 分';
-    return tierName(total)+' · '+total+' 秒';
-  }
   function seconds(){
     return mode==='down' ? Math.ceil(left-1e-6) : Math.floor(elapsed);
   }
   function show(){
     var s=Math.max(0,seconds());
     if(s!==shown){ shown=s; setClock(s); }
-    unit.textContent=label();
     ring(mode==='down' ? 1-left/total : elapsed/3600);
   }
   function showNotice(late){
@@ -714,8 +691,6 @@ body{
     else{ elapsed=(Date.now()-t0)/1000; }
     run=false; paused=true;
     icons();
-    var rest=Math.round(mode==='down'?total-left:elapsed);
-    unit.textContent='停在这里 · '+(rest<60? rest+' 秒' : Math.round(rest/60)+' 分');
   }
   function finish(done,late){
     if(done && reminded) return;
@@ -734,9 +709,8 @@ body{
     left=total; elapsed=0; shown=-1;
     num.classList.add('done');
     show();
-    unit.textContent=(used>=1? '刻下 '+used+' 分' : label());
     icons();
-    setTimeout(function(){ if(!run&&!paused){ num.classList.remove('done'); unit.textContent=label(); } },2600);
+    setTimeout(function(){ if(!run&&!paused){ num.classList.remove('done'); } },2600);
     if(done){
       if(!reminded){
         reminded=true;
