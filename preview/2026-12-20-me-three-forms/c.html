@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>我 · 形态三 · 一份极简的自我档案</title>
+<title>我 · 形态三 · 以环形为中心</title>
 <link rel="stylesheet" href="../../assets/fonts.css">
 <style>
   *{box-sizing:border-box}
@@ -13,29 +13,56 @@
   .wall::after{content:"";position:absolute;inset:0;box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
   .page{position:absolute;inset:0 0 58px 0}
 
-  .date{position:absolute;left:33px;top:64px;
-    font-family:"Cormorant Garamond",Georgia,serif;font-size:9.6px;letter-spacing:.18em;
-    color:rgba(58,52,42,.42);font-variant-numeric:lining-nums}
-  .rule{position:absolute;left:33px;right:33px;top:96px;height:.5px;background:rgba(58,52,42,.14)}
+  .head{position:absolute;left:33px;right:33px;top:26px;display:flex;justify-content:space-between;align-items:baseline}
+  .head span{font-family:"Cormorant Garamond",Georgia,serif;font-size:8.4px;letter-spacing:.14em;color:rgba(58,52,42,.42)}
+  .head b{font-weight:300;font-size:9.2px;letter-spacing:.2em;color:rgba(58,52,42,.6)}
 
-  /* 档案正文：只有四句，像书的版权页 */
-  .colophon{position:absolute;left:33px;right:48px;top:150px;
-    font-size:13px;line-height:2.42;letter-spacing:.05em;color:rgba(58,52,42,.80)}
-  .colophon p{margin:0 0 26px}
-  .colophon p:last-child{margin-bottom:0}
-  .colophon b{font-weight:400;color:rgba(58,52,42,.92)}
+  .ring{position:absolute;left:83px;top:196px;width:224px;height:224px}
+  .ring svg{display:block;width:224px;height:224px}
+  .ring .pct{position:absolute;left:0;right:0;top:74px;text-align:center;
+    font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:44px;line-height:1;
+    color:rgba(46,42,34,.9);font-variant-numeric:lining-nums;letter-spacing:.01em}
+  .ring .pct em{font-style:normal;font-size:16px;opacity:.5;margin-left:2px}
+  .ring .cap{position:absolute;left:0;right:0;top:128px;text-align:center;
+    font-size:8.4px;font-weight:300;letter-spacing:.2em;color:rgba(58,52,42,.52)}
+  .ring .sub{position:absolute;left:0;right:0;top:146px;text-align:center;
+    font-family:"Cormorant Garamond",Georgia,serif;font-size:9px;letter-spacing:.1em;color:rgba(58,52,42,.44)}
 
-  .act{position:absolute;left:33px;top:452px;
-    font-size:10.6px;letter-spacing:.18em;color:rgba(58,52,42,.72);
-    padding-bottom:5px;border-bottom:.5px solid rgba(58,52,42,.30)}
+  .sat{position:absolute;width:100px;text-align:center}
+  .sat .lab{font-size:8.2px;font-weight:300;letter-spacing:.18em;color:rgba(58,52,42,.5)}
+  .sat .num{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:20px;
+    letter-spacing:.02em;color:rgba(52,46,36,.84);font-variant-numeric:lining-nums;line-height:1.2;margin-top:4px}
+  .sat .num small{font-size:9px;opacity:.55;margin-left:1px}
+  .sat .h{width:19px;height:.5px;background:rgba(58,52,42,.22);margin:6px auto 0}
+  .sat.nw{left:22px;top:150px}
+  .sat.ne{right:22px;top:150px}
+  .sat.sw{left:22px;top:456px}
+  .sat.se{right:22px;top:456px}
 
-  .note{position:absolute;left:33px;right:33px;bottom:34px;
-    font-size:8.2px;letter-spacing:.16em;line-height:1.9;color:rgba(58,52,42,.34)}
+  .week{position:absolute;left:83px;right:83px;top:536px}
+  .week .lab{text-align:center;font-size:8.2px;font-weight:300;letter-spacing:.2em;color:rgba(58,52,42,.5)}
+  .bars{display:flex;align-items:flex-end;justify-content:space-between;height:38px;margin-top:12px}
+  .bars span{display:block;width:12px;background:rgba(58,52,42,.44)}
+  .bars span.zero{background:rgba(58,52,42,.12)}
+  .days{display:flex;justify-content:space-between;margin-top:6px}
+  .days b{width:12px;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;
+    font-size:7px;font-weight:400;letter-spacing:0;color:rgba(58,52,42,.36)}
+
+  .strip{position:absolute;left:83px;right:83px;top:626px;display:flex;align-items:flex-end;gap:2px;height:18px}
+  .strip i{flex:1;background:rgba(58,52,42,.34)}
+  .hclock{position:absolute;left:83px;right:83px;top:648px;display:flex;justify-content:space-between;
+    font-family:"Cormorant Garamond",Georgia,serif;font-size:7px;letter-spacing:.06em;color:rgba(58,52,42,.34)}
+  .wline{position:absolute;left:0;right:0;top:676px;text-align:center;
+    font-size:8.2px;font-weight:300;letter-spacing:.14em;color:rgba(58,52,42,.44)}
+
+  .add{position:absolute;left:0;right:0;top:706px;text-align:center;
+    font-size:9.4px;font-weight:300;letter-spacing:.18em;color:rgba(58,52,42,.6)}
+  .bak{position:absolute;left:33px;bottom:16px;font-size:8px;font-weight:300;letter-spacing:.12em;
+    color:rgba(58,52,42,.34)}
 
   .nav{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:9;
     display:flex;align-items:center;justify-content:center;gap:44px}
-  .nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
-    color:rgba(58,52,42,.46)}
+  .nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;color:rgba(58,52,42,.46)}
   .nav b.on{color:rgba(58,52,42,.90)}
   .nav svg{width:23px;height:23px;display:block}
 </style>
@@ -43,16 +70,40 @@
 <body>
 <div class="wall"></div>
 <div class="page">
-  <div class="date">2026 · 12</div>
-  <div class="rule"></div>
-  <div class="colophon">
-    <p>这个本子从三月开始。</p>
-    <p>纸都留在这台设备上，<br><b>没有别人看得见。</b></p>
-    <p>到现在，还是你自己的一本。</p>
+  <div class="head"><span>2026 · 12</span><b>十二月</b><span>12.01 — 12.20</span></div>
+
+  <div class="sat nw"><div class="lab">习惯</div><div class="num">16<small>/20</small></div><div class="h"></div></div>
+  <div class="sat ne"><div class="lab">专注</div><div class="num">11<small>时</small>20</div><div class="h"></div></div>
+
+  <div class="ring">
+    <svg viewBox="0 0 224 224">
+      <circle cx="112" cy="112" r="86" fill="none" stroke="rgba(58,52,42,.09)" stroke-width="1"/>
+      <circle cx="112" cy="112" r="86" fill="none" stroke="rgba(58,52,42,.58)" stroke-width="1.8"
+        stroke-dasharray="362 540" transform="rotate(-90 112 112)" stroke-linecap="butt"/>
+      <circle cx="195" cy="48" r="2.1" fill="rgba(58,52,42,.62)"/>
+    </svg>
+    <div class="pct">67<em>%</em></div>
+    <div class="cap">计划完成</div>
+    <div class="sub">12 / 18 件</div>
   </div>
-  <div class="act">收好这个本子</div>
-  <div class="note">只在这台设备上 · 换手机之前记得收一次</div>
+
+  <div class="sat sw"><div class="lab">睡眠</div><div class="num">6<small>时</small>58</div><div class="h"></div></div>
+  <div class="sat se"><div class="lab">步数</div><div class="num">7,240</div><div class="h"></div></div>
+
+  <div class="week">
+    <div class="lab">专注 · 这七天</div>
+    <div class="bars" id="bars"></div>
+    <div class="days"><b>一</b><b>二</b><b>三</b><b>四</b><b>五</b><b>六</b><b>日</b></div>
+  </div>
+
+  <div class="strip" id="strip"></div>
+  <div class="hclock"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+  <div class="wline">这个月写下 18,400 字 · 271 张纸</div>
+
+  <div class="add">＋ 加一个模块</div>
+  <div class="bak">收好本子</div>
 </div>
+
 <div class="nav">
   <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg></b>
   <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg></b>
@@ -60,5 +111,16 @@
   <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg></b>
   <b class="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg></b>
 </div>
+
+<script>
+  var focus=[95,40,110,0,135,60,240], max=240;
+  document.getElementById('bars').innerHTML = focus.map(function(v){
+    return '<span class="'+(v?'':'zero')+'" style="height:'+Math.max(1.5,Math.round(v/max*38))+'px"></span>';
+  }).join('');
+  var hours=[0,0,0,0,0,0,1,2,3,4,5,6,8,5,3,2,4,5,6,8,10,12,9,4], hm=12;
+  document.getElementById('strip').innerHTML = hours.map(function(v){
+    return '<i style="height:'+Math.max(1,Math.round(v/hm*18))+'px;opacity:'+(0.16+v/hm*0.48).toFixed(2)+'"></i>';
+  }).join('');
+</script>
 </body>
 </html>
