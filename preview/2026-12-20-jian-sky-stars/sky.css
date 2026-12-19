@@ -85,10 +85,12 @@ body.still{background:#F6F0E4;overflow:hidden}
 body.demo{background:#E8E1D2;overflow-x:hidden}
 .wrap{display:flex;flex-direction:column;align-items:center;padding:22px 0 46px}
 body.still .wrap{padding:0;display:block}
-body.still .stage{width:390px;height:844px;transform:none}
+body.still .stage{width:390px;height:844px}
+body.still .stage .screen{transform:none}
 body.still .controls{display:none}
 body.still .stage .screen{box-shadow:none}
-.stage{position:relative;width:390px;height:844px;transform-origin:top center}
+.stage{position:relative;width:390px;height:844px}
+.stage .screen{transform-origin:top center}
 .stage .screen{box-shadow:0 0 0 .5px rgba(58,52,42,.18),0 18px 46px -22px rgba(46,38,28,.45)}
 .controls{width:min(390px,calc(100vw - 28px));margin-top:18px;
   background:#FBFAF6;border:.5px solid rgba(58,52,42,.22);padding:16px 18px 14px}

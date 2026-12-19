@@ -112,8 +112,16 @@ function typeStars(type){
   if(type==='sticker') return [[-1.35,-.35],[1.35,.35]];
   return [[0,0]];
 }
+function hash3(a,b,c){
+  var s=(a*372+b*31+c*7)%233280;
+  s=(s*9301+49297)%233280;
+  return s/233280;
+}
 function addDay(y,m,d,list,fade){
   var p=dayPoint(y,m,d);
+  /* 一天一小片：中心略有偏移，星区不会排成一条机械的线 */
+  p.x+=(hash3(y,m,d)-.5)*8;
+  p.y+=(hash3(m,d,y)-.5)*6;
   var n=list.length,cap=(n<=4?1:Math.max(.60,Math.pow(4/n,.42)))*(fade==null?1:fade);
   var key=y+'-'+m+'-'+d;
   var day={key:key,n:n,cap:cap,x:p.x,y:p.y,list:list};
@@ -125,7 +133,7 @@ function addDay(y,m,d,list,fade){
     typeStars(e.type).forEach(function(o,k){
       var st={
         x:cx+o[0],y:cy+o[1],
-        r:e.type==='text'?.94:.78,
+        r:e.type==='text'?.88:.74,
         a:cap*(i===0?1:.94),
         mood:e.mood,type:e.type,day:day,fall:null
       };
@@ -183,13 +191,13 @@ function skyAt(h){
   var k=smooth(Math.max(0,Math.min(1,(h-A[0])/Math.max(.001,B[0]-A[0]))));
   return {top:mix(A[1],B[1],k),mid:mix(A[2],B[2],k),bot:mix(A[3],B[3],k)};
 }
-/* 星在白天不藏，只是很淡：正午约一成，入夜满 */
+/* 星在白天不藏，只是很淡：正午约六个点，入夜才满 */
 function starVis(h){
   if(h<4.6) return 1;
-  if(h<6.4) return 1-.88*smooth((h-4.6)/1.8);
-  if(h<16.6) return .12;
-  if(h<18.4) return .12+.50*smooth((h-16.6)/1.8);
-  if(h<19.6) return .62+.38*smooth((h-18.4)/1.2);
+  if(h<6.4) return 1-.94*smooth((h-4.6)/1.8);
+  if(h<16.6) return .06;
+  if(h<18.4) return .06+.22*smooth((h-16.6)/1.8);
+  if(h<19.6) return .28+.72*smooth((h-18.4)/1.2);
   return 1;
 }
 
@@ -202,7 +210,7 @@ var time=START, playing=false;
 
 function draw(now){
   var pal=skyAt(time),vis=starVis(time);
-  var night=Math.max(0,Math.min(1,(vis-.18)/.32));
+  var night=Math.max(0,Math.min(1,(vis-.06)/.22));
   var sc=mix([57,63,74],[247,241,224],smooth(night));
 
   var g=ctx.createLinearGradient(0,0,0,H);
@@ -274,7 +282,7 @@ function need(){
     if(blink||playing||falling) need();
   });
 }
-var falling=false;
+var falling=false,lastMood='平静';
 
 /* ---------- 纸上的心情行 ---------- */
 var moodEls=[].slice.call(document.querySelectorAll('.moods b'));
@@ -312,6 +320,8 @@ function animateTime(to,ms){
     time=from+(to-from)*smooth(k);
     var c=document.getElementById('clock');
     if(c)c.textContent=hhmm(time);
+    var sl0=document.getElementById('time');
+    if(sl0)sl0.value=String(time);
     draw(t);
     if(k<1)requestAnimationFrame(step);
     else{playing=false;setTime(to,false);}
@@ -320,20 +330,19 @@ function animateTime(to,ms){
 function addStar(){
   var idx=todayDay.list.length;
   var e={mood:MOODS[idx%4],type:TYPES[idx%3],tm:'',tag:''};
-  var p=dayPoint(TODAY.y,TODAY.m,TODAY.d);
   var n=idx+1,cap=n<=4?1:Math.max(.60,Math.pow(4/n,.42));
   var ang=idx*2.399963+(TODAY.m*3+TODAY.d)*.72;
   var rad=idx===0?0:Math.min(3.8,.92*Math.sqrt(idx));
-  var cx=p.x+Math.cos(ang)*rad,cy=p.y+Math.sin(ang)*rad*.85;
+  var cx=todayDay.x+Math.cos(ang)*rad,cy=todayDay.y+Math.sin(ang)*rad*.85;
   var born=performance.now();
   typeStars(e.type).forEach(function(o){
-    var st={x:cx+o[0],y:cy+o[1],r:e.type==='text'?.94:.78,a:cap,
+    var st={x:cx+o[0],y:cy+o[1],r:e.type==='text'?.88:.74,a:cap,
             mood:e.mood,type:e.type,day:todayDay,
             fall:{t:born,dur:620}};
     todayDay.stars.push(st);stars.push(st);
   });
   todayDay.list.push(e);todayDay.n++;
-  todayDay.cap=cap;
+  todayDay.cap=cap;lastMood=e.mood;
   falling=true;setTimeout(function(){falling=false;},700);
   var note=document.getElementById('note');
   if(note)note.textContent='刚落下：'+(e.type==='photo'?'一张照片':e.type==='sticker'?'一张贴纸':'一段字');
@@ -355,20 +364,23 @@ if(DEMO){
   if(add)add.addEventListener('click',function(){ addStar(); });
   if(play)play.addEventListener('click',function(){
     if(playing)return;
-    setTime(7.4,true);addStar(); /* 先落一颗，天亮了也看得见 */
-    setTimeout(function(){animateTime(18.1,1900);},700);
-    setTimeout(function(){addStar();},2800);
-    setTimeout(function(){setTime(22.66,true);},3300);
-    setTimeout(function(){blink={mood:'平静',start:performance.now(),dur:1250};need();},4200);
+    setTime(9.33,true);
+    setTimeout(function(){animateTime(18.1,1700);},650);
+    setTimeout(function(){addStar();},2550);
+    setTimeout(function(){animateTime(22.66,1200);},3150);
+    setTimeout(function(){blink={mood:lastMood,start:performance.now(),dur:1250};need();},4550);
   });
   setTime(START,false);
   need();
 
   /* 窄屏时把整块等比缩小，390 的排版不变 */
   function fit(){
-    var wrap=document.querySelector('.wrap'),stage=document.querySelector('.stage');
-    var s=Math.min(1,(window.innerWidth-16)/390);
-    stage.style.transform='scale('+s+')';
+    var wrap=document.querySelector('.wrap'),stage=document.querySelector('.stage'),
+        sc=stage.querySelector('.screen');
+    var vw=window.innerWidth,vh=window.innerHeight;
+    var s=vw>700?1:Math.min((vw-16)/390,(vh-250)/844);
+    s=Math.max(.56,Math.min(1,s));
+    sc.style.transform='scale('+s+')';
     stage.style.height=(844*s)+'px';
     if(wrap)wrap.style.paddingTop=(s<1?12:22)+'px';
   }
