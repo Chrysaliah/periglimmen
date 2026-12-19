@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>叶隙 · 刻：底稿收口（预览 2026-12-20）</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{font-family:"Noto Serif SC","Songti SC",Georgia,serif;-webkit-text-size-adjust:100%}
+  main{box-sizing:border-box;width:100%;max-width:900px;margin:0 auto;padding:28px 20px 54px}
+
+  h1{margin:0 0 6px;font-weight:400;font-size:18px;line-height:1.6;letter-spacing:.04em}
+  .sub{margin:0 0 14px;font-size:12.5px;font-weight:300;line-height:1.9;letter-spacing:.03em;color:rgba(34,34,34,.56)}
+  .lead{margin:0;font-size:13px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.86)}
+
+  .facts{margin:16px 0 0;padding:13px 0 15px;border-top:1px solid rgba(34,34,34,.16);
+    border-bottom:1px solid rgba(34,34,34,.16);
+    font-size:12px;font-weight:300;line-height:2;letter-spacing:.03em;color:rgba(34,34,34,.7)}
+  .facts b{font-weight:400;color:rgba(34,34,34,.9)}
+
+  .group{margin:14px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:28px 24px}
+  figure{margin:0;width:390px;max-width:100%}
+  figure a{display:block;line-height:0}
+  figure img{display:block;width:100%;height:auto;border:1px solid rgba(34,34,34,.16);background:#F6F0E4}
+  figcaption{margin-top:8px}
+  figcaption b{display:block;font-weight:400;font-size:12.5px;letter-spacing:.1em;color:rgba(34,34,34,.82)}
+  figcaption span{display:block;margin-top:3px;font-size:11.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;color:rgba(34,34,34,.6)}
+
+  h2{margin:34px 0 8px;font-weight:400;font-size:13px;letter-spacing:.18em;color:rgba(34,34,34,.82)}
+  p{margin:0 0 9px;font-size:12.5px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.72)}
+  ul{margin:0 0 9px;padding-left:18px}
+  li{font-size:12.5px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.72)}
+  .note{font-size:12px;color:rgba(34,34,34,.56)}
+  .foot{margin:34px 0 0;padding-top:14px;border-top:1px solid rgba(34,34,34,.16);
+    font-size:12px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.7)}
+  .foot span{display:block;margin-top:6px;color:rgba(34,34,34,.46)}
+
+  @media (max-width:820px){
+    main{padding:22px 14px 42px}
+    .group{gap:24px 14px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>刻：圆放大一档，去掉两行字</h1>
+  <p class="sub">预览 · 2026-12-20 · 只动 pages/fk.html</p>
+
+  <p class="lead">在上一版底稿（时 / 分 / 秒三列滚轴）上只做三处：空态那句「今天还没刻过」删掉，不留占位；计时圆从 150 放到 196，下方的正倒计时、四档、两个符号按新高度整排下移，圆与三列重新居中；「今日 X 刻 X 分」那一行连同取数一起收掉，底下不留空白条。滚轴、联动、状态机、数据一个字没动。</p>
+
+  <div class="facts">
+    <b>圆：</b>直径 150 → 196（大 46），弧的周长常量与圆心不变，线宽按比例回落到一样粗细。<br>
+    <b>版面：</b>页头 38 起 52 高不动；正 / 倒 320、四档 366、两个符号 428、到点那行 484、今日记录 502 起；纸底留 38。<br>
+    <b>删掉：</b>空态「今天还没刻过」（含占位元素与它的补位逻辑）、页脚「今日 X 刻 · X 分」（含合计取数）。<br>
+    <b>不动：</b>时一位、分秒各两位的数字滚轴（逐位拖、跟手、吸位）、四档联动、计时状态机、<code>yexike_v1</code>、纸色边影、导航透明。
+  </div>
+
+  <h2>改前对照</h2>
+  <div class="group">
+    <figure>
+      <a href="before.png"><img src="before.png" alt="改前（底稿）"></a>
+      <figcaption><b>改前 · 底稿</b><span>圆 150；记录区一空就写「今天还没刻过」（上框）；纸底一行「今日 0 刻 · 0 分」（下框）。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="1-default.png"><img src="1-default.png" alt="改后默认态"></a>
+      <figcaption><b>改后 · 默认态</b><span>圆 196，红虚线是这一轮放大的那一圈；两处字都没了，记录区空着就是空着。</span></figcaption>
+    </figure>
+  </div>
+
+  <h2>四个状态（390×844 视口，2× 输出）</h2>
+  <div class="group">
+    <figure>
+      <a href="1-default.png"><img src="1-default.png" alt="默认态"></a>
+      <figcaption><b>1 · 默认态</b><span>进页停在 0:15:00，一刻选中；圆内三列整块仍在圆心，上下各留得开。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="2-hour.png"><img src="2-hour.png" alt="拨时"></a>
+      <figcaption><b>2 · 拨时</b><span>时位单独往上拨两格到 2，只有这一位动；圆内 2:15:00，四档自动退选。红框圈住时位。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="3-minute.png"><img src="3-minute.png" alt="拨分"></a>
+      <figcaption><b>3 · 拨分</b><span>分十位 1 → 4，圆内 0:45:00；三刻自动亮起。红框圈住分位两列。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="4-run.png"><img src="4-run.png" alt="开跑"></a>
+      <figcaption><b>4 · 开跑</b><span>拨到 1 分钟起跑，28 秒后剩 0:00:32，弧走掉四成七；开始变暂停，停可用。</span></figcaption>
+    </figure>
+  </div>
+
+  <h2>这轮怎么验的</h2>
+  <ul>
+    <li>390×844、2×、真实触摸：时、分、秒逐位往上 / 往下拨，松手吸到整位；四档逐一点，三列跟着滚到 15 / 30 / 45 / 60 并把秒归零。</li>
+    <li>拨到 1 分钟开跑，跑完落一条「04:38 — 04:39 · 1 分」，写进 <code>yexike_v1</code>，结构与之前一致；到点那行字正常出现。</li>
+    <li>长按那一条 → 删掉 → 撤回窗口过后，记录区完全空白，没有「今天还没刻过」也没有任何占位。</li>
+    <li>全程无脚本报错；按真机 iframe 高度 390×786 复核，记录区到 748 止，不压底部五入口。</li>
+  </ul>
+  <p class="note">未验：iOS 真机的软键盘、安全区、添加到主屏幕（云端没有 WebKit）；五页整页回归与上线前那一遍留到发布前跑。</p>
+
+  <p class="foot">改动文件：pages/fk.html。预览页不读写 localStorage、不注册 Service Worker、页内 noindex。
+    <span>本轮只出预览，未推 main、未打标签。五张图都是 390×844 视口按 2× 输出，红虚线圈的是这轮动过的地方。</span>
+  </p>
+</main>
+</body>
+</html>
