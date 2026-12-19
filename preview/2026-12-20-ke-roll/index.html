@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex,nofollow">
-<title>叶隙 · 刻：三列滚轴（预览 2026-12-20）</title>
+<title>叶隙 · 刻：圆 180 + 三列滚轴（预览 2026-12-20）</title>
 <link rel="stylesheet" href="../../assets/fonts.css">
 <style>
   html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
@@ -45,27 +45,27 @@
 </head>
 <body>
 <main>
-  <h1>刻：时、分、秒三列滚轴</h1>
+  <h1>刻：圆 180，三列滚轴保留，删掉空态与今日合计</h1>
   <p class="sub">预览 · 2026-12-20 · 只动 pages/fk.html</p>
 
-  <p class="lead">计时圆里的数字改成「三列滚轴」：时、分、秒各一列，十位与个位分开，每一位单独一根；拨动只改这一位，松手吸到整位，用一道细墨横线标出当前位。它既是显示也是设定，四个快捷档保留，点了三列滚到对应数字。同一页里把版面并到月、日、年、贝的骨架，字统一提到正文墨色，计时圆从 168 收到 150。</p>
+  <p class="lead">这一版在你确认的滚轴页上再改三处：删掉「今天还没刻过」空态，删掉「今日 X 刻 X 分」页脚（连取数一起收掉），计时圆从这版的 150 放到 180（比正式版的 168 再大 12）。三列滚轴保持不动：时一位、分秒各两位，每一位单独拖、单独吸附。两句删完后，圆、正/倒、四档、开始/停这一组在页头与记录区之间重新居中；记录区落到纸底 38，不留页脚空条。</p>
 
   <div class="facts">
-    <b>版面：</b>纸边距 26；页头 38 起、52 高；页脚 30 高、离纸底 38；四个档名在上、数字在下，四列等宽。<br>
-    <b>墨色：</b>正文、档名、页脚、空态都提到 .86–.99，没有浅灰小字；右上「叶隙」一行横排，不换行。<br>
-    <b>滚轴：</b>时 0–9，分两位、秒两位，每一位 0–9；上下拖跟手，松手对齐整位，不回弹过头；选中只有一道细墨横线。<br>
-    <b>不动：</b>纸色、边影、导航透明、计时逻辑、<code>yexike_v1</code> 的数据结构。
+    <b>版面：</b>纸边距 26；页头 38 起、52 高；圆 180（比原来 168 再大 12），圆上离页头 26、圆下离正/倒 12；四档在 356，开始/停 430；记录区 500 到纸底 38。<br>
+    <b>删：</b>空态「今天还没刻过」整块删掉，不留占位；页脚「今日 X 刻 · X 分」连同统计一起删掉。<br>
+    <b>留：</b>三列滚轴、四档、圆内刻度、计时逻辑、<code>yexike_v1</code>；墨色仍是 .86–.99，右上「叶隙」一行。<br>
+    <b>不动：</b>纸色、边影、导航透明、计时逻辑与数据结构。
   </div>
 
   <h2>整页对照</h2>
   <div class="group">
     <figure>
       <a href="before.png"><img src="before.png" alt="刻页改前"></a>
-      <figcaption><b>改前</b><span>圆 168，字偏淡；没有时；四档名字与数字都小，选中只有一道很浅的线。</span></figcaption>
+      <figcaption><b>改前</b><span>圆 168，字偏淡；没有时；下面有「今天还没刻过」，纸底有「今日 0 刻 · 0 分」。</span></figcaption>
     </figure>
     <figure>
       <a href="1-default.png"><img src="1-default.png" alt="刻页改后默认态"></a>
-      <figcaption><b>改后 · 默认态</b><span>圆收到 150；圆内就是三列滚轴（时 / 分 / 秒），停在 0:15:00；再下面四档。</span></figcaption>
+      <figcaption><b>改后 · 默认态</b><span>圆 180；两处文字都没了；记录区一直落到纸底，没记录就是空纸。</span></figcaption>
     </figure>
   </div>
 
@@ -73,32 +73,32 @@
   <div class="group">
     <figure>
       <a href="1-default.png"><img src="1-default.png" alt="默认态"></a>
-      <figcaption><b>1 · 默认态</b><span>进页停在 0:15:00，一刻选中。红圈两处：圆里改成可拨的时 / 分 / 秒三列、右上「叶隙」一行。</span></figcaption>
+      <figcaption><b>1 · 默认态</b><span>进页 0:15:00，一刻亮；圆 180，圆里仍是时 / 分 / 秒三列；空态与页脚已删。虚线圈圆与「叶隙」。</span></figcaption>
     </figure>
     <figure>
       <a href="2-hour.png"><img src="2-hour.png" alt="拨时"></a>
-      <figcaption><b>2 · 拨时</b><span>时轮从 0 拨到 2，只有时这一位动；圆内跟到 2:15:00，四档自动退选。红框圈住时位。</span></figcaption>
+      <figcaption><b>2 · 拨时</b><span>时轮 0 拨到 2，只动这一位；圆里 2:15:00，四档退选。虚线圈时位。</span></figcaption>
     </figure>
     <figure>
       <a href="3-minute.png"><img src="3-minute.png" alt="拨分"></a>
-      <figcaption><b>3 · 拨分</b><span>分轮拨到 45，圆内 0:45:00；三刻自动亮起，底下仍然是那道细线。红框圈住分位两列。</span></figcaption>
+      <figcaption><b>3 · 拨分</b><span>分轮拨到 45，圆里 0:45:00；三刻亮起。虚线圈分位两位。</span></figcaption>
     </figure>
     <figure>
       <a href="4-run.png"><img src="4-run.png" alt="开跑"></a>
-      <figcaption><b>4 · 开跑</b><span>拨到 1 分钟起跑，25 秒后圆内 0:00:35，弧走掉四成；开始变暂停，停可用。圈住圆与暂停键。</span></figcaption>
+      <figcaption><b>4 · 开跑</b><span>1 分钟起跑，25 秒后剩 0:00:35，弧走四成；开始变暂停。虚线圈圆与暂停。</span></figcaption>
     </figure>
   </div>
 
   <h2>这轮怎么验的</h2>
   <ul>
-    <li>390×844、2×：三列逐位拨动（时、分、秒各拨一次），圆内跟着变；四个快捷档点了三列滚到对应数字，选中横线跟着走。</li>
-    <li>开始、暂停、继续、停；1 分钟到点落一条记录，今日合计从 0 变 1，空态退场。</li>
-    <li>右上「叶隙」一行；页脚落在纸底 38；整页没有浅灰小字。</li>
+    <li>390×844、2×：时 / 分 / 秒逐位拨动，圆里跟着变；四档点了三列滚到对应数字。</li>
+    <li>删掉最后一条记录后，记录区为空，不再冒出「今天还没刻过」；页脚也不存在。</li>
+    <li>1 分钟到点落一条记录；圆 180，离页头 26、离正/倒 12，不碰四档，页面无报错。</li>
   </ul>
-  <p class="note">未验：iOS 真机的软键盘、安全区、添加到主屏幕（云端没有 WebKit）；五页回归与上线前那一遍等发布前再跑。</p>
+  <p class="note">未验：iOS 真机的软键盘、安全区、添加到主屏幕（云端没有 WebKit）；五页切换冒烟已过；上线前那一遍完整回归等发布前再跑。</p>
 
   <p class="foot">改动文件：pages/fk.html。预览页不读写 localStorage、不注册 Service Worker、页内 noindex。
-    <span>本轮只出预览，未推 main、未打标签。四张状态图都是 390×844 视口按 2× 输出，红圈是这轮动过的地方。</span>
+    <span>本轮只出预览，未推 main、未打标签。四张状态图都是 390×844 视口按 2× 输出，虚线圈是这轮动过的地方。</span>
   </p>
 </main>
 </body>
