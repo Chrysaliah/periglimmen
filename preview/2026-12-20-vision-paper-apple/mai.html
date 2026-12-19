@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>纸与天 · 脉的月</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="base.css">
+<style>
+  .sheet{top:0;bottom:0;z-index:1}
+
+  .eyebrow{position:absolute;left:33px;top:54px;z-index:5;
+    font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:11px;
+    letter-spacing:.2em;color:rgba(58,52,42,.46);font-variant-numeric:lining-nums}
+  .ttl{position:absolute;left:33px;top:74px;z-index:5;margin:0;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:33px;line-height:42px;
+    letter-spacing:.10em;color:rgba(46,42,34,.92)}
+  .todaybtn{position:absolute;right:33px;top:80px;z-index:5;
+    font-size:13px;letter-spacing:.06em;color:var(--accent);
+    transition:opacity .15s ease}
+  .todaybtn:active{opacity:.5}
+
+  .wk{position:absolute;left:33px;right:33px;top:148px;z-index:5;display:flex;height:14px}
+  .wk span{flex:1;text-align:center;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
+    font-size:8px;line-height:14px;letter-spacing:.08em;color:rgba(58,52,42,.60)}
+  .hair{position:absolute;left:33px;right:33px;top:170px;height:.5px;z-index:5;
+    background:rgba(58,52,42,.13)}
+
+  .grid{position:absolute;left:33px;right:33px;top:186px;z-index:5;display:flex;flex-direction:column}
+  .wrow{display:flex;height:72px}
+  .cell{flex:1;position:relative;min-width:0}
+  .dt{position:absolute;left:0;right:0;top:8px;height:20px;line-height:20px;text-align:center;
+    font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:15px;
+    letter-spacing:.02em;color:rgba(66,55,42,.80);font-variant-numeric:lining-nums}
+  .ln{position:absolute;left:0;right:0;top:31px;height:10px;line-height:10px;text-align:center;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7px;
+    letter-spacing:.02em;color:rgba(88,76,58,.56)}
+  .cell.term .ln{letter-spacing:.06em;color:rgba(96,84,66,.62)}
+  .dots{position:absolute;left:0;right:0;top:46px;height:4px;display:flex;
+    align-items:center;justify-content:center;gap:4px}
+  .dots i{width:3px;height:3px;border-radius:50%;background:rgba(58,52,42,.34);display:block}
+
+  /* 今天：全页唯一的强调色 */
+  .cell.today{z-index:2}
+  .cell.today::before{content:"";position:absolute;left:50%;top:2px;width:32px;height:32px;
+    margin-left:-16px;border-radius:50%;background:var(--accent)}
+  .cell.today .dt{color:#FBF4E6;top:8px}
+  .cell.today .ln{top:37px;color:rgba(58,52,42,.54)}
+  .cell.today .dots{top:50px}
+  .cell.today .dots i{background:rgba(58,52,42,.38)}
+
+  .foot{position:absolute;left:33px;right:33px;top:582px;z-index:5;
+    border-top:.5px solid rgba(58,52,42,.13);padding-top:14px;
+    font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:11.5px;
+    letter-spacing:.08em;color:rgba(58,52,42,.54)}
+  .foot b{font-weight:400;color:rgba(58,52,42,.86);font-variant-numeric:lining-nums}
+
+  .brand{position:absolute;right:18px;bottom:96px;z-index:6;writing-mode:vertical-rl;
+    text-orientation:upright;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
+    font-size:7px;letter-spacing:.26em;line-height:1.4;color:rgba(58,52,42,.30)}
+</style>
+</head>
+<body>
+<div class="phone">
+  <div class="sheet"></div>
+
+  <div class="eyebrow rise">2026</div>
+  <h1 class="ttl rise">12 月</h1>
+  <span class="todaybtn rise d1">今天</span>
+
+  <div class="wk rise d2"><span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span></div>
+  <div class="hair"></div>
+
+  <div class="grid rise d2">
+      <div class="wrow"><div class="cell"></div><div class="cell"></div><div class="cell"><span class="dt">1</span><span class="ln">廿三</span><span class="dots"><i></i></span></div><div class="cell"><span class="dt">2</span><span class="ln">廿四</span><span class="dots"><i></i></span></div><div class="cell"><span class="dt">3</span><span class="ln">廿五</span><span class="dots"><i></i><i></i></span></div><div class="cell"><span class="dt">4</span><span class="ln">廿六</span></div><div class="cell"><span class="dt">5</span><span class="ln">廿七</span><span class="dots"><i></i></span></div></div>
+      <div class="wrow"><div class="cell"><span class="dt">6</span><span class="ln">廿八</span><span class="dots"><i></i></span></div><div class="cell term"><span class="dt">7</span><span class="ln">大雪</span><span class="dots"><i></i></span></div><div class="cell"><span class="dt">8</span><span class="ln">三十</span><span class="dots"><i></i></span></div><div class="cell"><span class="dt">9</span><span class="ln">冬月</span><span class="dots"><i></i></span></div><div class="cell"><span class="dt">10</span><span class="ln">初二</span><span class="dots"><i></i><i></i></span></div><div class="cell"><span class="dt">11</span><span class="ln">初三</span></div><div class="cell"><span class="dt">12</span><span class="ln">初四</span><span class="dots"><i></i></span></div></div>
+      <div class="wrow"><div class="cell"><span class="dt">13</span><span class="ln">初五</span><span class="dots"><i></i></span></div><div class="cell"><span class="dt">14</span><span class="ln">初六</span><span class="dots"><i></i></span></div><div class="cell"><span class="dt">15</span><span class="ln">初七</span><span class="dots"><i></i><i></i></span></div><div class="cell"><span class="dt">16</span><span class="ln">初八</span></div><div class="cell"><span class="dt">17</span><span class="ln">初九</span><span class="dots"><i></i></span></div><div class="cell"><span class="dt">18</span><span class="ln">初十</span><span class="dots"><i></i><i></i></span></div><div class="cell"><span class="dt">19</span><span class="ln">十一</span><span class="dots"><i></i></span></div></div>
+      <div class="wrow"><div class="cell today"><span class="dt">20</span><span class="ln">十二</span><span class="dots"><i></i><i></i></span></div><div class="cell"><span class="dt">21</span><span class="ln">十三</span></div><div class="cell term"><span class="dt">22</span><span class="ln">冬至</span></div><div class="cell"><span class="dt">23</span><span class="ln">十五</span></div><div class="cell"><span class="dt">24</span><span class="ln">十六</span></div><div class="cell"><span class="dt">25</span><span class="ln">十七</span></div><div class="cell"><span class="dt">26</span><span class="ln">十八</span></div></div>
+      <div class="wrow"><div class="cell"><span class="dt">27</span><span class="ln">十九</span></div><div class="cell"><span class="dt">28</span><span class="ln">二十</span></div><div class="cell"><span class="dt">29</span><span class="ln">廿一</span></div><div class="cell"><span class="dt">30</span><span class="ln">廿二</span></div><div class="cell"><span class="dt">31</span><span class="ln">廿三</span></div><div class="cell"></div><div class="cell"></div></div>
+  </div>
+
+  <div class="foot rise d2">这个月，记了 <b>17</b> 天</div>
+
+  <div class="brand">叶隙</div>
+
+  <nav class="nav">
+    <a><svg viewBox="0 0 24 24"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg></a>
+    <a class="on"><svg viewBox="0 0 24 24"><rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg></a>
+    <a><svg viewBox="0 0 24 24"><circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/></svg></a>
+    <a><svg viewBox="0 0 24 24"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg></a>
+    <a><svg viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg></a>
+  </nav>
+  <div class="homebar"></div>
+</div>
+</body>
+</html>
