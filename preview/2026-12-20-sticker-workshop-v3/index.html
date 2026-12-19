@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>贴纸 · INS 风（四组 20 枚）</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{background:#FBFAF6;color:#222;font-family:"Noto Serif SC",Georgia,serif;font-weight:300}
+  .doc{max-width:1160px;margin:0 auto;padding:44px 30px 70px}
+  .k{font-size:10px;letter-spacing:.26em;color:rgba(58,52,42,.44)}
+  h1{margin:14px 0 0;font-weight:300;font-size:29px;letter-spacing:.12em}
+  .lead{margin:12px 0 0;max-width:700px;font-size:13px;line-height:2;color:rgba(58,52,42,.74)}
+  .meta{margin-top:10px;font-size:10px;letter-spacing:.12em;color:rgba(58,52,42,.38)}
+  .grp{display:flex;gap:30px;align-items:center;padding:26px 0 22px;border-top:.5px solid rgba(58,52,42,.16)}
+  .grp:first-of-type{margin-top:28px}
+  .ghead{width:96px;flex:none}
+  .ghead b{display:block;font-weight:400;font-size:14px;letter-spacing:.18em}
+  .ghead span{display:block;margin-top:7px;font-size:9px;letter-spacing:.1em;color:rgba(58,52,42,.42)}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .stk{margin:0;width:150px}
+  .stk-svg{display:block;width:100%;height:auto;filter:drop-shadow(0 1px 2px rgba(60,48,36,.16))}
+  .stk figcaption{margin-top:7px;text-align:center;font-size:10px;letter-spacing:.08em;color:rgba(58,52,42,.55)}
+  .scale{margin-top:34px;border-top:.5px solid rgba(58,52,42,.16);padding-top:22px}
+  .scale h2{margin:0;font-weight:400;font-size:13px;letter-spacing:.16em}
+  .scale p{margin:8px 0 0;font-size:11px;line-height:1.9;color:rgba(58,52,42,.50)}
+  .small{display:flex;gap:12px;flex-wrap:wrap;margin-top:16px;padding:16px;background:#F6F0E4}
+  .small .stk{width:56px}
+  .small figcaption{display:none}
+  .onpaper{display:flex;gap:28px;align-items:flex-start;margin-top:30px;flex-wrap:wrap}
+  .paper{position:relative;width:390px;height:300px;flex:none;background:#F6F0E4;overflow:hidden;
+    outline:.5px solid rgba(58,52,42,.16)}
+  .paper::before{content:"";position:absolute;inset:0;background:url("../../assets/paper.webp") center/cover no-repeat;opacity:.5}
+  .paper .dt{position:absolute;left:26px;top:22px;font-family:"Cormorant Garamond",Georgia,serif;font-size:28px;color:rgba(58,52,42,.78)}
+  .paper .tx{position:absolute;left:26px;right:26px;top:78px;font-size:12px;line-height:25px;color:rgba(46,42,34,.76)}
+  .paper .p1{position:absolute;right:26px;top:26px;width:96px}
+  .paper .p2{position:absolute;left:30px;bottom:24px;width:88px}
+  .paper .stk{width:100%}
+  .onpaper .txt{flex:1;min-width:280px;font-size:12px;line-height:2;color:rgba(58,52,42,.64)}
+  .onpaper .txt b{display:block;font-weight:400;font-size:13px;letter-spacing:.14em;color:rgba(58,52,42,.84);margin-bottom:9px}
+  @media(max-width:760px){
+    .doc{padding:30px 16px 50px}
+    h1{font-size:24px}
+    .grp{flex-direction:column;align-items:flex-start;gap:12px}
+    .ghead{width:auto}
+    .row{gap:10px}
+    .stk{width:calc((100% - 20px)/3)}
+    .small .stk{width:48px}
+    .paper{width:100%;max-width:390px}
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <pattern id="grain" width="11" height="11" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="3" r=".45" fill="rgba(74,64,56,.07)"/>
+      <circle cx="6.5" cy="7.5" r=".38" fill="rgba(74,64,56,.06)"/>
+      <circle cx="8.6" cy="1.6" r=".3" fill="rgba(74,64,56,.05)"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="doc">
+  <div class="k">叶隙 · 贴纸第三稿</div>
+  <h1>贴纸 · INS 风</h1>
+  <p class="lead">干净的模切边，一圈白边，整张揭下来就能贴。四组各五枚：吃的、桌上小物、窗外、路上。</p>
+  <div class="meta">2026.12.20　预览，未动产品代码</div>
+
+  <div id="groups"></div>
+
+  <section class="scale">
+    <h2>真实大小</h2>
+    <p>进到笺里大约就这么大（56px）。这一行能认出是什么，才算过关。</p>
+    <div class="small" id="small"></div>
+  </section>
+
+  <section class="onpaper">
+    <div class="paper">
+      <div class="dt">12.20</div>
+      <div class="tx">醒得早，窗上有一层薄薄的雾。<br>烧水的时候，听见楼下有人在扫地。</div>
+      <div class="p1" id="pp1"></div>
+      <div class="p2" id="pp2"></div>
+    </div>
+    <div class="txt">
+      <b>贴到纸上的样子</b>
+      白边压在纸上，只留一道很短的影子；不发光、不压厚影。颜色是平涂的一层，纸的底色透一点上来，所以不会像塑料。
+    </div>
+  </section>
+</div>
+
+<script src="stickers3.js"></script>
+<script>
+(function(){
+  var S=window.STICKERS3, host=document.getElementById('groups'), all=[];
+  S.groups.forEach(function(g){
+    var h='<div class="grp"><div class="ghead"><b>'+g.name+'</b><span>'+(g.id==='eat'?'限 · 五枚':(g.id==='road'?'常备 · 五枚':'常备 · 五枚'))+'</span></div><div class="row">';
+    g.items.forEach(function(it){h+=S.render(it,g);all.push({it:it,g:g});});
+    h+='</div></div>';
+    host.innerHTML+=h;
+  });
+  document.getElementById('small').innerHTML=all.map(function(o){return S.render(o.it,o.g,false);}).join('');
+  document.getElementById('pp1').innerHTML=S.render(all[0].it,all[0].g,false);
+  document.getElementById('pp2').innerHTML=S.render(all[2].it,all[2].g,false);
+})();
+</script>
+</body>
+</html>
