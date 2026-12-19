@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>贴纸 · 第二稿</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute;overflow:hidden" aria-hidden="true">
+  <defs>
+    <pattern id="ht" width="3.2" height="3.2" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
+      <circle cx="1" cy="1" r=".85" fill="rgba(58,52,42,.50)"/>
+    </pattern>
+    <pattern id="grain" width="11" height="11" patternUnits="userSpaceOnUse">
+      <circle cx="2" cy="3" r=".5" fill="rgba(58,52,42,.10)"/>
+      <circle cx="6.5" cy="7.5" r=".42" fill="rgba(58,52,42,.09)"/>
+      <circle cx="8.6" cy="1.6" r=".34" fill="rgba(58,52,42,.08)"/>
+      <circle cx="4.2" cy="9.4" r=".3" fill="rgba(58,52,42,.07)"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="doc">
+  <div class="k">叶隙 · 贴纸第二稿</div>
+  <h1>贴纸</h1>
+  <p class="lead">照市面上手账贴纸的路子做：彩色、有插画感，画的是具体东西；纸的切边、纸纹、一道很短的影子还在。</p>
+  <div class="meta">2026.12.20　两组共二十枚　预览，未动产品代码</div>
+
+  <div class="panels">
+    <section class="panel">
+      <header><b>早饭这一桌</b><span id="n1"></span></header>
+      <div class="grid" id="g1"></div>
+    </section>
+    <section class="panel">
+      <header><b>窗台与路上</b><span id="n2"></span></header>
+      <div class="grid" id="g2"></div>
+    </section>
+  </div>
+
+  <section class="scale">
+    <h2>真实大小</h2>
+    <p>工坊里大约就这么大（56px）。远看还认得出是什么，就算过关；认不出就说明画得太碎。</p>
+    <div class="smallrow" id="small"></div>
+  </section>
+
+  <section class="onpaper">
+    <div class="paper">
+      <div class="dt">12.20</div>
+      <div class="tx">醒得早，窗上有一层薄薄的雾。<br>烧水的时候，听见楼下有人在扫地。</div>
+      <div class="ps1" id="p1"></div>
+      <div class="ps2" id="p2"></div>
+      <div class="ps3" id="p3"></div>
+    </div>
+    <div class="txt">
+      <b>贴到纸上的样子</b>
+      贴纸是纸，纸下面是纸：贴上去以后只比纸面亮一点点，靠刀模边和一道很短的影子分开。不发光，也不往下压出厚影。
+      <ul>
+        <li>一枚＝一片纸：边缘是切出来的，不是描出来的。</li>
+        <li>颜色可以花，纸的质感不变：切边、纸纹、短影。</li>
+        <li>同一组里画的是不同的东西，画法是一套：平涂、深色描边、一点高光。</li>
+      </ul>
+    </div>
+  </section>
+</div>
+
+<script src="stickers2.js"></script>
+<script>
+(function(){
+  var S=window.STICKERS2, g1=S.groups[0], g2=S.groups[1];
+  document.getElementById('n1').textContent='限 · 十枚 · 一枚一片带编号';
+  document.getElementById('n2').textContent='常备 · 十枚 · 一条纸卷撕不完';
+
+  function fill(el,g,label){
+    el.innerHTML=g.items.map(function(it){return S.render(it,g,label);}).join('');
+  }
+  fill(document.getElementById('g1'),g1);
+  fill(document.getElementById('g2'),g2);
+
+  var small=document.getElementById('small');
+  small.innerHTML=g1.items.concat(g2.items).map(function(it,g){
+    var group=it.serial?g1:g2;
+    return S.render(it,group,false);
+  }).join('');
+
+  var picks=[g1.items[2],g1.items[7],g2.items[7]];
+  ['p1','p2','p3'].forEach(function(id,i){
+    var it=picks[i], group=it.serial?g1:g2;
+    document.getElementById(id).innerHTML=S.render(it,group,false);
+  });
+})();
+</script>
+</body>
+</html>
