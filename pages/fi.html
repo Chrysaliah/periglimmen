@@ -88,6 +88,13 @@ svg.spark{display:block;width:100%;height:30px}
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
   color:rgba(58,52,42,.52);white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .bnote::before{content:"";position:absolute;left:-18px;right:-18px;top:-12px;bottom:-12px}
+/* 「找」：纸的右上角，和左上角那行年月同一条线。将来组件墙也是这一格 */
+.find{position:absolute;right:8.5%;top:2.9%;z-index:9;display:flex;align-items:center;gap:5px;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.6px;letter-spacing:.16em;
+  color:rgba(58,52,42,.55);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
+.find svg{width:11px;height:11px;display:block;fill:none;stroke:currentColor;
+  stroke-width:1.1;stroke-linecap:round}
+.find::before{content:"";position:absolute;left:-18px;right:-18px;top:-16px;bottom:-16px}
 .sign{position:absolute;right:8.5%;bottom:2.2%;z-index:8;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.4px;letter-spacing:.12em;
   color:rgba(58,52,42,.28);white-space:nowrap}
@@ -97,6 +104,11 @@ svg.spark{display:block;width:100%;height:30px}
 <div class="wall" aria-hidden="true"></div>
 <div class="page">
   <div class="head"><span id="hym"></span></div>
+
+  <div class="find" id="find" role="button" aria-label="找">
+    <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="5.1" cy="5.1" r="3.55"/><path d="M7.75 7.75 10.5 10.5"/></svg>
+    <span>找</span>
+  </div>
 
   <div class="cell today hb" id="cToday">
     <div class="l">
@@ -456,6 +468,13 @@ el('bnote').addEventListener('click',function(e){
   e.stopPropagation();
   if(window.parent===window) return;
   try{ parent.postMessage({t:'openBackup'},'*'); }catch(err){}
+});
+
+/* 右上角的「找」：单独一张纸，不是弹窗 */
+document.getElementById('find').addEventListener('click',function(e){
+  e.stopPropagation();
+  if(window.parent!==window){ try{ parent.postMessage({t:'openSearch'},'*'); }catch(err){} return; }
+  location.href='fs.html';
 });
 
 render();

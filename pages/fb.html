@@ -438,6 +438,17 @@ body{
     curY=d.getFullYear(); curM=d.getMonth()+1; curD=d.getDate();
     paint(); list.scrollTop=0;
   }
+  /* 从「找」过来：翻到那一天的账 */
+  window.addEventListener('message',function(e){
+    var m=e.data||{};
+    if(m.t==='setDate'&&m.d){
+      var a=String(m.d).split('-').map(Number);
+      if(a.length===3&&isFinite(a[0])&&isFinite(a[1])&&isFinite(a[2])){
+        curY=a[0]; curM=a[1]; curD=a[2];
+        paint(); list.scrollTop=0;
+      }
+    }
+  });
   function lastDay(y,m){ return new Date(y,m,0).getDate(); }
   var drums=[];
 
