@@ -211,13 +211,9 @@ body.note #veil{opacity:1;pointer-events:auto}
   transition:opacity .2s ease,transform .26s cubic-bezier(.22,.9,.32,1),top .2s ease}
 #note.on{opacity:1;pointer-events:auto;transform:translate(-50%,-50%) scale(1)}
 /* 收起：便签先缩、纸面淡去；字化成点的那一段画在上面那层 */
-#note.out{pointer-events:none;animation:paperOut .46s cubic-bezier(.4,.05,.6,1) forwards}
-/* 整张便签从四边往里收，卷成一小团；字跟着一起缩，跟写了多少无关 */
-@keyframes paperOut{
-  0%{opacity:1;transform:translate(-50%,-50%) scale(1) rotate(0);border-radius:2px}
-  58%{opacity:1;transform:translate(-50%,-50%) scale(.40) rotate(-3deg);border-radius:16px}
-  100%{opacity:1;transform:translate(-50%,-50%) scale(.10) rotate(-7deg);border-radius:50%}
-}
+/* 收起：字先淡掉，纸留在原处，接着由下面那层把这张纸沿折线折回星形 */
+#note.fold #ntext,#note.fold #ndate,#note.fold #nfoot{opacity:0;transition:opacity .22s ease}
+#note.fold{pointer-events:none}
 #morph{position:fixed;inset:0;z-index:9;pointer-events:none}
 
 /* 天可以双指放大：这一层只接手势，不画东西 */
@@ -720,6 +716,7 @@ body.note #utip{opacity:0;pointer-events:none}
     paintPaper();
     ppop.classList.remove(&#x27;on&#x27;); pch.dataset.on=&#x27;0&#x27;;
     document.body.classList.add(&#x27;note&#x27;);
+    note.style.display=&#x27;&#x27;;
     note.classList.add(&#x27;on&#x27;);
     layout();
     nbody.scrollTop=0;
@@ -766,26 +763,43 @@ body.note #utip{opacity:0;pointer-events:none}
     for(var i=0;i&lt;starPts.length;i++){ if(starPts[i].id===id) return starPts[i]; }
     return null;
   }
-  /* 收起那一段：整张便签往里收成一小团纸，这团纸飞向那一天的落点，落定成星。
-     写多写少都一样：一张便签就是一颗星 */
+  /* ---------- 收起：这张纸沿固定的折线折回去，折完就是那颗星 ----------
+     纸就是星张开的形态：对折四次收成一小叠，再张开成星形轮廓，
+     然后飞向这一天那一片里的落点（落点即最终位置） */
+  function starPoly(cx,cy,R,r){
+    var a0=-Math.PI/2, p=[];
+    for(var i=0;i&lt;10;i++){
+      var a=a0+i*Math.PI/5, rr=(i%2)?r:R;
+      p.push({x:cx+Math.cos(a)*rr, y:cy+Math.sin(a)*rr});
+    }
+    return p;
+  }
+  function polyFill(g,pts,fill,edge){
+    g.beginPath();
+    g.moveTo(pts[0].x,pts[0].y);
+    for(var i=1;i&lt;pts.length;i++) g.lineTo(pts[i].x,pts[i].y);
+    g.closePath();
+    if(fill){ g.fillStyle=fill; g.fill(); }
+    if(edge){ g.strokeStyle=edge; g.lineWidth=.6; g.stroke(); }
+  }
   var fly=null;
   function birthStar(id){
     buildStars();
     var p=findStar(id), box=note.getBoundingClientRect();
-    var tgt=p?starScreen(p):{x:box.left+box.width/2, y:Math.max(40,box.top-120)};
-    pendingId=id;                       /* 星先藏着，纸团落到落点才亮 */
+    var tgt=p?starScreen(p):{x:box.left+box.width/2, y:Math.max(40,box.top-140)};
+    pendingId=id;                       /* 星先藏着，纸折成星、落到落点才亮 */
     drawStars();
     morphId=id;
-    note.classList.add(&#x27;out&#x27;);
+    note.classList.add(&#x27;fold&#x27;);
     try{ var a=document.activeElement; if(a&amp;&amp;a.blur) a.blur(); }catch(e){}
     setTimeout(function(){
       afterClose();
-      fly={x0:box.left+box.width/2, y0:box.top+box.height/2,
-           r0:Math.max(7,box.width*.05), tx:tgt.x, ty:tgt.y};
+      note.style.display=&#x27;none&#x27;;          /* 纸交给下面那层画，别留半透明的残影 */
+      fly={x:box.left, y:box.top, w:box.width, h:box.height, tx:tgt.x, ty:tgt.y};
       morphT0=performance.now();
       drawMorph(morphT0);
       requestAnimationFrame(function(t2){ drawMorph(t2); });
-    },466);
+    },250);
   }
   function drawMorph(now){
     var v=viewSize(), w=v.w, h=v.h;
@@ -794,31 +808,86 @@ body.note #utip{opacity:0;pointer-events:none}
       morphCvs.width=Math.round(w*dpr); morphCvs.height=Math.round(h*dpr);
       morphCvs.style.width=w+&#x27;px&#x27;; morphCvs.style.height=h+&#x27;px&#x27;;
     }
-    morphCtx.setTransform(dpr,0,0,dpr,0,0);
-    morphCtx.clearRect(0,0,w,h);
-    var el=now-morphT0, DUR=720;
-    if(fly){
-      var k=Math.max(0,Math.min(1,el/DUR)), e=sstep(k);
-      var x=fly.x0+(fly.tx-fly.x0)*e;
-      var y=fly.y0+(fly.ty-fly.y0)*e-Math.sin(Math.PI*e)*44;
-      var rr=fly.r0+(2.2-fly.r0)*Math.pow(e,.75);
-      /* 纸的颜色一路带着；快到落点时淡下去，交给那颗星 */
-      var al=(k&lt;.86?1:Math.max(0,1-(k-.86)/.14));
-      morphCtx.beginPath();
-      morphCtx.arc(x,y,Math.max(1,rr),0,6.2832);
-      morphCtx.fillStyle=&#x27;rgba(251,249,243,&#x27;+(.96*al).toFixed(3)+&#x27;)&#x27;;
-      morphCtx.fill();
-      morphCtx.lineWidth=.6;
-      morphCtx.strokeStyle=&#x27;rgba(58,52,42,&#x27;+(.16*al).toFixed(3)+&#x27;)&#x27;;
-      morphCtx.stroke();
-    }
-    if(el&lt;DUR+60){ requestAnimationFrame(function(t2){ drawMorph(t2); }); }
-    else{
+    var g=morphCtx;
+    g.setTransform(dpr,0,0,dpr,0,0);
+    g.clearRect(0,0,w,h);
+    if(!fly) return;
+    var el=now-morphT0, D=150, M=200, FLY=620;
+    var FOLD=D*4;
+    var PAPER=&#x27;#FBF9F3&#x27;, EDGE=&#x27;rgba(58,52,42,.16)&#x27;;
+
+    if(el&lt;FOLD){
+      var R={x:fly.x,y:fly.y,w:fly.w,h:fly.h};
+      for(var i=0;i&lt;4;i++){
+        var t=Math.max(0,Math.min(1,(el-i*D)/D));
+        var axis=(i%2===0)?&#x27;x&#x27;:&#x27;y&#x27;;
+        var c=Math.cos(t*Math.PI), sh=Math.sin(t*Math.PI);
+        var shade=&#x27;rgba(58,52,42,&#x27;+(0.05+0.10*sh).toFixed(3)+&#x27;)&#x27;;
+        if(axis===&#x27;x&#x27;){
+          var half=R.w/2;
+          if(c&gt;=0){
+            g.fillStyle=PAPER; g.fillRect(R.x+half,R.y,half,R.h);
+            g.fillStyle=PAPER; g.fillRect(R.x+half-half*c,R.y,half*c,R.h);
+            g.fillStyle=shade; g.fillRect(R.x+half-half*c,R.y,half*c,R.h);
+            g.strokeStyle=EDGE; g.lineWidth=.6;
+            g.beginPath(); g.moveTo(R.x+half,R.y); g.lineTo(R.x+half,R.y+R.h); g.stroke();
+          }else{
+            g.fillStyle=PAPER; g.fillRect(R.x+half,R.y,half,R.h);
+            g.fillStyle=PAPER; g.fillRect(R.x+half,R.y,half*(-c),R.h);
+            g.fillStyle=shade; g.fillRect(R.x+half,R.y,half*(-c),R.h);
+            g.strokeStyle=EDGE; g.lineWidth=.6;
+            g.beginPath(); g.moveTo(R.x+half,R.y); g.lineTo(R.x+half,R.y+R.h); g.stroke();
+          }
+          if(t&gt;=1) R={x:R.x+half,y:R.y,w:half,h:R.h};
+        }else{
+          var hh=R.h/2;
+          if(c&gt;=0){
+            g.fillStyle=PAPER; g.fillRect(R.x,R.y,R.w,hh);
+            g.fillStyle=PAPER; g.fillRect(R.x,R.y+hh-hh*c,R.w,hh*c);
+            g.fillStyle=shade; g.fillRect(R.x,R.y+hh-hh*c,R.w,hh*c);
+            g.strokeStyle=EDGE; g.lineWidth=.6;
+            g.beginPath(); g.moveTo(R.x,R.y+hh); g.lineTo(R.x+R.w,R.y+hh); g.stroke();
+          }else{
+            g.fillStyle=PAPER; g.fillRect(R.x,R.y,R.w,hh);
+            g.fillStyle=PAPER; g.fillRect(R.x,R.y+hh+hh*c,R.w,hh*(-c));
+            g.fillStyle=shade; g.fillRect(R.x,R.y+hh+hh*c,R.w,hh*(-c));
+            g.strokeStyle=EDGE; g.lineWidth=.6;
+            g.beginPath(); g.moveTo(R.x,R.y+hh); g.lineTo(R.x+R.w,R.y+hh); g.stroke();
+          }
+          if(t&gt;=1) R={x:R.x,y:R.y,w:R.w,h:hh};
+        }
+        if(t&lt;1) break;
+      }
+    }else if(el&lt;FOLD+M){
+      var e=sstep((el-FOLD)/M);
+      var pcx=fly.x+fly.w/8, pcy=fly.y+fly.h/8;
+      var pw=fly.w/8, ph=fly.h/8;
+      var corners=[{x:pcx-pw/2,y:pcy-ph/2},{x:pcx+pw/2,y:pcy-ph/2},{x:pcx+pw/2,y:pcy+ph/2},{x:pcx-pw/2,y:pcy+ph/2}];
+      var sp=starPoly(pcx,pcy,fly.w*.25,fly.w*.10);
+      var pts=sp.map(function(q){
+        var best=corners[0], bd=1e9;
+        for(var k2=0;k2&lt;4;k2++){
+          var d=Math.hypot(corners[k2].x-q.x,corners[k2].y-q.y);
+          if(d&lt;bd){ bd=d; best=corners[k2]; }
+        }
+        return {x:best.x+(q.x-best.x)*e, y:best.y+(q.y-best.y)*e};
+      });
+      polyFill(g,pts,PAPER,EDGE);
+    }else if(el&lt;FOLD+M+FLY){
+      var e2=sstep((el-FOLD-M)/FLY);
+      var cx2=fly.x+fly.w/2+(fly.tx-(fly.x+fly.w/2))*e2;
+      var cy2=fly.y+fly.h/2+(fly.ty-(fly.y+fly.h/2))*e2-Math.sin(Math.PI*e2)*52;
+      var sc=1-0.94*e2;
+      var sp2=starPoly(cx2,cy2,fly.w*.25*sc,fly.w*.10*sc);
+      polyFill(g,sp2,PAPER,sc&gt;.12?EDGE:null);
+    }else{
       fly=null;
-      morphCtx.clearRect(0,0,morphCvs.width,morphCvs.height);
+      g.clearRect(0,0,morphCvs.width,morphCvs.height);
       pendingId=&#x27;&#x27;;
       if(morphId){ born=morphId; morphId=&#x27;&#x27;; spawnStar(); }
+      return;
     }
+    requestAnimationFrame(function(t2){ drawMorph(t2); });
   }
   function paintPaper(){
     nrules.dataset.p=paper; pch.dataset.p=paper;
@@ -867,8 +936,9 @@ body.note #utip{opacity:0;pointer-events:none}
     paintPaper();
     ppop.classList.remove(&#x27;on&#x27;); pch.dataset.on=&#x27;0&#x27;;
     document.body.classList.add(&#x27;note&#x27;);
+    note.style.display=&#x27;&#x27;;
     note.classList.add(&#x27;on&#x27;);
-    note.classList.remove(&#x27;out&#x27;);
+    note.classList.remove(&#x27;out&#x27;,&#x27;fold&#x27;);
     layout(); focusEnd(ntext); save();
   }
 
