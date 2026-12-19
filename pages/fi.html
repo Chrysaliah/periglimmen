@@ -18,9 +18,8 @@ body{
 .wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent}
 .page{position:absolute;inset:0;z-index:1}
 
-.head{position:absolute;left:8.5%;right:8.5%;top:3.4%;display:flex;align-items:baseline}
-.head span{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.4px;
-  letter-spacing:.14em;color:rgba(58,52,42,.40)}
+/* 六格：把这一整块往上挪 12px（786 高的 1.53%），格子的高矮、内部比例一概不动 */
+.grid{position:absolute;inset:0;transform:translateY(-1.53%)}
 
 /* 一格：只有纸上的线，没有框、没有圆角、没有底色；点它才进那一页 */
 .cell{position:absolute;padding:15px 15px 12px;display:flex;flex-direction:column;cursor:pointer}
@@ -80,22 +79,27 @@ svg.spark{display:block;width:100%;height:30px}
 .jian{left:8.5%;top:68.2%;width:41.6%;height:17%}
 .all{left:50%;top:68.2%;right:8.5%;height:17%}
 
-/* 纸脚：备份入口与落款，位置、字号、颜色都照旧 */
-.mnote{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
+/* 纸脚：备份入口与落款，字号、颜色照旧；六格上移 12px 后，
+   纸脚这一串跟着上收 6px，把空出来的高度分给纸底留白（17→23.6px），
+   上下的空当重新对匀，纸底不空出一大块，六格也不顶到页头 */
+.mnote{position:absolute;left:8.5%;bottom:3.0%;z-index:8;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;letter-spacing:.1em;
   color:rgba(58,52,42,.62);white-space:nowrap}
-.bnote{position:absolute;right:8.5%;bottom:7.4%;z-index:8;line-height:1;cursor:pointer;
+.bnote{position:absolute;right:8.5%;bottom:8.2%;z-index:8;line-height:1;cursor:pointer;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
   color:rgba(58,52,42,.52);white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .bnote::before{content:"";position:absolute;left:-18px;right:-18px;top:-12px;bottom:-12px}
-/* 「找」：纸的右上角，和左上角那行年月同一条线。将来组件墙也是这一格 */
-.find{position:absolute;right:8.5%;top:2.9%;z-index:9;display:flex;align-items:center;gap:5px;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.6px;letter-spacing:.16em;
-  color:rgba(58,52,42,.55);cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap}
-.find svg{width:11px;height:11px;display:block;fill:none;stroke:currentColor;
+/* 找：纸的右上角只有一个细线放大镜，没有字；墨色与正文同一档。
+   图标 13px（原 11px），线宽随 viewBox 等比走；热区 44×44 以图标为中心，
+   上移 1px 让图标中线仍落在原来那条线上（28.3px） */
+.find{position:absolute;right:8.5%;top:2.9%;z-index:9;display:flex;align-items:center;
+  transform:translateY(-1px);
+  color:rgba(58,52,42,.90);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.find svg{width:13px;height:13px;display:block;fill:none;stroke:currentColor;
   stroke-width:1.1;stroke-linecap:round}
-.find::before{content:"";position:absolute;left:-18px;right:-18px;top:-16px;bottom:-16px}
-.sign{position:absolute;right:8.5%;bottom:2.2%;z-index:8;
+.find::before{content:"";position:absolute;left:50%;top:50%;width:44px;height:44px;
+  transform:translate(-50%,-50%)}
+.sign{position:absolute;right:8.5%;bottom:3.0%;z-index:8;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:6.4px;letter-spacing:.12em;
   color:rgba(58,52,42,.28);white-space:nowrap}
 </style>
@@ -103,12 +107,11 @@ svg.spark{display:block;width:100%;height:30px}
 <body>
 <div class="wall" aria-hidden="true"></div>
 <div class="page">
-  <div class="head"><span id="hym"></span></div>
-
   <div class="find" id="find" role="button" aria-label="找">
     <svg viewBox="0 0 12 12" aria-hidden="true"><circle cx="5.1" cy="5.1" r="3.55"/><path d="M7.75 7.75 10.5 10.5"/></svg>
-    <span>找</span>
   </div>
+
+  <div class="grid">
 
   <div class="cell today hb" id="cToday">
     <div class="l">
@@ -166,6 +169,8 @@ svg.spark{display:block;width:100%;height:30px}
       <polyline fill="none" stroke="rgba(58,52,42,.40)" stroke-width=".7"/>
       <circle r="1.3" fill="rgba(58,52,42,.55)"/>
     </svg>
+  </div>
+
   </div>
 
   <div class="mnote" id="mnote"></div>
@@ -308,8 +313,6 @@ function render(){
     const md=mdOf(d), ds=dsOf(d);
     return !!((mai&&mai[md]&&mai[md].length)||jianDays[md]||keDays[ds]||beiDays[ds]);
   }
-
-  el('hym').textContent=now.getFullYear()+' · '+pad(now.getMonth()+1);
 
   /* ---------- 今天 ---------- */
   const tj=(jian||[]).filter(function(x){ return x.t&&x.t.m===now.getMonth()+1&&x.t.d===now.getDate()&&x.s; });
