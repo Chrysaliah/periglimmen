@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>叶隙 · 页头去掉多余小字（预览 2026-12-20）</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{font-family:"Noto Serif SC","Songti SC",Georgia,serif;-webkit-text-size-adjust:100%}
+  main{box-sizing:border-box;width:100%;max-width:900px;margin:0 auto;padding:24px 20px 48px}
+  h1{margin:0 0 6px;font-weight:400;font-size:18px;line-height:1.6;letter-spacing:.05em}
+  .sub{margin:0 0 16px;font-size:12.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;color:rgba(34,34,34,.6)}
+  .said{margin:0 0 18px;padding:12px 0;border-top:1px solid rgba(34,34,34,.16);
+    border-bottom:1px solid rgba(34,34,34,.16);
+    font-size:13px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.86)}
+  .said i{font-style:normal;color:rgba(34,34,34,.5);letter-spacing:.1em;font-size:11px;margin-right:8px}
+  h2{margin:30px 0 8px;font-weight:400;font-size:14px;letter-spacing:.1em}
+  p{font-size:12.8px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.82)}
+  table{width:100%;border-collapse:collapse;margin:6px 0 4px;font-size:12px;font-weight:300;line-height:1.8}
+  th{text-align:left;font-weight:400;font-size:11px;letter-spacing:.14em;color:rgba(34,34,34,.58);
+    padding:8px 10px 8px 0;border-bottom:1px solid rgba(34,34,34,.26)}
+  td{padding:9px 10px 9px 0;border-bottom:1px solid rgba(34,34,34,.1);vertical-align:top;
+    letter-spacing:.02em;color:rgba(34,34,34,.78)}
+  td b{font-weight:400;color:rgba(34,34,34,.92);letter-spacing:.08em}
+  td s{text-decoration:none;color:rgba(34,34,34,.4)}
+  .pair{display:flex;flex-wrap:wrap;gap:16px;margin:10px 0 4px}
+  figure{margin:0;width:390px;max-width:100%}
+  figure img{display:block;width:100%;height:auto;border:1px solid rgba(34,34,34,.16);background:#F6F0E4}
+  figcaption{margin-top:6px;font-size:11.5px;font-weight:300;letter-spacing:.1em;
+    color:rgba(34,34,34,.56);text-align:center}
+  .links{margin:10px 0 0;font-size:12.5px;font-weight:300;line-height:2.1;letter-spacing:.03em}
+  .links a{color:inherit;text-decoration:none;border-bottom:1px solid rgba(34,34,34,.3);margin-right:16px}
+  .note{margin:16px 0 0;font-size:12px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.66)}
+  .note b{font-weight:400;color:rgba(34,34,34,.86)}
+  .foot{margin:26px 0 0;padding-top:12px;border-top:1px solid rgba(34,34,34,.14);
+    font-size:11.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;color:rgba(34,34,34,.5)}
+  @media (max-width:820px){ figure{width:100%} }
+</style>
+</head>
+<body>
+<main>
+  <h1>页头只留一样</h1>
+  <p class="sub">2026-12-20 · 一批：只动五个页面的纸头 —— 脉的月页、日页、年页，刻，贝。纸色、边影、导航、今日光斑、数据与交互都没有动；「我」页在另一条任务里，这一批没碰。</p>
+
+  <p class="said"><i>用户原话</i>「好多个页面都有显示的这个时间点，你显示那么多干嘛……你不觉得很烦吗」</p>
+
+  <h2>各页去掉什么、留什么</h2>
+  <table>
+    <tr><th>页</th><th>改前，纸头印着</th><th>改后</th><th>下面内容</th></tr>
+    <tr><td><b>脉 · 月</b></td><td><s>N 26°48′ · E 112°07′</s> / 12 月 / <s>2026</s> / <s>叶隙</s></td><td>12 月</td><td>月历上移 20px</td></tr>
+    <tr><td><b>脉 · 日</b></td><td><s>N 26°48′ · E 112°07′</s> / 12·20 字标 / <s>叶隙</s> / <s>04:17</s> / <s>Sunday · 2026</s></td><td>12·20 字标</td><td>时间轴上移 20px</td></tr>
+    <tr><td><b>脉 · 年</b></td><td><s>N 26°48′ · E 112°07′</s> / 2026 年 / <s>叶隙</s></td><td>2026 年</td><td>十二月点阵上移 20px</td></tr>
+    <tr><td><b>刻</b></td><td><s>N 26°48′ · E 112°07′</s> / 12/20 / <s>Sunday · 2026</s> / <s>叶隙</s></td><td>12/20</td><td>整版上移 32px</td></tr>
+    <tr><td><b>贝</b></td><td><s>N 26°48′ · E 112°07′</s> / <s>叶隙</s> / 12 / 20 支出 / <s>Sunday · 2026</s></td><td>12 / 20 支出</td><td>合计与明细上移 46px</td></tr>
+  </table>
+  <p class="note">四类一律去掉：坐标、重复的「叶隙」、重复的年份、多余的周几。日页右上那枚钟点（04:17）和「我」页无关，属于同一批小字，也一起去了。</p>
+
+  <h2>改后：五页各一张（390 × 844）</h2>
+  <div class="pair">
+    <figure><img src="01-mai-month.png" alt="脉 月"><figcaption>脉 · 月</figcaption></figure>
+    <figure><img src="02-mai-day.png" alt="脉 日"><figcaption>脉 · 日</figcaption></figure>
+    <figure><img src="03-mai-year.png" alt="脉 年"><figcaption>脉 · 年</figcaption></figure>
+    <figure><img src="04-ke.png" alt="刻"><figcaption>刻</figcaption></figure>
+    <figure><img src="05-bei.png" alt="贝"><figcaption>贝</figcaption></figure>
+  </div>
+
+  <h2>改前对照拼图</h2>
+  <figure style="width:100%"><img src="00-before-after.png" alt="改前改后对照"></figure>
+
+  <h2>怎么验</h2>
+  <p class="links"><a href="fm.html">脉 · 月</a><a href="fd.html">脉 · 日</a><a href="fy.html">脉 · 年</a><a href="fk.html">刻</a><a href="fb.html">贝</a></p>
+  <p class="note">这五个页面和正式版是同一份代码，只多两件事：纸由页面自己铺回来（正式版里纸在外壳上），存储换成内存里的一份演示稿 —— 不动这台机器上的任何记录。左右翻月、左右翻日、点四档计时都还能用。</p>
+
+  <h2>要说清的两处</h2>
+  <p class="note"><b>年份不再印在纸头。</b>月页那个可搓的年份、日页「星期 · 年份」里可搓的年份、贝页那个年份卷轴，都随这一行小字一起去掉了。换年仍然可以：底部尺上点「年」，或者左右翻月跨过十二个月。如果觉得换年变麻烦了，说一声，我把年份单独放回一个位置。</p>
+  <p class="note"><b>笺页便签上的「叶隙」和钟点还在。</b>那在整站外壳 <code>index.html</code> 里，不属于这一批五个页面，没动。</p>
+
+  <p class="foot">预览页：noindex、不读写本机存储、不注册 Service Worker。没有推 main。</p>
+</main>
+</body>
+</html>
