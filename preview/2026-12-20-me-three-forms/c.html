@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>我 · 形态三 · 以环形为中心</title>
+<title>我 · 形态三 · 散落的纸条</title>
 <link rel="stylesheet" href="../../assets/fonts.css">
 <style>
   *{box-sizing:border-box}
@@ -13,52 +13,48 @@
   .wall::after{content:"";position:absolute;inset:0;box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
   .page{position:absolute;inset:0 0 58px 0}
 
-  .head{position:absolute;left:33px;right:33px;top:26px;display:flex;justify-content:space-between;align-items:baseline}
-  .head span{font-family:"Cormorant Garamond",Georgia,serif;font-size:8.4px;letter-spacing:.14em;color:rgba(58,52,42,.42)}
-  .head b{font-weight:300;font-size:9.2px;letter-spacing:.2em;color:rgba(58,52,42,.6)}
+  .date{position:absolute;left:33px;top:28px;font-family:"Cormorant Garamond",Georgia,serif;
+    font-size:8.4px;letter-spacing:.14em;color:rgba(58,52,42,.36)}
 
-  .ring{position:absolute;left:83px;top:196px;width:224px;height:224px}
-  .ring svg{display:block;width:224px;height:224px}
-  .ring .pct{position:absolute;left:0;right:0;top:74px;text-align:center;
-    font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:44px;line-height:1;
-    color:rgba(46,42,34,.9);font-variant-numeric:lining-nums;letter-spacing:.01em}
-  .ring .pct em{font-style:normal;font-size:16px;opacity:.5;margin-left:2px}
-  .ring .cap{position:absolute;left:0;right:0;top:128px;text-align:center;
-    font-size:8.4px;font-weight:300;letter-spacing:.2em;color:rgba(58,52,42,.52)}
-  .ring .sub{position:absolute;left:0;right:0;top:146px;text-align:center;
-    font-family:"Cormorant Garamond",Georgia,serif;font-size:9px;letter-spacing:.1em;color:rgba(58,52,42,.44)}
+  /* 一张张同样的纸，剪成小张，压在纸上；单层浅影，只有一束光 */
+  .slip{position:absolute;background:#F6F0E4 url("../../assets/paper.webp") center/cover no-repeat;border:.5px solid rgba(58,52,42,.16);
+    box-shadow:0 1px 2px rgba(70,56,40,.16);padding:13px 14px 10px;
+    display:flex;flex-direction:column}
+  .lab{font-size:8px;font-weight:300;letter-spacing:.18em;color:rgba(58,52,42,.52)}
+  .big{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:26px;line-height:1;
+    letter-spacing:.01em;color:rgba(46,42,34,.9);font-variant-numeric:lining-nums;margin-top:8px}
+  .big em{font-style:normal;font-size:11px;opacity:.5;margin-left:1px}
+  .big.cn{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:15px;letter-spacing:.1em}
+  .sub{margin-top:4px;font-size:7.6px;font-weight:300;letter-spacing:.1em;color:rgba(58,52,42,.46)}
 
-  .sat{position:absolute;width:100px;text-align:center}
-  .sat .lab{font-size:8.2px;font-weight:300;letter-spacing:.18em;color:rgba(58,52,42,.5)}
-  .sat .num{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:20px;
-    letter-spacing:.02em;color:rgba(52,46,36,.84);font-variant-numeric:lining-nums;line-height:1.2;margin-top:4px}
-  .sat .num small{font-size:9px;opacity:.55;margin-left:1px}
-  .sat .h{width:19px;height:.5px;background:rgba(58,52,42,.22);margin:6px auto 0}
-  .sat.nw{left:22px;top:150px}
-  .sat.ne{right:22px;top:150px}
-  .sat.sw{left:22px;top:456px}
-  .sat.se{right:22px;top:456px}
+  .items{margin-top:8px}
+  .items p{margin:0 0 4px;display:flex;align-items:baseline;gap:6px;
+    font-size:7.6px;font-weight:300;letter-spacing:.05em;color:rgba(58,52,42,.68)}
+  .items p::before{content:"";width:2.8px;height:2.8px;border-radius:50%;background:rgba(58,52,42,.5);flex:none}
+  .items p.off{color:rgba(58,52,42,.3)}
+  .items p.off::before{background:rgba(58,52,42,.14)}
 
-  .week{position:absolute;left:83px;right:83px;top:536px}
-  .week .lab{text-align:center;font-size:8.2px;font-weight:300;letter-spacing:.2em;color:rgba(58,52,42,.5)}
-  .bars{display:flex;align-items:flex-end;justify-content:space-between;height:38px;margin-top:12px}
-  .bars span{display:block;width:12px;background:rgba(58,52,42,.44)}
+  .dots{display:flex;gap:2.8px;margin-top:7px}
+  .dots i{width:2.8px;height:2.8px;border-radius:50%;background:rgba(58,52,42,.14)}
+  .dots i.on{background:rgba(58,52,42,.58)}
+
+  .bars{display:flex;align-items:flex-end;gap:4px;height:30px;margin-top:8px}
+  .bars span{flex:1;background:rgba(58,52,42,.42)}
   .bars span.zero{background:rgba(58,52,42,.12)}
-  .days{display:flex;justify-content:space-between;margin-top:6px}
-  .days b{width:12px;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;
-    font-size:7px;font-weight:400;letter-spacing:0;color:rgba(58,52,42,.36)}
 
-  .strip{position:absolute;left:83px;right:83px;top:626px;display:flex;align-items:flex-end;gap:2px;height:18px}
-  .strip i{flex:1;background:rgba(58,52,42,.34)}
-  .hclock{position:absolute;left:83px;right:83px;top:648px;display:flex;justify-content:space-between;
-    font-family:"Cormorant Garamond",Georgia,serif;font-size:7px;letter-spacing:.06em;color:rgba(58,52,42,.34)}
-  .wline{position:absolute;left:0;right:0;top:676px;text-align:center;
-    font-size:8.2px;font-weight:300;letter-spacing:.14em;color:rgba(58,52,42,.44)}
+  .bar{height:2px;background:rgba(58,52,42,.10);margin-top:8px}
+  .bar i{display:block;height:100%;background:rgba(58,52,42,.56)}
 
-  .add{position:absolute;left:0;right:0;top:706px;text-align:center;
-    font-size:9.4px;font-weight:300;letter-spacing:.18em;color:rgba(58,52,42,.6)}
-  .bak{position:absolute;left:33px;bottom:16px;font-size:8px;font-weight:300;letter-spacing:.12em;
-    color:rgba(58,52,42,.34)}
+  svg.spark{display:block;width:100%;height:24px;margin-top:auto}
+
+  .add{align-items:center;justify-content:center;text-align:center;
+    background:rgba(246,240,228,.55)}
+  .add b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:17px;
+    color:rgba(58,52,42,.4);line-height:1}
+  .add span{margin-top:5px;font-size:7.8px;font-weight:300;letter-spacing:.14em;color:rgba(58,52,42,.4)}
+
+  .bak{position:absolute;left:33px;right:33px;bottom:20px;display:flex;justify-content:space-between;
+    font-size:8px;font-weight:300;letter-spacing:.12em;color:rgba(58,52,42,.34)}
 
   .nav{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:9;
     display:flex;align-items:center;justify-content:center;gap:44px}
@@ -70,38 +66,70 @@
 <body>
 <div class="wall"></div>
 <div class="page">
-  <div class="head"><span>2026 · 12</span><b>十二月</b><span>12.01 — 12.20</span></div>
+  <div class="date">2026 · 12</div>
 
-  <div class="sat nw"><div class="lab">习惯</div><div class="num">16<small>/20</small></div><div class="h"></div></div>
-  <div class="sat ne"><div class="lab">专注</div><div class="num">11<small>时</small>20</div><div class="h"></div></div>
+  <div class="slip" style="left:30px;top:86px;width:206px;height:158px;transform:rotate(-1.6deg);z-index:3">
+    <div class="lab">今天</div>
+    <div class="big">3<em>/5</em></div>
+    <div class="items">
+      <p>09:20　回一封信</p>
+      <p>14:10　走够六千步</p>
+      <p class="off">还有两件</p>
+    </div>
+  </div>
 
-  <div class="ring">
-    <svg viewBox="0 0 224 224">
-      <circle cx="112" cy="112" r="86" fill="none" stroke="rgba(58,52,42,.09)" stroke-width="1"/>
-      <circle cx="112" cy="112" r="86" fill="none" stroke="rgba(58,52,42,.58)" stroke-width="1.8"
-        stroke-dasharray="362 540" transform="rotate(-90 112 112)" stroke-linecap="butt"/>
-      <circle cx="195" cy="48" r="2.1" fill="rgba(58,52,42,.62)"/>
-    </svg>
-    <div class="pct">67<em>%</em></div>
-    <div class="cap">计划完成</div>
+  <div class="slip" style="left:202px;top:156px;width:172px;height:140px;transform:rotate(2deg);z-index:4">
+    <div class="lab">专注 · 这周</div>
+    <div class="big" style="font-size:23px">11<em>时</em>20</div>
+    <div class="sub">平均 38 分 / 次</div>
+    <div class="bars" id="b1"></div>
+  </div>
+
+  <div class="slip" style="left:44px;top:280px;width:156px;height:110px;transform:rotate(.9deg);z-index:2">
+    <div class="lab">习惯 · 早起</div>
+    <div class="big cn">连 12 天</div>
+    <div class="dots" id="d1"></div>
+  </div>
+
+  <div class="slip" style="left:212px;top:320px;width:160px;height:118px;transform:rotate(-1.5deg);z-index:2">
+    <div class="lab">十二月计划</div>
+    <div class="big">67<em>%</em></div>
+    <div class="bar"><i style="width:67%"></i></div>
     <div class="sub">12 / 18 件</div>
   </div>
 
-  <div class="sat sw"><div class="lab">睡眠</div><div class="num">6<small>时</small>58</div><div class="h"></div></div>
-  <div class="sat se"><div class="lab">步数</div><div class="num">7,240</div><div class="h"></div></div>
-
-  <div class="week">
-    <div class="lab">专注 · 这七天</div>
-    <div class="bars" id="bars"></div>
-    <div class="days"><b>一</b><b>二</b><b>三</b><b>四</b><b>五</b><b>六</b><b>日</b></div>
+  <div class="slip" style="left:38px;top:420px;width:152px;height:100px;transform:rotate(1.6deg);z-index:2">
+    <div class="lab">睡眠 · 这周</div>
+    <div class="big" style="font-size:22px">6:58</div>
+    <svg class="spark" viewBox="0 0 120 24" preserveAspectRatio="none">
+      <polyline points="0,10 20,16 40,12 60,5 80,20 100,8 120,14"
+        fill="none" stroke="rgba(58,52,42,.46)" stroke-width=".8"/>
+      <circle cx="120" cy="14" r="1.2" fill="rgba(58,52,42,.58)"/>
+    </svg>
   </div>
 
-  <div class="strip" id="strip"></div>
-  <div class="hclock"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
-  <div class="wline">这个月写下 18,400 字 · 271 张纸</div>
+  <div class="slip" style="left:210px;top:462px;width:148px;height:100px;transform:rotate(-1.1deg);z-index:2">
+    <div class="lab">步数 · 这周</div>
+    <div class="big" style="font-size:22px">7,240</div>
+    <svg class="spark" viewBox="0 0 120 24" preserveAspectRatio="none">
+      <polyline points="0,17 20,12 40,15 60,7 80,13 100,4 120,10"
+        fill="none" stroke="rgba(58,52,42,.46)" stroke-width=".8"/>
+      <circle cx="120" cy="10" r="1.2" fill="rgba(58,52,42,.58)"/>
+    </svg>
+  </div>
 
-  <div class="add">＋ 加一个模块</div>
-  <div class="bak">收好本子</div>
+  <div class="slip" style="left:44px;top:552px;width:156px;height:100px;transform:rotate(-1.4deg);z-index:2">
+    <div class="lab">写下的字</div>
+    <div class="big" style="font-size:22px">18,400</div>
+    <div class="sub">这个月 · 271 张纸</div>
+  </div>
+
+  <div class="slip add" style="left:212px;top:592px;width:154px;height:68px;transform:rotate(.9deg);z-index:1">
+    <b>＋</b>
+    <span>再加一张</span>
+  </div>
+
+  <div class="bak"><span>收好本子</span><span>轻点一张，看全部</span></div>
 </div>
 
 <div class="nav">
@@ -113,14 +141,11 @@
 </div>
 
 <script>
-  var focus=[95,40,110,0,135,60,240], max=240;
-  document.getElementById('bars').innerHTML = focus.map(function(v){
-    return '<span class="'+(v?'':'zero')+'" style="height:'+Math.max(1.5,Math.round(v/max*38))+'px"></span>';
+  document.getElementById('b1').innerHTML=[95,40,110,0,135,60,240].map(function(v){
+    return '<span class="'+(v?'':'zero')+'" style="height:'+Math.max(1.5,Math.round(v/240*30))+'px"></span>';
   }).join('');
-  var hours=[0,0,0,0,0,0,1,2,3,4,5,6,8,5,3,2,4,5,6,8,10,12,9,4], hm=12;
-  document.getElementById('strip').innerHTML = hours.map(function(v){
-    return '<i style="height:'+Math.max(1,Math.round(v/hm*18))+'px;opacity:'+(0.16+v/hm*0.48).toFixed(2)+'"></i>';
-  }).join('');
+  var d=[1,1,1,1,1,1,1,1,1,1,1,1,1,1,0,1,1,0,1,1];
+  document.getElementById('d1').innerHTML=d.map(function(v){ return '<i class="'+(v?'on':'')+'"></i>'; }).join('');
 </script>
 </body>
 </html>
