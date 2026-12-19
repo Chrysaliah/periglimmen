@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-# 叶隙主屏图标：纸底 + 缩小后的叶隙图案 + 只留中文「叶隙」
-# 依赖：Pillow、numpy；字体 Noto Serif CJK SC
+# 叶隙主屏图标：纸底 + 缩小后的叶隙图案（不放中文、不放英文）
+# 依赖：Pillow、numpy；字体/系统字体只在对照图脚本里用
 # 用法：python3 build-icons.py
-#   → 在上一级目录生成 icons/（5 个尺寸）和 source/icon-master-1024.png
+#   → 上一级目录生成 icons/（5 个尺寸）和 source/icon-master-1024.png
 # 图案来源：优先用仓库根目录的 icon-512.png，不存在时用同目录的 mark-source.png。
 import os
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFilter
 import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -13,21 +13,9 @@ OUT = os.path.dirname(HERE)
 REPO_ICON = os.path.join(OUT, '..', '..', '..', 'icon-512.png')
 SRC = REPO_ICON if os.path.exists(REPO_ICON) else os.path.join(HERE, 'mark-source.png')
 
-FONT_CANDIDATES = [
-    '/usr/share/fonts/opentype/noto/NotoSerifCJK-Bold.ttc',
-    '/System/Library/Fonts/Supplemental/Songti.ttc',
-]
-FONT = next(p for p in FONT_CANDIDATES if os.path.exists(p))
-FONT_INDEX = 2 if 'NotoSerifCJK' in FONT else 0
-
 PAPER = (250, 247, 240)     # 沿用现行图标底纸，没换色
-INK = (58, 52, 42)          # 墨色
-INK_ALPHA = int(255 * 0.94)
-
 MARK_SCALE = 0.55           # 图案缩到现在的 55%
-TEXT_SIZE = 120             # 512 画布下的字号
-TRACKING = 6                # 字距
-GAP = 28                    # 图案与中文的间距
+OPTICAL_LIFT = 1.5          # 视觉中心比几何中心略高一点（按 512 画布计）
 SS = 4                      # 大图超采样倍数
 
 
@@ -37,9 +25,7 @@ def load_mark():
     m = np.abs(arr - np.array(PAPER)).sum(2) > 40
     ys, xs = np.where(m)
     box = (xs.min(), ys.min(), xs.max() + 1, ys.max() + 1)
-    crop = im.crop(box)
-    mask = Image.fromarray((m[box[1]:box[3], box[0]:box[2]] * 255).astype('uint8'), 'L')
-    return crop, mask
+    return im.crop(box), Image.fromarray((m[box[1]:box[3], box[0]:box[2]] * 255).astype('uint8'), 'L')
 
 
 def slit_rows(mask):
@@ -62,7 +48,7 @@ def slit_rows(mask):
 
 def render_mark(target_w, slit_min_ratio=0.0, smooth=0.0):
     """图案渲染成 target_w 宽的 RGBA。slit_min_ratio：缝隙最小宽度占图案宽度的比例；
-    smooth：按图案宽度比例的平滑半径，用来在小尺寸上去掉锯齿边。"""
+    smooth：按图案宽度比例的平滑半径，小尺寸用来去掉锯齿边。"""
     crop, mask = load_mark()
     w, h = crop.size
     tw, th = target_w, int(round(target_w * h / w))
@@ -93,40 +79,21 @@ def render_mark(target_w, slit_min_ratio=0.0, smooth=0.0):
     return Image.fromarray(rgba, 'RGBA')
 
 
-def text_layer(canvas):
-    font = ImageFont.truetype(FONT, int(round(TEXT_SIZE * canvas / 512)), index=FONT_INDEX)
-    track = TRACKING * canvas / 512
-    layer = Image.new('RGBA', (canvas, canvas), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    text = '叶隙'
-    total = sum(font.getlength(c) for c in text) + track * (len(text) - 1)
-    x = (canvas - total) / 2
-    asc, desc = font.getmetrics()
-    y = (canvas - (asc + desc)) / 2
-    for ch in text:
-        d.text((x, y), ch, font=font, fill=INK + (INK_ALPHA,))
-        x += font.getlength(ch) + track
-    return layer, layer.split()[3].getbbox()
-
-
-def compose(size, out_path):
-    """纸底 + 图案 + 中文名。"""
+def compose(size, out_path, scale=MARK_SCALE):
+    """纸底 + 居中的图案，没有字。"""
     canvas = size * SS
     u = canvas / 512
     img = Image.new('RGBA', (canvas, canvas), PAPER + (255,))
-    mark = render_mark(int(round(280 * MARK_SCALE * u)))
-    layer, tb = text_layer(canvas)
-    gap = GAP * u
-    th = tb[3] - tb[1]
-    top = (canvas - (mark.size[1] + gap + th)) / 2 - 4 * u
-    img.alpha_composite(mark, (int(round((canvas - mark.size[0]) / 2)), int(round(top))))
-    img.alpha_composite(layer, (int(round((canvas - (tb[2] - tb[0])) / 2 - tb[0])),
-                                int(round(top + mark.size[1] + gap - tb[1]))))
+    mark = render_mark(int(round(280 * scale * u)))
+    x = (canvas - mark.size[0]) / 2
+    y = (canvas - mark.size[1]) / 2 - OPTICAL_LIFT * u
+    img.alpha_composite(mark, (int(round(x)), int(round(y))))
     img.convert('RGB').resize((size, size), Image.LANCZOS).save(out_path)
 
 
 def compose_small(size, out_path, frac=0.70, smooth=0.012, slit=0.095):
-    """小尺寸只留图案、不放中文；图案放到可辨识的大小，缝隙保底，边缘去掉锯齿。"""
+    """小尺寸同样只放图案；因为像素太少，图案放到约七成、缝隙保底、边缘去锯齿，
+    否则 16px 里只剩一个点。"""
     canvas = size * 16
     img = Image.new('RGBA', (canvas, canvas), PAPER + (255,))
     mark = render_mark(int(round(canvas * frac)), slit_min_ratio=slit, smooth=smooth)
