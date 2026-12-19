@@ -26,17 +26,17 @@ body{
 .sheet::before{display:none}
 
 .geo{position:absolute;left:8.5%;top:5.6%;z-index:7;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.6px;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.4px;
   letter-spacing:.16em;color:rgba(58,52,42,.60)}
 .brand{position:absolute;right:8.6%;top:5.4%;z-index:7;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;line-height:1.7;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.2px;line-height:1.7;
   letter-spacing:.1em;color:rgba(58,52,42,.58);text-align:center;white-space:nowrap}
 
 .head{position:absolute;left:8.5%;right:8.5%;top:11.4%;z-index:7;display:flex;align-items:baseline;justify-content:space-between}
-.hd{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:27px;letter-spacing:.04em;
+.hd{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:29.5px;letter-spacing:.04em;
   color:rgba(58,52,42,.80);line-height:1}
-.hd s{font-size:15px;opacity:.42;text-decoration:none;margin-left:2px}
-.hw{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9px;letter-spacing:.14em;
+.hd s{font-size:16.4px;opacity:.42;text-decoration:none;margin-left:2px}
+.hw{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.8px;letter-spacing:.14em;
   color:rgba(58,52,42,.54)}
 
 /* 一圈：走的就是这一段的长度 */
@@ -48,8 +48,8 @@ body{
   transition:stroke-dashoffset .5s linear}
 .mid{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
   cursor:ns-resize}
-.num{--cell:54px;display:flex;align-items:center;justify-content:center;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:44px;line-height:1;
+.num{--cell:59px;display:flex;align-items:center;justify-content:center;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:48px;line-height:1;
   color:rgba(46,42,34,.92);font-variant-numeric:tabular-nums}
 .num.done{color:rgba(46,42,34,.62)}
 .dg{position:relative;width:.52em;height:var(--cell);overflow:hidden;margin:0 .014em}
@@ -58,12 +58,12 @@ body{
 .st i{display:block;height:var(--cell);line-height:var(--cell);text-align:center;font-style:normal}
 .cl{width:.30em;text-align:center;line-height:var(--cell);font-weight:300}
 
-.unit{margin-top:7px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;
+.unit{margin-top:8px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.2px;
   letter-spacing:.26em;text-indent:.26em;color:rgba(58,52,42,.58)}
 
 /* 到点：只在纸上留一行字，不弹窗、不遮纸 */
 .notice{position:absolute;left:0;right:0;top:52.2%;z-index:7;text-align:center;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;letter-spacing:.1em;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.2px;letter-spacing:.1em;
   color:rgba(58,52,42,.60);white-space:nowrap;opacity:0;pointer-events:none;
   transition:opacity .3s ease}
 .notice.on{opacity:1}
@@ -74,7 +74,7 @@ body{
 
 /* 正 / 倒：两个词并排，中间一道折缝，不是按钮 */
 .modes{position:absolute;left:0;right:0;top:55.6%;z-index:6;display:flex;justify-content:center;align-items:center;gap:16px}
-.modes b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9px;
+.modes b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.8px;
   letter-spacing:.14em;text-indent:.14em;color:rgba(58,52,42,.54);
   position:relative;padding:10px 2px 6px}
 .modes b.on{color:rgba(58,52,42,.80)}
@@ -85,11 +85,11 @@ body{
 /* 四档：名字与分钟对应 */
 .opts{position:absolute;left:0;right:0;top:61.4%;z-index:6;display:flex;justify-content:center;
   align-items:baseline;gap:18px;transition:opacity .2s linear}
-.opts b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.2px;
+.opts b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:11.1px;
   letter-spacing:.14em;text-indent:.14em;color:rgba(58,52,42,.58);
   position:relative;padding:9px 1px 6px;white-space:nowrap}
 .opts b i{font-family:"Cormorant Garamond",Georgia,serif;font-style:normal;font-weight:400;
-  font-size:8.4px;letter-spacing:.02em;margin-left:3px}
+  font-size:9.2px;letter-spacing:.02em;margin-left:3px}
 .opts b.on{color:rgba(58,52,42,.84)}
 .opts b.on i{opacity:.85}
 .opts b.on::after{content:"";position:absolute;left:50%;bottom:0;width:10px;height:.8px;
@@ -107,16 +107,16 @@ body{
 /* 今天刻下的痕 */
 .log{position:absolute;left:8.5%;right:8.5%;top:76.4%;bottom:8%;z-index:6;overflow-y:auto;scrollbar-width:none}
 .log::-webkit-scrollbar{display:none}
-.rec{display:block;padding:5.4px 0;border-bottom:.4px solid rgba(58,52,42,.055)}
+.rec{display:block;padding:6px 0;border-bottom:.4px solid rgba(58,52,42,.055)}
 .rec .rline{display:flex;align-items:center;gap:9px}
-.rec i{width:1px;height:9px;background:rgba(58,52,42,.20);flex:none}
-.rec .sp{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10.4px;
+.rec i{width:1px;height:10px;background:rgba(58,52,42,.20);flex:none}
+.rec .sp{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:11.3px;
   letter-spacing:.05em;color:rgba(58,52,42,.56);font-variant-numeric:tabular-nums}
-.rec .d{margin-left:auto;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.6px;
+.rec .d{margin-left:auto;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.5px;
   letter-spacing:.08em;color:rgba(58,52,42,.60)}
 /* 这一段写了什么：一行可写的位置，写在时段下面 */
-.rec .note{margin:2px 0 1px 10px;min-height:13px;outline:none;cursor:text;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.2px;line-height:1.55;
+.rec .note{margin:2px 0 1px 10px;min-height:14px;outline:none;cursor:text;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10px;line-height:1.6;
   letter-spacing:.05em;color:rgba(48,44,36,.68);
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
   -webkit-user-select:text;user-select:text;-webkit-touch-callout:none;touch-action:auto}
@@ -124,20 +124,20 @@ body{
 /* 长按一段：原地两个极轻的字 */
 .rec .ops{display:none;margin:1px 0 1px 10px;align-items:center;gap:16px}
 .rec.open .ops{display:flex}
-.rec .ops b,.undo b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;
+.rec .ops b,.undo b{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.2px;
   letter-spacing:.1em;color:rgba(58,52,42,.50);position:relative;cursor:pointer;
   padding:4px 2px;white-space:nowrap;-webkit-tap-highlight-color:transparent}
 .rec .ops b::before,.undo b::before{content:"";position:absolute;left:-12px;right:-12px;top:-10px;bottom:-10px}
 .rec .ops b[data-off="1"]{color:rgba(58,52,42,.28)}
 /* 删掉以后原地留的一句 */
 .undo{margin:3px 0 2px 10px;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
-  font-size:8.4px;letter-spacing:.08em;color:rgba(58,52,42,.48)}
+  font-size:9.2px;letter-spacing:.08em;color:rgba(58,52,42,.48)}
 .undo b{margin-left:6px;color:rgba(58,52,42,.58)}
-.empty{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.4px;
+.empty{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:10.2px;
   letter-spacing:.18em;color:rgba(58,52,42,.48);text-align:center;margin-top:6px}
 
 .foot{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;letter-spacing:.1em;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:9.2px;letter-spacing:.1em;
   color:rgba(58,52,42,.60);white-space:nowrap}
 </style>
 </head>

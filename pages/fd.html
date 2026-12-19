@@ -43,39 +43,39 @@ body{
 .head,.axis,.brand,.dwk,.foot{z-index:7}
 /* 纸头 */
 .head{position:absolute;left:8.5%;top:6%;display:flex;flex-direction:column;z-index:7}
-.geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.6px;
+.geo{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:9.4px;
   letter-spacing:.16em;color:rgba(58,52,42,.60);margin-bottom:7px}
 .stamp{display:block;width:58px;height:58px;margin:-4px 0 2px -3px}
 .dwk{position:absolute;right:8.5%;top:16.4%;text-align:right;
-  font-family:"Cormorant Garamond",Georgia,serif;font-size:9px;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:9.8px;
   letter-spacing:.13em;color:rgba(58,52,42,.58);line-height:1.5}
 .ykey{cursor:ns-resize;-webkit-tap-highlight-color:transparent;touch-action:none;
-  font-size:10.4px;letter-spacing:.13em;color:rgba(58,52,42,.66);display:inline-block;vertical-align:-2px}
-.yroll{display:inline-block;position:relative;height:13px;width:34px;overflow:hidden;vertical-align:-1px;
+  font-size:11.3px;letter-spacing:.13em;color:rgba(58,52,42,.66);display:inline-block;vertical-align:-2px}
+.yroll{display:inline-block;position:relative;height:14px;width:37px;overflow:hidden;vertical-align:-1px;
   -webkit-mask-image:linear-gradient(to bottom,transparent 0,#000 1.2px,#000 calc(100% - 1.2px),transparent 100%);
   mask-image:linear-gradient(to bottom,transparent 0,#000 1.2px,#000 calc(100% - 1.2px),transparent 100%)}
 .ystack{position:absolute;left:0;top:0;width:100%;will-change:transform}
-.yv{height:13px;line-height:13px;text-align:left;letter-spacing:.13em;white-space:nowrap;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:10.4px;
+.yv{height:14px;line-height:14px;text-align:left;letter-spacing:.13em;white-space:nowrap;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:11.3px;
   color:rgba(58,52,42,.66);font-variant-numeric:lining-nums}
 .stamp{cursor:pointer;-webkit-tap-highlight-color:transparent}
 .holder.shrunk{transform:scale(.945);opacity:.66;
   transition:transform .28s cubic-bezier(.4,0,.5,1),opacity .28s ease}
 .brand{position:absolute;right:8.5%;top:6.4%;font-family:"Noto Serif SC",Georgia,serif;
-  font-weight:300;font-size:8.4px;line-height:1.7;letter-spacing:.1em;
+  font-weight:300;font-size:9.2px;line-height:1.7;letter-spacing:.1em;
   color:rgba(58,52,42,.58);text-align:center}
 
 /* 时间轴：0 — 24 全时段 */
 .axis{position:absolute;left:5.5%;right:12%;top:21.6%;bottom:7.5%;z-index:7}
 .nowclock{position:absolute;left:0;right:0;top:-13px;display:none;text-align:center;
-  font-family:"Cormorant Garamond",Georgia,serif;font-size:9.4px;line-height:1.2;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:10.2px;line-height:1.2;
   letter-spacing:.10em;font-variant-numeric:tabular-nums;color:rgba(58,52,42,.56)}
 .rail{position:absolute;left:25px;top:0;bottom:0;width:.5px;background:rgba(120,104,80,.20)}
 .hr{position:absolute;left:25px;height:.5px;width:13px;background:rgba(120,104,80,.28)}
 .hr.hr-half{width:8px;background:rgba(120,104,80,.19)}
 .hr.hr-quart{width:4.5px;background:rgba(120,104,80,.13)}
 .hl{position:absolute;left:0;width:22px;text-align:right;
-  font-family:"Cormorant Garamond",Georgia,serif;font-size:8.2px;letter-spacing:0;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:8.9px;letter-spacing:0;
   color:rgba(58,52,42,.62);line-height:1;transform:translateY(-3.6px)}
 
 
@@ -90,9 +90,9 @@ body{
 .blk .row{display:flex;flex-direction:row;align-items:center;gap:7px;min-width:0;
   white-space:nowrap;line-height:1;overflow:hidden}
 .blk .row{width:100%;justify-content:flex-start}
-.blk .tm{font-family:"Cormorant Garamond",Georgia,serif;font-size:8.6px;letter-spacing:.05em;
+.blk .tm{font-family:"Cormorant Garamond",Georgia,serif;font-size:9.4px;letter-spacing:.05em;
   color:rgba(38,32,24,.66);flex:none}
-.blk .nm{font-family:"Noto Serif SC",Georgia,serif;font-weight:400;font-size:10.2px;
+.blk .nm{font-family:"Noto Serif SC",Georgia,serif;font-weight:400;font-size:11.1px;
   letter-spacing:.02em;color:rgba(38,32,24,.92);flex:none}
 .blk.dragging{cursor:grabbing;z-index:5}
 /* 长按刚长出来的这一块：浮起来一点，手指没离开就能拖 */
@@ -123,23 +123,23 @@ body{
 }
 .b-done .nm{color:rgba(38,32,24,.90)}
 /* 长块：整段连读，字号降一档 */
-.t-in .tm{font-size:8.6px}
-.t-in .nm{font-size:9.4px}
+.t-in .tm{font-size:9.4px}
+.t-in .nm{font-size:10.3px}
 /* 中块：左边起点加名字，右下角小小一个收笔 */
 .t-split{padding-right:26px}
-.t-split .tm{font-size:8.6px}
-.t-split .nm{font-size:9.4px}
+.t-split .tm{font-size:9.4px}
+.t-split .nm{font-size:10.3px}
 .t-split.tight{padding-bottom:2.4px}
 .blk .end{position:absolute;right:4px;bottom:1.2px;display:none;z-index:2;
-  font-family:"Cormorant Garamond",Georgia,serif;font-size:7.2px;letter-spacing:.04em;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:7.8px;letter-spacing:.04em;
   color:rgba(38,32,24,.66);line-height:1}
 .t-split .end{display:block}
 /* 外置标签：块里装不下的时候，名字和时间站到块右边 */
-.lbl{position:absolute;font-family:"Noto Serif SC",Georgia,serif;font-size:8.2px;line-height:11px;
+.lbl{position:absolute;font-family:"Noto Serif SC",Georgia,serif;font-size:8.9px;line-height:12px;
   padding:4px 2.5px;margin-left:-2.5px;
   letter-spacing:.02em;color:rgba(38,32,24,.92);white-space:nowrap;pointer-events:auto;cursor:pointer;
   z-index:3;transition:opacity .12s}
-.lbl .t{font-family:"Cormorant Garamond",Georgia,serif;font-size:8.2px;letter-spacing:.05em;
+.lbl .t{font-family:"Cormorant Garamond",Georgia,serif;font-size:8.9px;letter-spacing:.05em;
   font-variant-numeric:tabular-nums;
   color:rgba(38,32,24,.60);margin-right:4px}
 .lbl .s{margin:0 3px}
@@ -147,11 +147,11 @@ body{
 .lbl.two .t{margin-right:0}
 .lbl.done{opacity:1}
 .lbl.done .t{color:rgba(38,32,24,.60)}
-.lbl.tiny{font-size:7.8px;line-height:9.4px;padding:.5px 1.5px}
-.lbl.tiny .t{font-size:7.4px}
-.lbl.short{font-size:7.8px;color:rgba(38,32,24,.92)}
-.lbl.short .t{font-size:7.4px;color:rgba(38,32,24,.66)}
-.lbl .pt{font-family:"Cormorant Garamond",Georgia,serif;font-size:7.4px;letter-spacing:.04em;
+.lbl.tiny{font-size:8.5px;line-height:10.2px;padding:.5px 1.5px}
+.lbl.tiny .t{font-size:8.1px}
+.lbl.short{font-size:8.5px;color:rgba(38,32,24,.92)}
+.lbl.short .t{font-size:8.1px;color:rgba(38,32,24,.66)}
+.lbl .pt{font-family:"Cormorant Garamond",Georgia,serif;font-size:8.1px;letter-spacing:.04em;
   color:rgba(38,32,24,.64);margin-right:4px;font-variant-numeric:tabular-nums}
 .lbl.peek{z-index:9;overflow:visible}
 .lbl.peek .t{display:none}
@@ -159,8 +159,8 @@ body{
 /* 三下划掉：不着痕迹地退掉 */
 .blk.gone{opacity:0;transition:opacity .18s}
 /* 正在写的那一块：临时长高一点，写完回到真实高度 */
-.blk.editing{height:24px!important;min-height:24px;z-index:7;overflow:visible}
-.blk.editing .nm{display:block!important;font-size:9.4px}
+.blk.editing{height:26px!important;min-height:26px;z-index:7;overflow:visible}
+.blk.editing .nm{display:block!important;font-size:10.3px}
 .blk.editing .fill{mask-image:none!important;-webkit-mask-image:none!important;opacity:.92}
 .blk .nm:empty::before{content:"写点什么";color:rgba(38,32,24,.56)}
 
@@ -176,45 +176,45 @@ body{
 .veilnote{position:absolute;left:0;right:0;top:44%;text-align:center;z-index:20;
   pointer-events:none;opacity:0;transition:opacity .62s ease;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
-  font-size:10.6px;letter-spacing:.24em;text-indent:.24em;color:rgba(72,62,48,.62)}
+  font-size:11.6px;letter-spacing:.24em;text-indent:.24em;color:rgba(72,62,48,.62)}
 .veilnote.show{opacity:1}
 .sheet.scrub ~ .veilnote{opacity:0!important}
 .foot{position:absolute;left:8.5%;right:9%;bottom:2.2%;height:16px;z-index:12;
   display:flex;align-items:flex-start;justify-content:flex-start;pointer-events:none;
-  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.2px;
+  font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.9px;
   letter-spacing:.14em;color:rgba(96,84,66,.70)}
 .foot .ruler{position:relative;width:36.4%;height:16px;margin-left:auto;pointer-events:auto;
   touch-action:none;cursor:ew-resize;user-select:none}
 .rline{position:absolute;left:0;right:0;top:11px;height:.5px;background:rgba(120,104,80,.22)}
 .rlab{position:absolute;top:0;display:block;width:22px;margin-left:-11px;text-align:center;
-  overflow:visible;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.2px;
+  overflow:visible;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.9px;
   letter-spacing:.08em;color:rgba(58,52,42,.60);line-height:1;cursor:pointer}
 .rlab.on{color:rgba(58,52,42,.88)}
 .rlab.a{left:0}
 .rlab.b{left:50%}
 .rlab.c{left:100%}
 .rtip{position:absolute;top:-12px;transform:translateX(-50%);transition:opacity .12s ease,left .15s cubic-bezier(.3,.7,.3,1);transition:left .08s cubic-bezier(.3,.7,.3,1);font-family:"Noto Serif SC",Georgia,serif;
-  font-size:9px;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:rgba(58,52,42,.76);
+  font-size:9.8px;font-variant-numeric:tabular-nums;letter-spacing:.02em;color:rgba(58,52,42,.76);
   opacity:0;white-space:nowrap;pointer-events:none}
 /* 指到哪儿：轴上跟着手指走的那颗小点 */
 .rdot{position:absolute;top:9.5px;width:3px;height:3px;margin-left:-1.5px;border-radius:50%;
   background:rgba(58,52,42,.72);opacity:0;transition:opacity .12s ease}
 .foot .pg{white-space:nowrap}
 
-.foot .pg i{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;font-size:9.6px;
+.foot .pg i{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;font-size:10.5px;
   letter-spacing:.04em;margin:0 3px;color:rgba(80,70,54,.66)}
 /* 页脚那根轴，与月历同一套 */
 
 /* 拖动时露出的时刻 */
 .tip{position:absolute;left:40px;padding:1px 5px;border-radius:2px;
   background:rgba(250,247,240,.94);box-shadow:0 1px 3px rgba(60,48,36,.16);
-  font-family:"Cormorant Garamond",Georgia,serif;font-size:9px;letter-spacing:.08em;
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:9.8px;letter-spacing:.08em;
   color:rgba(50,44,36,.72);z-index:9;pointer-events:none;display:none}
 .tip.on{display:block}
 /* 这一天什么都没写 */
 .empty{position:absolute;left:0;right:0;top:31.6%;text-align:center;display:none;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
-  font-size:10.6px;letter-spacing:.24em;text-indent:.24em;color:rgba(72,62,48,.60)}
+  font-size:11.6px;letter-spacing:.24em;text-indent:.24em;color:rgba(72,62,48,.60)}
 .sheet.blank .empty{display:block}
 /* 固定的一枚撤销，就在左下角 */
 .undobtn{position:absolute;right:6%;bottom:9.4%;width:22px;height:22px;

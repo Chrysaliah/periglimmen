@@ -1,0 +1,1617 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head><script>
+try{ localStorage.setItem('yejian_v3', "{\"v\": 3, \"p\": \"line\", \"n\": [{\"id\": \"s1\", \"tm\": \"09:12\", \"v\": \"\\u65e9\\u4e0a\\u628a\\u7a97\\u5f00\\u4e86\\u4e00\\u6761\\u7f1d\\uff0c\\u98ce\\u628a\\u684c\\u4e0a\\u7684\\u7eb8\\u5439\\u8d77\\u4e00\\u89d2\\u3002\"}, {\"id\": \"s2\", \"tm\": \"10:40\", \"v\": \"\\u5199\\u4e86\\u4e24\\u9875\\uff0c\\u5220\\u6389\\u4e00\\u9875\\u3002\\u7559\\u4e0b\\u7684\\u662f\\u90a3\\u53e5\\uff1a\\u6162\\u4e00\\u70b9\\u4e5f\\u6ca1\\u5173\\u7cfb\\u3002\"}, {\"id\": \"s3\", \"tm\": \"14:05\", \"v\": \"\"}], \"s\": []}"); localStorage.setItem('yejian_paper_v1','line'); }catch(e){}
+</script>
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover,interactive-widget=resizes-content">
+<title>叶隙</title>
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="./favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="./favicon-16.png">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon-180.png">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<meta name="theme-color" content="#F3EFE6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="叶隙">
+<style>
+  html,body{margin:0;padding:0;height:100%;height:100dvh;overflow:hidden;background:var(--tone);
+    -webkit-touch-callout:none;-webkit-user-select:none;user-select:none;overscroll-behavior:none}
+  :root{--tone:#F6F0E4}
+  body{display:flex;flex-direction:column;height:100dvh}
+  #stage{position:relative;flex:1 1 auto;min-height:0;background:var(--tone)}
+  #stage iframe{position:absolute;left:0;top:0;width:100%;height:100%;border:0;display:block;background:var(--tone)}
+  #fj{height:100%}
+
+  #fj{height:100%}
+  #stage #fd,#stage #fy,#stage #fi,#stage #fk,#stage #fb,#stage #fm{display:none}
+  /* 底部五入口：不铺自己的颜色，露出外层同一张纸的色 */
+  #nav{position:relative;flex:none;z-index:900;background:transparent;
+    display:flex;align-items:center;justify-content:center;gap:44px;
+    height:58px;padding-bottom:0;padding-bottom:env(safe-area-inset-bottom,0px)}
+  #nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
+    color:var(--c,rgba(58,52,42,.46));cursor:pointer;
+    -webkit-tap-highlight-color:transparent}
+  #nav b svg{width:23px;height:23px;display:block}
+  #nav b.on{color:var(--on,rgba(58,52,42,.90))}
+    body[data-dark="1"] #nav{--c:rgba(246,240,228,.46);--on:rgba(252,247,236,.94)}
+  /* 存不上时，纸上说一声；只有纸色和墨色 */
+  #toast{position:absolute;left:50%;bottom:14px;transform:translateX(-50%) translateY(6px);
+    z-index:950;max-width:84%;padding:8px 14px;background:rgba(246,240,228,.97);
+    border:1px solid rgba(58,52,42,.22);color:rgba(58,52,42,.88);
+    font-family:"Noto Serif SC",Georgia,serif;font-size:12px;line-height:1.5;letter-spacing:.06em;
+    text-align:center;opacity:0;pointer-events:none;transition:opacity .18s ease,transform .18s ease}
+  #toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+
+  /* 整本的抽屉：只盖纸面，底部五入口始终露着 */
+  #bkV{position:absolute;inset:0;z-index:780;background:rgba(58,52,42,.05);
+    opacity:0;pointer-events:none;transition:opacity .2s ease}
+  #bkV.on{opacity:1;pointer-events:auto}
+  #bk{position:absolute;top:0;right:0;bottom:0;z-index:800;box-sizing:border-box;
+    width:min(86vw,360px);padding:30px 24px calc(24px + env(safe-area-inset-bottom,0px));
+    background:#F6F0E4;border-radius:1.5px 0 0 1.5px;
+    box-shadow:0 6px 26px rgba(58,52,42,.14);
+    overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;
+    transform:translateX(101%);transition:transform .26s cubic-bezier(.24,.9,.3,1);
+    font-family:"Noto Serif SC",Georgia,serif;color:rgba(58,52,42,.88)}
+  #bk::-webkit-scrollbar{display:none}
+  #bk.on{transform:translateX(0)}
+  #bk.kb{bottom:auto}
+  .bk-h{margin:0 0 20px;font-weight:400;font-size:8.6px;letter-spacing:.34em;text-indent:.34em;
+    color:rgba(58,52,42,.62)}
+  .bk-line{display:flex;justify-content:space-between;align-items:baseline;
+    font-size:11px;line-height:2.15;letter-spacing:.08em;color:rgba(58,52,42,.74)}
+  .bk-line em{font-style:normal;font-family:"Cormorant Garamond",Georgia,serif;
+    font-size:12px;letter-spacing:.04em;color:rgba(58,52,42,.86)}
+  .bk-sep{height:.5px;background:rgba(58,52,42,.10);margin:15px 0}
+  .bk-act{display:block;width:100%;box-sizing:border-box;margin:0;padding:11px 0;
+    background:none;border:0;text-align:left;font-family:inherit;font-weight:300;
+    font-size:12px;line-height:1.5;letter-spacing:.12em;color:rgba(58,52,42,.86);
+    cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .bk-act:active{color:rgba(58,52,42,.52)}
+  .bk-act.red{color:rgba(150,72,56,.86)}
+  .bk-note{margin:9px 0 0;font-size:9.2px;line-height:1.95;letter-spacing:.05em;
+    color:rgba(58,52,42,.46)}
+  .bk-ta{display:block;width:100%;box-sizing:border-box;min-height:76px;margin:4px 0 0;
+    padding:7px 0;border:0;border-bottom:.5px solid rgba(58,52,42,.16);border-radius:0;
+    background:transparent;resize:none;outline:none;font-family:inherit;font-weight:300;
+    font-size:11px;line-height:1.8;letter-spacing:.02em;color:rgba(58,52,42,.82);
+    white-space:pre-wrap;word-break:break-all}
+  .bk-ta::placeholder{color:rgba(58,52,42,.32)}
+  .bk-msg{margin:0 0 12px;font-size:11.5px;line-height:2;letter-spacing:.05em;
+    color:rgba(58,52,42,.84);white-space:pre-wrap;word-break:break-word}
+  .bk-time{font-family:"Cormorant Garamond",Georgia,serif;font-size:11px;
+    letter-spacing:.08em;color:rgba(58,52,42,.56);margin:0 0 14px}
+</style>
+</head>
+<body data-p="jian">
+<div id="stage">
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="bkV"></div>
+<div id="bk" aria-hidden="true"><div id="bkIn"></div></div>
+<input id="bkFile" type="file" accept=".json,application/json" style="display:none">
+<iframe id="fj" srcdoc="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;zh-CN&quot;&gt;
+&lt;head&gt;
+&lt;meta charset=&quot;UTF-8&quot;&gt;
+&lt;meta name=&quot;format-detection&quot; content=&quot;telephone=no,email=no,address=no&quot;&gt;
+&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1,viewport-fit=cover&quot;&gt;
+&lt;title&gt;笺&lt;/title&gt;
+&lt;link rel=&quot;stylesheet&quot; href=&quot;../assets/fonts.css&quot;&gt;
+&lt;style&gt;
+:root{--ui:58,52,42;--ua:.34;--ub:.38;--ink:46,42,34;--inka:.58;--kb:0px}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:transparent;
+  font-family:&quot;Noto Sans SC&quot;,-apple-system,&quot;PingFang SC&quot;,sans-serif;
+  touch-action:none;overscroll-behavior:none;user-select:none;
+  background:#E9E2D3}
+/* 墙：一整张纸。一色，加一道边影 */
+#wall{position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:#E9E2D3;transition:background-color .6s linear}
+#wall::after{content:&quot;&quot;;position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+
+/* 墨：墙上随手画的线，压在字下面 */
+#ink{position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+#ink path{fill:none;stroke:rgba(var(--ink),var(--inka));stroke-width:1.6;
+  stroke-linecap:round;stroke-linejoin:round}
+
+/* 行线：从左边距通到右边距，随纸样变。四格的格子画在每一页纸上，跟着字走 */
+#paper{position:fixed;left:8.5%;right:8.5%;top:var(--tt,176px);z-index:2;
+  pointer-events:none;height:var(--th,558px)}
+#paper[data-p=&quot;line&quot;]{background:repeating-linear-gradient(to bottom,
+  rgba(var(--ui),.13) 0 1px,transparent 1px 34px);background-position:0 33px}
+#paper[data-p=&quot;grid&quot;]{background:
+  repeating-linear-gradient(to bottom,rgba(var(--ui),.11) 0 1px,transparent 1px 34px),
+  repeating-linear-gradient(to right,rgba(var(--ui),.05) 0 1px,transparent 1px 34px);
+  background-position:0 33px,0 0}
+#paper[data-p=&quot;quad&quot;]{display:none}
+
+/* 长卷：一天一条纸，往下读 */
+#sheet{position:fixed;left:8.5%;right:8.5%;top:var(--tt,176px);height:var(--th,558px);z-index:3;
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:none;outline:none;
+  touch-action:pan-y;overscroll-behavior:contain}
+#sheet::-webkit-scrollbar{display:none}
+#flow{padding:0 0 34px}
+#flow.q{padding:0}
+
+/* 一段：只有字，段头的小时间不再显示，段间也不再画接缝 */
+.seg{position:relative;
+  font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:400;
+  font-size:16px;line-height:34px;letter-spacing:.01em;color:rgba(var(--ui),.90)}
+.seg .tm{display:none}
+.seg .bd{min-height:34px;outline:none;white-space:pre-wrap;word-break:break-word;
+  caret-color:rgba(var(--ui),.85);user-select:text;-webkit-user-select:text}
+/* 段与段之间空一行：像在纸上换一段，不画线 */
+.seg+.seg{margin-top:34px}
+
+/* 四格：一页四格，每格一段 */
+.page{position:relative;height:var(--th,558px);display:grid;
+  grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr;
+  border-bottom:.5px solid rgba(var(--ui),.16)}
+.page::before{content:&quot;&quot;;position:absolute;left:50%;top:0;bottom:0;width:.5px;
+  margin-left:-.25px;background:rgba(var(--ui),.15);pointer-events:none}
+.page::after{content:&quot;&quot;;position:absolute;left:0;right:0;top:50%;height:.5px;
+  margin-top:-.25px;background:rgba(var(--ui),.15);pointer-events:none}
+.cell{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:none;
+  touch-action:pan-y;overscroll-behavior:contain}
+.cell:nth-child(2n-1){padding-right:10px}
+.cell:nth-child(2n){padding-left:10px}
+.cell::-webkit-scrollbar{display:none}
+.cell .bd{min-height:34px}
+
+/* 日期：整页的轴 */
+#datewrap{position:fixed;left:8.5%;top:46px;height:12px;z-index:20;pointer-events:none;
+  transition:opacity .18s linear}
+#clock{position:absolute;left:0;top:0;
+  font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:400;font-size:8.8px;line-height:1;
+  letter-spacing:.16em;color:rgba(var(--ui),.34);font-variant-numeric:lining-nums;transition:color .6s}
+
+.brand{position:fixed;right:14px;bottom:62px;z-index:20;writing-mode:vertical-rl;text-orientation:upright;
+  font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;
+  font-size:7px;letter-spacing:.26em;line-height:1.4;
+  color:rgba(var(--ui),.34);pointer-events:none;transition:color .6s,opacity .18s linear}
+
+/* 底部一行：接一段、换纸、删、取消、记下 */
+#bar{position:fixed;left:8.5%;right:8.5%;z-index:22;
+  display:flex;align-items:center;justify-content:space-between;
+  bottom:calc(10px + var(--kb));
+  transition:bottom .28s cubic-bezier(.3,.72,.24,1)}
+#add{position:relative;width:34px;height:26px;margin-left:-8px;cursor:pointer;
+  transition:transform .2s ease,opacity .18s linear}
+#add i{position:absolute;left:50%;top:50%;width:13px;height:1px;margin:-.5px 0 0 -6.5px;
+  background:rgba(var(--ui),calc(var(--ub) + .22));transition:background .6s}
+#add i::after{content:&quot;&quot;;position:absolute;left:6px;top:-6px;width:1px;height:13px;
+  background:inherit}
+#add:active{transform:scale(.9)}
+#pch{display:flex;align-items:center;gap:5px;cursor:pointer;
+  user-select:none;-webkit-user-select:none;margin-right:auto;padding-left:2px}
+#pch i{display:block;width:11px;height:8px;border-radius:.5px;background:#FDFAF3;
+  box-shadow:0 0 0 .5px rgba(58,52,42,.28)}
+#pch[data-p=&quot;line&quot;] i{background:repeating-linear-gradient(to bottom,rgba(58,52,42,.52) 0 1px,transparent 1px 4px);background-position:0 2px}
+#pch[data-p=&quot;grid&quot;] i{background:
+  repeating-linear-gradient(to bottom,rgba(58,52,42,.40) 0 1px,transparent 1px 4px),
+  repeating-linear-gradient(to right,rgba(58,52,42,.28) 0 1px,transparent 1px 4px);background-position:0 1px,1px 0}
+#pch[data-p=&quot;quad&quot;] i{background:
+  linear-gradient(to right,transparent calc(50% - .5px),rgba(58,52,42,.5) calc(50% - .5px),rgba(58,52,42,.5) calc(50% + .5px),transparent calc(50% + .5px)),
+  linear-gradient(to bottom,transparent calc(50% - .5px),rgba(58,52,42,.5) calc(50% - .5px),rgba(58,52,42,.5) calc(50% + .5px),transparent calc(50% + .5px))}
+#pch span{font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:8.6px;letter-spacing:.18em;
+  text-indent:.18em;color:rgba(var(--ui),.46);line-height:1;transition:color .3s ease}
+#pch[data-on=&quot;1&quot;] span{color:rgba(var(--ui),.78)}
+#prow{display:flex;align-items:center;gap:18px}
+#prow b[data-a=&quot;del&quot;]{margin-right:6px}
+#prow b{font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:400;font-size:9px;
+  letter-spacing:.24em;text-indent:.24em;color:rgba(var(--ui),.44);padding:4px 0;cursor:pointer;
+  user-select:none;-webkit-user-select:none;transition:color .3s ease}
+#prow b.ok{color:rgba(var(--ui),.80)}
+#prow b[hidden]{display:none}
+/* 没落笔的时候，底部只留 ＋ 与换纸；取消／记下落笔才出来 */
+#prow{opacity:0;pointer-events:none;transition:opacity .18s ease}
+body.editing #prow{opacity:1;pointer-events:auto}
+
+/* 摊开的四张纸：点哪张换哪张 */
+#ppop{position:fixed;left:8.5%;z-index:23;
+  display:flex;gap:9px;padding:9px 10px;border-radius:2px;background:#FBF7EE;
+  box-shadow:0 0 0 .5px rgba(58,52,42,.15),0 10px 24px rgba(70,56,40,.16);
+  opacity:0;pointer-events:none;transform:translateY(5px);transform-origin:12% 100%;
+  transition:opacity .18s ease,transform .18s cubic-bezier(.24,.9,.3,1);
+  bottom:calc(44px + var(--kb))}
+#ppop.on{opacity:1;pointer-events:auto;transform:translateY(0)}
+#ppop u{display:block;width:33px;height:25px;border-radius:.5px;cursor:pointer;
+  background:#FDFAF3;box-shadow:0 0 0 .5px rgba(58,52,42,.22);position:relative}
+#ppop u[data-p=&quot;line&quot;]{background:repeating-linear-gradient(to bottom,rgba(58,52,42,.34) 0 1px,transparent 1px 5px);background-position:0 3px}
+#ppop u[data-p=&quot;grid&quot;]{background:
+  repeating-linear-gradient(to bottom,rgba(58,52,42,.26) 0 1px,transparent 1px 5px),
+  repeating-linear-gradient(to right,rgba(58,52,42,.18) 0 1px,transparent 1px 5px);background-position:0 2px,2px 0}
+#ppop u[data-p=&quot;quad&quot;]{background:
+  linear-gradient(to right,transparent calc(50% - .5px),rgba(58,52,42,.42) calc(50% - .5px),rgba(58,52,42,.42) calc(50% + .5px),transparent calc(50% + .5px)),
+  linear-gradient(to bottom,transparent calc(50% - .5px),rgba(58,52,42,.42) calc(50% - .5px),rgba(58,52,42,.42) calc(50% + .5px),transparent calc(50% + .5px))}
+#ppop u[data-on=&quot;1&quot;]{box-shadow:0 0 0 1px rgba(58,52,42,.70),0 2px 5px rgba(70,56,40,.10)}
+
+/* 键盘起来：日期与落款退场，只剩正文和底部那一行 */
+body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;div id=&quot;wall&quot;&gt;&lt;/div&gt;
+&lt;svg id=&quot;ink&quot; viewBox=&quot;0 0 390 844&quot; preserveAspectRatio=&quot;none&quot;&gt;&lt;/svg&gt;
+&lt;div id=&quot;paper&quot; data-p=&quot;line&quot;&gt;&lt;/div&gt;
+&lt;div id=&quot;sheet&quot;&gt;&lt;div id=&quot;flow&quot;&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;div id=&quot;datewrap&quot;&gt;
+  &lt;div id=&quot;clock&quot;&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;div class=&quot;brand&quot;&gt;叶隙&lt;/div&gt;
+&lt;div id=&quot;ppop&quot;&gt;&lt;/div&gt;
+&lt;div id=&quot;bar&quot;&gt;
+  &lt;div id=&quot;add&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;/div&gt;
+  &lt;div id=&quot;pch&quot; data-p=&quot;line&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;换纸&lt;/span&gt;&lt;/div&gt;
+  &lt;div id=&quot;prow&quot;&gt;&lt;b data-a=&quot;del&quot; hidden&gt;删&lt;/b&gt;&lt;b data-a=&quot;cancel&quot;&gt;取消&lt;/b&gt;&lt;b data-a=&quot;ok&quot; class=&quot;ok&quot;&gt;记下&lt;/b&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script&gt;
+(function(){
+  &#x27;use strict&#x27;;
+  var wall=document.getElementById(&#x27;wall&#x27;), ink=document.getElementById(&#x27;ink&#x27;),
+      paperEl=document.getElementById(&#x27;paper&#x27;), sheet=document.getElementById(&#x27;sheet&#x27;),
+      flow=document.getElementById(&#x27;flow&#x27;), add=document.getElementById(&#x27;add&#x27;),
+      pch=document.getElementById(&#x27;pch&#x27;), ppop=document.getElementById(&#x27;ppop&#x27;),
+      prow=document.getElementById(&#x27;prow&#x27;),
+      delBtn=prow.querySelector(&#x27;[data-a=&quot;del&quot;]&#x27;);
+  var SK=&#x27;yejian_v3&#x27;, PAPERK=&#x27;yejian_paper_v1&#x27;;
+  var PAPERS=[&#x27;plain&#x27;,&#x27;line&#x27;,&#x27;grid&#x27;,&#x27;quad&#x27;];
+  var LINE=34;
+
+  /* ---------- 墙的颜色跟着一天走 ---------- */
+  /* 一天里墙的样子：不是几张贴图，是一条连续的曲线。
+     底色只做「明—暗」，黄和橙全在那一束光里 —— 早左、午顶、晚右低。 */
+  var BAND=[
+    {h:0,   t:[30,26,22],   b:[16,14,12],   c:[22,19,16]},
+    {h:3,   t:[30,26,22],   b:[16,14,12],   c:[21,18,15]},
+    {h:4.5, t:[54,58,62],   b:[28,30,32],   c:[42,41,41]},
+    {h:5.5, t:[124,134,140],b:[64,70,74],   c:[86,90,94]},
+    {h:6.5, t:[196,202,202],b:[134,138,138],c:[166,168,168]},
+    {h:7.5, t:[246,242,232],b:[176,172,163],c:[186,183,175]},
+    {h:8.5, t:[255,250,236],b:[202,196,184],c:[220,214,202]},
+    {h:10,  t:[255,251,240],b:[212,206,194],c:[232,227,214]},
+    {h:13,  t:[255,252,242],b:[212,207,196],c:[232,227,214]},
+    {h:15.5,t:[255,247,230],b:[208,200,184],c:[228,218,200]},
+    {h:17,  t:[252,226,186],b:[200,184,156],c:[220,205,182]},
+    {h:18.5,t:[244,196,142],b:[190,168,140],c:[196,182,158]},
+    {h:20,  t:[172,120,80], b:[104,84,62],  c:[96,80,62]},
+    {h:21,  t:[104,80,58],  b:[54,42,32],   c:[58,48,38]},
+    {h:22,  t:[56,46,38],   b:[30,25,20],   c:[44,37,30]},
+    {h:23,  t:[36,30,25],   b:[20,17,14],   c:[30,26,22]},
+    {h:24,  t:[30,26,22],   b:[16,14,12],   c:[22,19,16]},
+    {h:27,  t:[30,26,22],   b:[16,14,12],   c:[21,18,15]}
+  ];
+  function mix(a,b2,k){ return [Math.round(a[0]+(b2[0]-a[0])*k),Math.round(a[1]+(b2[1]-a[1])*k),Math.round(a[2]+(b2[2]-a[2])*k)]; }
+  function sstep(k){ return k*k*(3-2*k); }
+  function at(hh){
+    var i=0; while(i&lt;BAND.length-2 &amp;&amp; hh&gt;BAND[i+1].h) i++;
+    var A=BAND[i], B=BAND[i+1];
+    var k=Math.max(0,Math.min(1,(hh-A.h)/Math.max(.001,(B.h-A.h))));
+    k=sstep(k);
+    return {t:mix(A.t,B.t,k), b:mix(A.b,B.b,k), c:mix(A.c,B.c,k)};
+  }
+  function nowHour(){
+    var q=null;
+    try{ q=new URLSearchParams(location.search).get(&#x27;t&#x27;); }catch(e){}
+    if(q&amp;&amp;/^\d{1,2}(:\d{2})?$/.test(q)){
+      var a=q.split(&#x27;:&#x27;); var h=(+a[0])+(a[1]?+a[1]/60:0); return h&lt;3?h+24:h;
+    }
+    return 15;
+  }
+  function paintWall(){
+    var hh=nowHour(), c=at(hh);
+    wall.style.backgroundColor=&#x27;rgb(&#x27;+c.c.join(&#x27;,&#x27;)+&#x27;)&#x27;;
+    var L=(0.299*c.c[0]+0.587*c.c[1]+0.114*c.c[2])/255;
+    try{ if(window.parent!==window) parent.postMessage({t:&#x27;jianDark&#x27;,v:L&gt;0.52?0:1},&#x27;*&#x27;);
+      parent.postMessage({t:&#x27;jianTone&#x27;,c:c.c,v:L&gt;0.52?0:1},&#x27;*&#x27;); }catch(e){}
+    var R=document.documentElement.style;
+    if(L&gt;0.52){ R.setProperty(&#x27;--ui&#x27;,&#x27;58,52,42&#x27;); R.setProperty(&#x27;--ua&#x27;,&#x27;.34&#x27;); R.setProperty(&#x27;--ub&#x27;,&#x27;.38&#x27;);
+                R.setProperty(&#x27;--ink&#x27;,&#x27;46,42,34&#x27;); R.setProperty(&#x27;--inka&#x27;,&#x27;.58&#x27;); }
+    else { R.setProperty(&#x27;--ui&#x27;,&#x27;246,240,228&#x27;); R.setProperty(&#x27;--ua&#x27;,&#x27;.44&#x27;); R.setProperty(&#x27;--ub&#x27;,&#x27;.48&#x27;);
+           R.setProperty(&#x27;--ink&#x27;,&#x27;240,232,218&#x27;); R.setProperty(&#x27;--inka&#x27;,&#x27;.46&#x27;); }
+  }
+  paintWall();
+  setInterval(paintWall,60000);
+
+  /* ---------- 数据：一天一条长卷，一段一次落笔 ---------- */
+  var segs=[], paper=&#x27;line&#x27;, strokes=[];
+  var active=null, snap=null, loadBroken=false, removing=false, dirty=false;
+  function two(n){ return (n&lt;10?&#x27;0&#x27;:&#x27;&#x27;)+n; }
+  function hhmm(){ var d=new Date(); return two(d.getHours())+&#x27;:&#x27;+two(d.getMinutes()); }
+  function newId(){ return &#x27;s&#x27;+Date.now()+Math.floor(Math.random()*999); }
+
+  /* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+  var yxParseSaidAt=0;
+  function yxSay(m){
+    m=m||&#x27;这次没存上&#x27;;
+    try{ if(window.parent!==window){ parent.postMessage({t:&#x27;saveFail&#x27;,m:m},&#x27;*&#x27;); return; } }catch(e){}
+    try{ var d=document.createElement(&#x27;div&#x27;); d.textContent=m;
+      d.style.cssText=&#x27;position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:9999;padding:7px 12px;background:#F6F0E4;border:1px solid rgba(58,52,42,.2);color:rgba(58,52,42,.88);font-size:12px;letter-spacing:.05em&#x27;;
+      document.body.appendChild(d); setTimeout(function(){ d.remove(); },2600); }catch(e){}
+  }
+  function yxFail(e){
+    var n=(e&amp;&amp;e.name)||&#x27;&#x27;, m=&#x27;这次没存上&#x27;;
+    if(n===&#x27;QuotaExceededError&#x27;||n===&#x27;NS_ERROR_DOM_QUOTA_REACHED&#x27;||(e&amp;&amp;e.code===22)) m+=&#x27; · 浏览器存储满了&#x27;;
+    else if(n===&#x27;SecurityError&#x27;||(e&amp;&amp;e.code===18)) m+=&#x27; · 浏览器不许存储&#x27;;
+    yxSay(m);
+  }
+  function yxRead(key,fallback){
+    try{
+      var raw=localStorage.getItem(key);
+      if(raw==null) return {ok:true,data:fallback};
+      try{ return {ok:true,data:JSON.parse(raw)}; }
+      catch(pe){ if(Date.now()-yxParseSaidAt&gt;1500){ yxParseSaidAt=Date.now(); yxSay(&#x27;原有记录读不出来，先没有覆盖它&#x27;); } return {ok:false,data:fallback}; }
+    }catch(e){ yxFail(e); return {ok:false,data:fallback}; }
+  }
+  function yxReadText(key,fallback){
+    try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
+    catch(e){ yxFail(e); return fallback; }
+  }
+  function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
+  function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
+
+  function lastPaper(){
+    var p=yxReadText(PAPERK,null);
+    if(PAPERS.indexOf(p)&gt;=0) return p;
+    return &#x27;line&#x27;;
+  }
+  function rememberPaper(p){ yxWriteText(PAPERK,p); }
+
+  /* 旧的一叠纸（多页／四格／分页）并成一段：一张便签就是一次落笔 */
+  function oldNoteText(n){
+    var v=(typeof n.v===&#x27;string&#x27;)?n.v:&#x27;&#x27;, out=&#x27;&#x27;;
+    var cells=null;
+    if(n.c&amp;&amp;n.c.length) cells=n.c.slice(0,4);
+    if(!cells&amp;&amp;n.pgs&amp;&amp;n.pgs.length){
+      cells=[&#x27;&#x27;,&#x27;&#x27;,&#x27;&#x27;,&#x27;&#x27;];
+      n.pgs.forEach(function(g){
+        if(!g) return;
+        if(g.p===&#x27;quad&#x27;){ (g.c||[]).forEach(function(x,i){ cells[i]=(cells[i]?cells[i]+&#x27;\n&#x27;:&#x27;&#x27;)+(x||&#x27;&#x27;); }); }
+        else if(g.v){ v+=(v?&#x27;\n&#x27;:&#x27;&#x27;)+g.v; }
+      });
+    }
+    out=v;
+    if(cells){
+      var q=cells.filter(function(x){ return x&amp;&amp;x.trim(); });
+      if(q.length) out=(out&amp;&amp;out.trim()?out+&#x27;\n\n&#x27;:&#x27;&#x27;)+q.join(&#x27;\n\n&#x27;);
+    }
+    return out;
+  }
+  function migrate(items){
+    var rows=[], now=new Date(), today=(now.getMonth()+1)*100+now.getDate();
+    items.forEach(function(n,i){
+      if(!n||typeof n!==&#x27;object&#x27;) return;
+      var t=String(n.t||&#x27;&#x27;);
+      var tm=(typeof n.tm===&#x27;string&#x27;)?n.tm:&#x27;&#x27;;
+      if(typeof n.v!==&#x27;string&#x27;&amp;&amp;typeof n.tm===&#x27;string&#x27;) n.v=&#x27;&#x27;;
+      var txt=oldNoteText(n);
+      var hh=-1, mm=0, day=today;
+      if(/\d{1,2}:\d{2}/.test(tm)){
+        var a=tm.match(/(\d{1,2}):(\d{2})/); hh=+a[1]; mm=+a[2];
+      }else{
+        var m=t.match(/(\d{1,2}):(\d{2})\s*$/);
+        if(m){ hh=+m[1]; mm=+m[2]; }
+        var dm=t.match(/^(\d{1,2})\.(\d{1,2})/);
+        if(dm) day=(+dm[1])*100+(+dm[2]);
+      }
+      if(!txt.trim()) return;
+      var key=(hh&lt;0)?(9e9+i):(day*10000+hh*60+mm);
+      rows.push({id:n.id||(&#x27;s&#x27;+i), tm:(hh&lt;0?&#x27;&#x27;:two(hh)+&#x27;:&#x27;+two(mm)), v:txt, k:key, o:i});
+    });
+    rows.sort(function(a,b){ if(a.k!==b.k) return a.k-b.k; return a.o-b.o; });
+    return rows.map(function(r){ return {id:r.id,tm:r.tm,v:r.v}; });
+  }
+
+  function load(){
+    var r=yxRead(SK,null);
+    if(!r.ok){ loadBroken=true; return; }
+    var o=r.data;
+    if(!o||typeof o!==&#x27;object&#x27;) return;
+    var p=o.p, items=Array.isArray(o.n)?o.n:[];
+    if(PAPERS.indexOf(p)&lt;0){
+      for(var i=items.length-1;i&gt;=0;i--){
+        if(items[i]&amp;&amp;PAPERS.indexOf(items[i].p)&gt;=0){ p=items[i].p; break; }
+      }
+    }
+    paper=(PAPERS.indexOf(p)&gt;=0)?p:lastPaper();
+    segs=migrate(items).filter(function(s){ return s.v&amp;&amp;s.v.trim(); });
+    strokes=(Array.isArray(o.s)?o.s:[]).filter(function(s){ return s&amp;&amp;s.d; });
+  }
+  function writeNow(){
+    if(loadBroken){ yxFail(); return false; }
+    var old=yxRead(SK,null);
+    var o=(old.ok&amp;&amp;old.data&amp;&amp;typeof old.data===&#x27;object&#x27;)?old.data:{};
+    o.v=3;
+    o.p=paper;
+    o.n=segs.map(function(s){ return {id:s.id,tm:s.tm,v:s.v}; });
+    o.s=strokes;
+    var wrote=yxWrite(SK,o);
+    if(wrote) dirty=false;
+    return wrote;
+  }
+  var st=null;
+  function save(){
+    dirty=true;
+    if(st) return;
+    st=setTimeout(function(){
+      st=null;
+      if(loadBroken){ yxFail(); return; }
+      writeNow();
+    },240);
+  }
+
+  /* ---------- 读写正文 ---------- */
+  /* 回车在浏览器里常常是个 &lt;div&gt; 或 &lt;br&gt;，textContent 会把行并成一行 */
+  function nl(){ try{ if(!document.execCommand(&#x27;insertLineBreak&#x27;)) document.execCommand(&#x27;insertText&#x27;,false,&#x27;\n&#x27;); }catch(e){} }
+  function readTxt(root){
+    var out=&#x27;&#x27;;
+    (function walk(node){
+      for(var i=0;i&lt;node.childNodes.length;i++){
+        var c=node.childNodes[i];
+        if(c.nodeType===3){ out+=c.nodeValue; continue; }
+        if(c.nodeType!==1) continue;
+        var tag=c.tagName.toLowerCase();
+        if(tag===&#x27;br&#x27;){ out+=&#x27;\n&#x27;; continue; }
+        var block=(tag===&#x27;div&#x27;||tag===&#x27;p&#x27;);
+        if(block&amp;&amp;out&amp;&amp;!/\n$/.test(out)) out+=&#x27;\n&#x27;;
+        if(block&amp;&amp;!c.firstChild){ out+=&#x27;\n&#x27;; continue; }
+        walk(c);
+      }
+    })(root);
+    return out;
+  }
+  function focusEnd(el){
+    if(!el) return;
+    try{
+      el.focus();
+      var r=document.createRange(); r.selectNodeContents(el); r.collapse(false);
+      var s=window.getSelection(); s.removeAllRanges(); s.addRange(r);
+    }catch(e){}
+  }
+
+  /* ---------- 画 ---------- */
+  function segById(id){
+    for(var i=0;i&lt;segs.length;i++){ if(segs[i].id===id) return segs[i]; }
+    return null;
+  }
+  function segEl(id){
+    var list=flow.querySelectorAll(&#x27;.seg&#x27;);
+    for(var i=0;i&lt;list.length;i++){ if(list[i].dataset.id===id) return list[i]; }
+    return null;
+  }
+  function bdOf(id){ var w=segEl(id); return w?w.querySelector(&#x27;.bd&#x27;):null; }
+  function segOf(el){
+    var w=(el&amp;&amp;el.closest)?el.closest(&#x27;.seg&#x27;):null;
+    return w?segById(w.dataset.id):null;
+  }
+  function mkSeg(s){
+    var w=document.createElement(&#x27;div&#x27;); w.className=&#x27;seg&#x27;; w.dataset.id=s.id;
+    var t=document.createElement(&#x27;div&#x27;); t.className=&#x27;tm&#x27;; t.textContent=s.tm||&#x27;&#x27;;
+    var b=document.createElement(&#x27;div&#x27;); b.className=&#x27;bd&#x27;;
+    b.contentEditable=&#x27;true&#x27;; b.spellcheck=false; b.textContent=s.v||&#x27;&#x27;;
+    w.appendChild(t); w.appendChild(b);
+    return w;
+  }
+  function paintPaper(){
+    paperEl.dataset.p=paper; pch.dataset.p=paper;
+    Array.prototype.forEach.call(ppop.children,function(u){ u.dataset.on=(u.dataset.p===paper)?&#x27;1&#x27;:&#x27;0&#x27;; });
+  }
+  function render(){
+    var keep=sheet.scrollTop;
+    flow.innerHTML=&#x27;&#x27;;
+    flow.classList.toggle(&#x27;q&#x27;,paper===&#x27;quad&#x27;);
+    if(paper===&#x27;quad&#x27;){
+      var pages=Math.max(1,Math.ceil(segs.length/4));
+      for(var p=0;p&lt;pages;p++){
+        var pg=document.createElement(&#x27;div&#x27;); pg.className=&#x27;page&#x27;;
+        for(var k=0;k&lt;4;k++){
+          var cell=document.createElement(&#x27;div&#x27;); cell.className=&#x27;cell&#x27;;
+          var s=segs[p*4+k];
+          if(s) cell.appendChild(mkSeg(s));
+          pg.appendChild(cell);
+        }
+        flow.appendChild(pg);
+      }
+    }else{
+      segs.forEach(function(s){ flow.appendChild(mkSeg(s)); });
+    }
+    paintPaper(); layout();
+    sheet.scrollTop=keep;
+  }
+  function toBottom(){
+    requestAnimationFrame(function(){ sheet.scrollTop=sheet.scrollHeight; });
+  }
+  function actsUI(){
+    var s=active;
+    delBtn.hidden=!(s&amp;&amp;s.v&amp;&amp;s.v.trim());
+    document.body.classList.toggle(&#x27;editing&#x27;,!!s);
+  }
+
+  /* ---------- 一段：点着改、按删就删，删后接缝合上 ---------- */
+  flow.addEventListener(&#x27;focusin&#x27;,function(e){
+    var el=e.target;
+    if(!el.classList||!el.classList.contains(&#x27;bd&#x27;)) return;
+    var s=segOf(el);
+    if(!s) return;
+    active=s; snap={tm:s.tm,v:s.v};
+    actsUI();
+  });
+  flow.addEventListener(&#x27;input&#x27;,function(e){
+    var el=e.target;
+    if(!el.classList||!el.classList.contains(&#x27;bd&#x27;)) return;
+    var s=segOf(el); if(!s) return;
+    s.v=readTxt(el);
+    active=s; actsUI(); save(); keepCaret();
+  });
+  flow.addEventListener(&#x27;focusout&#x27;,function(e){
+    var el=e.target;
+    if(!el.classList||!el.classList.contains(&#x27;bd&#x27;)) return;
+    if(removing) return;
+    var s=segOf(el);
+    setTimeout(function(){
+      if(removing) return;
+      var a=document.activeElement;
+      if(a&amp;&amp;a.classList&amp;&amp;a.classList.contains(&#x27;bd&#x27;)) return;
+      if(s&amp;&amp;!(s.v&amp;&amp;s.v.trim())&amp;&amp;segs.length&gt;1&amp;&amp;s!==segs[segs.length-1]){ drop(s.id); return; }
+      if(active===s){ active=null; snap=null; actsUI(); }
+    },120);
+  });
+  flow.addEventListener(&#x27;click&#x27;,function(e){
+    var w=(e.target.closest)?e.target.closest(&#x27;.seg&#x27;):null;
+    if(!w) return;
+    if(e.target.classList.contains(&#x27;tm&#x27;)) focusEnd(w.querySelector(&#x27;.bd&#x27;));
+  });
+  flow.addEventListener(&#x27;keydown&#x27;,function(e){
+    var el=e.target;
+    if(!el.classList||!el.classList.contains(&#x27;bd&#x27;)) return;
+    if(e.key===&#x27;Enter&#x27;){ e.preventDefault(); nl(); }
+  });
+
+  function drop(id){
+    var s=segById(id); if(!s) return;
+    var i=segs.indexOf(s);
+    segs.splice(i,1);
+    removing=true;
+    render(); save(); removing=false;
+    if(active===s){ active=null; snap=null; actsUI(); }
+    if(segs.length) sheet.scrollTop=Math.min(sheet.scrollTop,sheet.scrollHeight-sheet.clientHeight);
+  }
+  function addSeg(){
+    var last=segs[segs.length-1];
+    if(last&amp;&amp;!(last.v&amp;&amp;last.v.trim())){ toBottom(); focusEnd(bdOf(last.id)); return; }
+    var s={id:newId(),tm:hhmm(),v:&#x27;&#x27;};
+    segs.push(s);
+    render(); save(); toBottom(); focusEnd(bdOf(s.id));
+  }
+  add.addEventListener(&#x27;pointerdown&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); });
+  add.addEventListener(&#x27;click&#x27;,function(e){ e.stopPropagation(); addSeg(); });
+
+  /* 取消：退回到点进来时的样子；记下：收笔；删：这一段整段拿走 */
+  Array.prototype.forEach.call(prow.children,function(b){
+    b.addEventListener(&#x27;pointerdown&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); });
+    b.addEventListener(&#x27;click&#x27;,function(e){
+      e.stopPropagation();
+      var a=b.dataset.a, s=active||segs[segs.length-1];
+      if(!s) return;
+      try{ if(document.activeElement&amp;&amp;document.activeElement.blur) document.activeElement.blur(); }catch(err){}
+      if(a===&#x27;del&#x27;){
+        drop(s.id);
+      }else if(a===&#x27;cancel&#x27;){
+        if(snap&amp;&amp;active===s){ s.tm=snap.tm; s.v=snap.v; }
+        render(); save();
+      }else{
+        var bd=bdOf(s.id);
+        if(active===s&amp;&amp;bd){ s.v=readTxt(bd); }
+        active=null; snap=null; actsUI(); save();
+      }
+    });
+  });
+
+  /* ---------- 换纸 ---------- */
+  PAPERS.forEach(function(k){
+    var u=document.createElement(&#x27;u&#x27;); u.dataset.p=k;
+    u.addEventListener(&#x27;pointerdown&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); });
+    u.addEventListener(&#x27;click&#x27;,function(e){
+      e.stopPropagation();
+      var keep=active;
+      paper=k; rememberPaper(k);
+      render(); save();
+      ppop.classList.remove(&#x27;on&#x27;); pch.dataset.on=&#x27;0&#x27;;
+      if(keep) focusEnd(bdOf(keep.id));
+    });
+    ppop.appendChild(u);
+  });
+  pch.addEventListener(&#x27;pointerdown&#x27;,function(e){ e.preventDefault(); e.stopPropagation(); });
+  pch.addEventListener(&#x27;click&#x27;,function(e){
+    e.stopPropagation();
+    var on=ppop.classList.toggle(&#x27;on&#x27;);
+    pch.dataset.on=on?&#x27;1&#x27;:&#x27;0&#x27;;
+  });
+  document.addEventListener(&#x27;pointerdown&#x27;,function(e){
+    if(!ppop.classList.contains(&#x27;on&#x27;)) return;
+    if(pch.contains(e.target)||ppop.contains(e.target)) return;
+    ppop.classList.remove(&#x27;on&#x27;); pch.dataset.on=&#x27;0&#x27;;
+  },true);
+
+  /* ---------- 键盘：正在写的那行留在键盘上方，底下留一行 ---------- */
+  var H0=innerHeight, kbFromParent=0, kbH=0;
+  function kbInset(){
+    var vv=window.visualViewport;
+    var own=vv?Math.max(0,Math.round(innerHeight-vv.height-vv.offsetTop)):0;
+    var shrink=Math.max(0,H0-innerHeight);
+    return Math.max(own,Math.max(0,kbFromParent-shrink));
+  }
+  function keepCaret(){
+    var el=document.activeElement;
+    if(!el||!el.classList||!el.classList.contains(&#x27;bd&#x27;)) return;
+    var s=window.getSelection();
+    if(!s||!s.rangeCount) return;
+    var r=s.getRangeAt(0), rects=r.getClientRects();
+    var rect=rects.length?rects[rects.length-1]:r.getBoundingClientRect();
+    if(!rect||!rect.height) return;
+    var cell=(el.closest)?el.closest(&#x27;.cell&#x27;):null;
+    var sc=cell||sheet;
+    var box=sc.getBoundingClientRect();
+    var bottomGuard=cell?LINE:2*LINE;          /* 底下永远留一行 */
+    if(rect.bottom&gt;box.bottom-bottomGuard) sc.scrollTop+=(rect.bottom-(box.bottom-bottomGuard));
+    else if(rect.top&lt;box.top) sc.scrollTop-=(box.top-rect.top);
+    var sn=Math.round(sc.scrollTop/LINE)*LINE;  /* 停在整行上，字才坐在行线上 */
+    if(Math.abs(sc.scrollTop-sn)&gt;0.5) sc.scrollTop=sn;
+    if(!cell){
+      var w=(el.closest)?el.closest(&#x27;.seg&#x27;):null;
+      if(w){
+        var wb=w.getBoundingClientRect(), sb=sheet.getBoundingClientRect();
+        if(wb.bottom&gt;sb.bottom-LINE) sheet.scrollTop+=(wb.bottom-(sb.bottom-LINE));
+        else if(wb.top&lt;sb.top) sheet.scrollTop-=(sb.top-wb.top);
+        var s2=Math.round(sheet.scrollTop/LINE)*LINE;
+        if(Math.abs(sheet.scrollTop-s2)&gt;0.5) sheet.scrollTop=s2;
+      }
+    }
+  }
+  /* 正文的高度取整行，底边永远落在两行之间，不会切半行 */
+  function layout(){
+    var top=(kbH&gt;40)?52:96;                 /* 键盘起来时，日期让出的地方给正文 */
+    var unit=(paper===&#x27;quad&#x27;)?LINE*2:LINE;    /* 四格按两行取整，一页正好四格 */
+    var avail=innerHeight-kbH-top-44;
+    var h=Math.max(unit,Math.floor(avail/unit)*unit);
+    var R=document.documentElement.style;
+    R.setProperty(&#x27;--tt&#x27;,top+&#x27;px&#x27;);
+    R.setProperty(&#x27;--th&#x27;,h+&#x27;px&#x27;);
+  }
+  function applyKb(){
+    kbH=kbInset();
+    var on=kbH&gt;40;
+    document.body.classList.toggle(&#x27;kb&#x27;,on);
+    document.documentElement.style.setProperty(&#x27;--kb&#x27;,(on?kbH:0)+&#x27;px&#x27;);
+    layout();
+    if(on) setTimeout(keepCaret,60);
+  }
+  window.addEventListener(&#x27;message&#x27;,function(e){
+    var d=e.data||{};
+    if(d.t===&#x27;kb&#x27;){ kbFromParent=Math.max(0,+d.h||0); applyKb(); }
+    else if(d.t===&#x27;askTone&#x27;){ paintWall(); }
+    else if(d.t===&#x27;flush&#x27;){
+      stash();
+      if(st){ clearTimeout(st); st=null; }
+      var wrote=writeNow();
+      try{ if(window.parent!==window) parent.postMessage({t:&#x27;flushed&#x27;,ok:!!wrote},&#x27;*&#x27;); }catch(err){}
+    }
+  });
+  if(window.visualViewport){
+    window.visualViewport.addEventListener(&#x27;resize&#x27;,applyKb);
+    window.visualViewport.addEventListener(&#x27;scroll&#x27;,applyKb);
+  }
+  window.addEventListener(&#x27;resize&#x27;,function(){
+    ink.setAttribute(&#x27;viewBox&#x27;,&#x27;0 0 &#x27;+innerWidth+&#x27; &#x27;+innerHeight);
+    applyKb();
+  });
+  document.addEventListener(&#x27;focusin&#x27;,function(e){
+    var el=e.target;
+    if(el.classList&amp;&amp;el.classList.contains(&#x27;bd&#x27;)) setTimeout(keepCaret,300);
+  });
+  sheet.addEventListener(&#x27;scroll&#x27;,function(){
+    var r=Math.round(sheet.scrollTop/LINE)*LINE;
+    if(Math.abs(sheet.scrollTop-r)&gt;0.6&amp;&amp;Math.abs(sheet.scrollTop-r)&lt;12) sheet.scrollTop=r;
+  });
+
+  /* ---------- 墨：长按画线 ---------- */
+  function mkPath(d){
+    var p=document.createElementNS(&#x27;http://www.w3.org/2000/svg&#x27;,&#x27;path&#x27;);
+    p.setAttribute(&#x27;d&#x27;,d); ink.appendChild(p); return p;
+  }
+  function smooth(pts){
+    if(pts.length&lt;2) return &#x27;&#x27;;
+    if(pts.length===2) return &#x27;M&#x27;+pts[0].x+&#x27; &#x27;+pts[0].y+&#x27;L&#x27;+pts[1].x+&#x27; &#x27;+pts[1].y;
+    var d=&#x27;M&#x27;+pts[0].x.toFixed(1)+&#x27; &#x27;+pts[0].y.toFixed(1);
+    for(var i=1;i&lt;pts.length-1;i++){
+      var mx=(pts[i].x+pts[i+1].x)/2,my=(pts[i].y+pts[i+1].y)/2;
+      d+=&#x27;Q&#x27;+pts[i].x.toFixed(1)+&#x27; &#x27;+pts[i].y.toFixed(1)+&#x27; &#x27;+mx.toFixed(1)+&#x27; &#x27;+my.toFixed(1);
+    }
+    var L=pts[pts.length-1];
+    d+=&#x27;L&#x27;+L.x.toFixed(1)+&#x27; &#x27;+L.y.toFixed(1);
+    return d;
+  }
+  var ptrs=new Map(), drawing=false, holdT=null, pts=null, curPath=null, sp=null, moved=0;
+  function startStroke(p){
+    drawing=true; pts=[p];
+    curPath=mkPath(&#x27;M&#x27;+p.x.toFixed(1)+&#x27; &#x27;+p.y.toFixed(1));
+  }
+  function endStroke(commit){
+    if(curPath&amp;&amp;commit&amp;&amp;pts&amp;&amp;pts.length&gt;1){
+      var d=smooth(pts); curPath.setAttribute(&#x27;d&#x27;,d);
+      strokes.push({d:d}); save();
+    }else if(curPath){ curPath.remove(); }
+    curPath=null; pts=null; drawing=false;
+  }
+  window.addEventListener(&#x27;pointerdown&#x27;,function(e){
+    if(e.target&amp;&amp;e.target.closest&amp;&amp;e.target.closest(&#x27;#sheet,#bar,#ppop&#x27;)) return;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(ptrs.size===1){
+      sp={x:e.clientX,y:e.clientY}; moved=0;
+      clearTimeout(holdT);
+      holdT=setTimeout(function(){ if(!drawing&amp;&amp;moved&lt;8) startStroke(sp); },430);
+    }else{
+      clearTimeout(holdT);
+      if(drawing) endStroke(false);
+    }
+  },{passive:true});
+  window.addEventListener(&#x27;pointermove&#x27;,function(e){
+    if(!ptrs.has(e.pointerId)) return;
+    ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    moved=Math.max(moved,Math.hypot(e.clientX-sp.x,e.clientY-sp.y));
+    if(drawing&amp;&amp;pts&amp;&amp;curPath){
+      if(Math.hypot(e.clientX-pts[pts.length-1].x,e.clientY-pts[pts.length-1].y)&gt;1.1){
+        pts.push({x:e.clientX,y:e.clientY});
+        curPath.setAttribute(&#x27;d&#x27;,smooth(pts));
+      }
+    }
+  },{passive:true});
+  function up(e){
+    if(!ptrs.has(e.pointerId)) return;
+    ptrs.delete(e.pointerId);
+    clearTimeout(holdT);
+    if(drawing) endStroke(true);
+  }
+  window.addEventListener(&#x27;pointerup&#x27;,up,{passive:true});
+  window.addEventListener(&#x27;pointercancel&#x27;,function(e){
+    ptrs.delete(e.pointerId); clearTimeout(holdT);
+    if(drawing) endStroke(false);
+  },{passive:true});
+  document.addEventListener(&#x27;contextmenu&#x27;,function(e){ e.preventDefault(); });
+  document.addEventListener(&#x27;selectstart&#x27;,function(e){
+    var t=e.target;
+    if(t&amp;&amp;t.closest&amp;&amp;t.closest(&#x27;#sheet&#x27;)) return;
+    e.preventDefault();
+  });
+
+  /* ---------- 起 ---------- */
+  load();
+  if(!segs.length||segs[segs.length-1].v.trim()){
+    segs.push({id:newId(),tm:hhmm(),v:&#x27;&#x27;});   /* 末尾永远留一行空的，重开就落在这儿 */
+  }else{
+    segs[segs.length-1].tm=hhmm();
+  }
+  layout();
+  paintPaper();
+  render();
+  strokes.forEach(function(s){ if(s.d) mkPath(s.d); });
+  ink.setAttribute(&#x27;viewBox&#x27;,&#x27;0 0 &#x27;+innerWidth+&#x27; &#x27;+innerHeight);
+  toBottom();
+
+  window.addEventListener(&#x27;pagehide&#x27;,function(){
+    stash(); if(st){ clearTimeout(st); st=null; } if(dirty) writeNow();
+  });
+  document.addEventListener(&#x27;visibilitychange&#x27;,function(){
+    if(document.visibilityState===&#x27;hidden&#x27;){ stash(); if(dirty) writeNow(); }
+  });
+  function stash(){
+    var el=document.activeElement;
+    if(el&amp;&amp;el.classList&amp;&amp;el.classList.contains(&#x27;bd&#x27;)){
+      var s=segOf(el);
+      if(s){ var v=readTxt(el); if(v!==s.v){ s.v=v; dirty=true; } }
+    }
+  }
+
+  (function(){
+    var cl=document.getElementById(&#x27;clock&#x27;);
+    function tick(){ var d=new Date();
+      cl.textContent=two(d.getMonth()+1)+&#x27;.&#x27;+two(d.getDate()); }
+    tick(); setInterval(tick,60000);
+  })();
+
+  if(document.fonts&amp;&amp;document.fonts.ready){
+    document.fonts.ready.then(function(){ layout(); toBottom(); });
+  }
+  window.addEventListener(&#x27;load&#x27;,function(){ layout(); toBottom(); });
+})();
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+"></iframe>
+<iframe id="fm"></iframe>
+<iframe id="fd"></iframe>
+<iframe id="fy"></iframe>
+<iframe id="fk"></iframe>
+<iframe id="fb"></iframe>
+<iframe id="fi"></iframe>
+</div>
+<div id="nav"><b data-go="jian" class="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/> <path d="M15.8 4.4V9h4.6"/> <path d="M8 12h6.4M8 15.6h4.2"/> </svg></b><b data-go="mai"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/> <path d="M4.2 10.2h15.6"/> <path d="M8.6 3.6v3.4M15.4 3.6v3.4"/> </svg></b><b data-go="ke"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="12.2" r="8"/> <path d="M12 7.6v4.9l3.4 2.1"/> </svg></b><b data-go="bei"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/> <path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/> <path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/> </svg></b><b data-go="me"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"> <circle cx="12" cy="7.9" r="3.9"/> <path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/> </svg></b></div>
+
+<script>
+  var fj=document.getElementById('fj'), fm=document.getElementById('fm'),
+      fd=document.getElementById('fd'), fy=document.getElementById('fy'),
+      fk=document.getElementById('fk'), fb=document.getElementById('fb'),
+      fi=document.getElementById('fi'), nav=document.getElementById('nav');
+  var pages={jian:fj, mai:fm, ke:fk, bei:fb, me:fi};
+  function hideAll(){ [fj,fm,fd,fy,fk,fb,fi].forEach(function(x){ x.style.display='none'; }); }
+  function paint(){ [].forEach.call(nav.children,function(b){ b.className = (b.dataset.go===cur?'on':''); }); }
+  var cur='jian';
+  /* 笺的墙色随时辰变；先直接读它，外层与导航第一帧就是同一个色 */
+  function jianToneNow(){
+    try{
+      var d=fj.contentDocument, w=d&&d.getElementById('wall');
+      return w?getComputedStyle(w).backgroundColor:'';
+    }catch(e){ return ''; }
+  }
+  (function(){ var c=jianToneNow(); if(c) document.documentElement.style.setProperty('--tone',c); })();
+
+  /* 首屏只建笺页；其余六页放在 pages/ 里，点开再取。取到之前发给它的消息先排队 */
+  var SRC={fm:'../pages/fm.html', fd:'../pages/fd.html', fy:'../pages/fy.html',
+           fk:'../pages/fk.html', fb:'../pages/fb.html', fi:'../pages/fi.html'};
+  var EL={fm:fm, fd:fd, fy:fy, fk:fk, fb:fb, fi:fi};
+  var ready={}, loading={}, queue={};
+  function loadPage(id){
+    if(ready[id]||loading[id]||!EL[id]) return;
+    loading[id]=true;
+    var f=EL[id];
+    f.addEventListener('load',function(){
+      var d=null; try{ d=f.contentDocument; }catch(err){}
+      if(!d||String(d.URL).indexOf('about:srcdoc')!==0) return;   /* about:blank 的那次 load 不算 */
+      ready[id]=1; loading[id]=0;
+      var qs=queue[id]||[]; queue[id]=[];
+      for(var i=0;i<qs.length;i++){ try{ f.contentWindow.postMessage(qs[i],'*'); }catch(err){} }
+    });
+    fetch(SRC[id],{credentials:'same-origin'}).then(function(r){
+      if(!r.ok) throw new Error('page '+id+' '+r.status);
+      return r.text();
+    }).then(function(t){ f.srcdoc=t; }).catch(function(){ loading[id]=0; });
+  }
+  function post(id,msg){
+    var f=EL[id]; if(!f) return;
+    if(ready[id]){ try{ f.contentWindow.postMessage(msg,'*'); }catch(err){} }
+    else { (queue[id]=queue[id]||[]).push(msg); loadPage(id); }
+  }
+  function show(id,p){
+    hideAll(); cur=p; EL[id].style.display='block'; document.body.dataset.p=p; paint();
+  }
+  function go(p){
+    if(window.__bkClose) window.__bkClose();
+    try{ if(p!=='ke') fk.contentWindow.postMessage({t:'keBlur'},'*'); }catch(err){}
+    cur=p; hideAll();
+    /* 离开笺就立刻回到纸色；回笺则先读它当前的墙色，导航与外层都不先暗一下或亮一下 */
+    if(p!=='jian'){ document.body.dataset.dark='0';
+      document.documentElement.style.setProperty('--tone','#F6F0E4'); }
+    else { var jc=jianToneNow(); if(jc) document.documentElement.style.setProperty('--tone',jc); }
+    var id=pages[p].id;
+    if(id!=='fj') loadPage(id);
+    post(id,{t:'askTone'});
+    pages[p].style.display='block'; document.body.dataset.p=p; paint();
+    post(id,{t:'show'});
+  }
+  nav.addEventListener('click',function(e){
+    var b=e.target.closest('b'); if(!b) return;
+    go(b.dataset.go);
+  });
+  var TONE0='#F3EFE6';
+  var toastEl=document.getElementById('toast'), toastT=0;
+  function say(msg){
+    if(!toastEl) return;
+    toastEl.textContent=msg||'这次没存上';
+    toastEl.classList.add('on');
+    clearTimeout(toastT);
+    toastT=setTimeout(function(){ toastEl.classList.remove('on'); },2800);
+  }
+  window.addEventListener('message',function(e){
+    var m=e.data||{};
+    if(m.t==='saveFail'){ say(m.m||'这次没存上'); return; }
+    if(m.t==='tone'){
+      if(!pages[cur]||e.source!==pages[cur].contentWindow) return;
+      var c2=m.c||[243,239,230];
+      document.documentElement.style.setProperty('--tone','rgb('+c2.join(',')+')');
+      return;
+    }
+    if(m.t==='jianTone'){
+      if(cur!=='jian') return;
+      var c=m.c||[243,239,230];
+      document.documentElement.style.setProperty('--tone','rgb('+c.join(',')+')');
+      if(cur==='jian') document.body.dataset.dark = m.v?'1':'0';
+      return;
+    }
+    if(m.t==='openDay'){ show('fd','mai'); post('fd',{t:'setDate',d:m.d}); }
+    else if(m.t==='goMonth'||m.t==='openMonth'){ show('fm','mai');
+      if(m.ym){ post('fm',{t:'setMonth',ym:m.ym}); } }
+    else if(m.t==='openYear'){ show('fy','mai'); post('fy',{t:'setYear',y:m.y}); }
+    else if(m.t==='jianDark'){ if(cur==='jian') document.body.dataset.dark = m.v?'1':'0'; }
+  });
+  /* ============ 整本：把四样收进一个文件，也能从文件还回来 ============ */
+  (function(){
+    var K={jian:'yejian_v3',mai:'yexiday_v1',ke:'yexike_v1',bei:'yexibei_v1',budget:'yexibei_budget'};
+    var LBL={jian:'笺',mai:'脉',ke:'刻',bei:'贝'};
+    var UNIT={jian:'段',mai:'天',ke:'条',bei:'笔'};
+    var ALL=['jian','mai','ke','bei','budget'];
+    var bkEl=document.getElementById('bk'), bkV=document.getElementById('bkV'),
+        bkIn=document.getElementById('bkIn'), bkFile=document.getElementById('bkFile');
+    var isOpen=false, parsed=null, armedBtn=null, armT=0, bkFlushCb=null;
+    var srcdocOf={};
+    [fj,fm,fd,fy,fk,fb,fi].forEach(function(f){ try{ srcdocOf[f.id]=f.getAttribute('srcdoc'); }catch(e){} });
+
+    function mk(tag,cls,text){ var d=document.createElement(tag); if(cls)d.className=cls; if(text!=null)d.textContent=text; return d; }
+    function sep(){ return mk('div','bk-sep'); }
+    function act(text,fn){ var b=mk('button','bk-act',text); b.type='button';
+      b.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation(); fn(); }); return b; }
+    function row(k,val){ var r=mk('div','bk-line'); r.appendChild(mk('span',null,LBL[k])); r.appendChild(mk('em',null,val)); return r; }
+    function pad2(n){ return (n<10?'0':'')+n; }
+    function fmtTime(d){ return d.getFullYear()+'-'+pad2(d.getMonth()+1)+'-'+pad2(d.getDate())+' '+pad2(d.getHours())+':'+pad2(d.getMinutes()); }
+
+    /* ---------- 读现在的：读不出来就是读不出来，不当空 ---------- */
+    function raw(key){ try{ return {ok:true,v:localStorage.getItem(key)}; }catch(e){ return {ok:false,e:e}; } }
+    function readParsed(key){
+      var r=raw(key);
+      if(!r.ok) return {ok:false};
+      if(r.v==null) return {ok:true,empty:true,raw:null};
+      try{ return {ok:true,data:JSON.parse(r.v),raw:r.v}; }catch(e){ return {ok:false}; }
+    }
+    function cleanJian(d){
+      if(!d||typeof d!=='object'||Array.isArray(d)) return {bad:true};
+      var out={n:[],s:[],p:null}, skip=0;
+      (Array.isArray(d.n)?d.n:[]).forEach(function(x){
+        /* 长卷的段认时间与文字；老便签认坐标 */
+        if(x&&typeof x==='object'&&x.id!=null&&(typeof x.v==='string'||(isFinite(+x.x)&&isFinite(+x.y)))) out.n.push(x); else skip++;
+      });
+      (Array.isArray(d.s)?d.s:[]).forEach(function(x){
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d) out.s.push(x); else skip++;
+      });
+      /* 一天一种纸：备份也带上，恢复后还是那张纸 */
+      if(['plain','line','grid','quad'].indexOf(d.p)>=0) out.p=d.p;
+      return {data:out,skip:skip};
+    }
+    function cleanMai(d){
+      if(!d||typeof d!=='object'||Array.isArray(d)) return {bad:true};
+      var out={}, skip=0;
+      Object.keys(d).forEach(function(k){
+        if(!/^\d{2}-\d{2}$/.test(k)){ skip++; return; }
+        var a=d[k];
+        if(!Array.isArray(a)){ skip++; return; }
+        var list=[];
+        a.forEach(function(b){
+          if(b&&typeof b==='object'&&isFinite(+b.s)&&isFinite(+b.e)&&typeof b.n==='string'&&b.n){
+            var o={}; Object.keys(b).forEach(function(k){ o[k]=b[k]; });
+            o.s=+b.s; o.e=+b.e;
+            if(typeof o.c!=='string') o.c='#B9C4CE';
+            o.done=!!b.done;
+            list.push(o);
+          }else skip++;
+        });
+        if(list.length) out[k]=list;
+      });
+      return {data:out,skip:skip};
+    }
+    function cleanKe(d){
+      if(!d||typeof d!=='object'||Array.isArray(d)||!Array.isArray(d.r)) return {bad:true};
+      var out=[], skip=0;
+      d.r.forEach(function(x){
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d&&isFinite(+x.s)&&isFinite(+x.e)){
+          var o={}; Object.keys(x).forEach(function(k){ o[k]=x[k]; });   /* 原样带上，只校验 */
+          o.s=+x.s; o.e=+x.e;
+          o.m=(isFinite(+x.m)?+x.m:Math.max(0,+x.e-+x.s));
+          out.push(o);
+        }else skip++;
+      });
+      return {data:out,skip:skip};
+    }
+    function cleanBei(d){
+      var arr=Array.isArray(d)?d:(d&&typeof d==='object'&&Array.isArray(d.i)?d.i:null);
+      if(!arr) return {bad:true};
+      var out=[], skip=0;
+      arr.forEach(function(x){
+        if(x&&typeof x==='object'&&typeof x.d==='string'&&x.d&&isFinite(+x.a)) out.push(x);
+        else skip++;
+      });
+      return {data:out,skip:skip};
+    }
+    function countOf(data){
+      return {
+        jian:(data.jian&&Array.isArray(data.jian.n))?data.jian.n.length:0,
+        mai:(data.mai&&typeof data.mai==='object')?Object.keys(data.mai).length:0,
+        ke:(data.ke&&Array.isArray(data.ke.r))?data.ke.r.length:0,
+        bei:(data.bei&&Array.isArray(data.bei.i))?data.bei.i.length:0
+      };
+    }
+    function bkReadAll(){
+      var fail=[], skip=0;
+      var jr=readParsed(K.jian), jc;
+      if(!jr.ok) fail.push('jian');
+      else if(jr.empty) jc={data:{n:[],s:[]},skip:0};
+      else { jc=cleanJian(jr.data); if(jc.bad) fail.push('jian'); else skip+=jc.skip; }
+      var mr=readParsed(K.mai), mc;
+      if(!mr.ok) fail.push('mai');
+      else if(mr.empty) mc={data:{},skip:0};
+      else { mc=cleanMai(mr.data); if(mc.bad) fail.push('mai'); else skip+=mc.skip; }
+      var kr=readParsed(K.ke), kc;
+      if(!kr.ok) fail.push('ke');
+      else if(kr.empty) kc={data:[],skip:0};
+      else { kc=cleanKe(kr.data); if(kc.bad) fail.push('ke'); else skip+=kc.skip; }
+      var br=readParsed(K.bei), bc;
+      if(!br.ok) fail.push('bei');
+      else if(br.empty) bc={data:[],skip:0};
+      else { bc=cleanBei(br.data); if(bc.bad) fail.push('bei'); else skip+=bc.skip; }
+      var tr=raw(K.budget), budget=null;
+      if(!tr.ok) fail.push('budget');
+      else if(tr.v!=null){ var bv=parseFloat(tr.v); if(isFinite(bv)&&bv>0) budget=bv; }
+      var data={
+        jian:(jc?jc.data:{n:[],s:[]}),
+        mai:(mc?mc.data:{}),
+        ke:{r:(kc?kc.data:[])},
+        bei:{i:(bc?bc.data:[]),budget:budget}
+      };
+      var counts={
+        jian:data.jian.n.length,
+        mai:Object.keys(data.mai).length,
+        ke:data.ke.r.length,
+        bei:data.bei.i.length
+      };
+      return {ok:!fail.length,fail:fail,data:data,counts:counts,skipped:skip,
+              roots:{jian:(jr.ok?jr.data:null),mai:(mr.ok?mr.data:null),ke:(kr.ok?kr.data:null),bei:(br.ok?br.data:null)},
+              raw:{jian:(jr.ok?jr.raw:null),mai:(mr.ok?mr.raw:null),ke:(kr.ok?kr.raw:null),
+                   bei:(br.ok?br.raw:null),budget:(tr.ok?tr.v:null)}};
+    }
+
+    /* ---------- 认备份 ---------- */
+    function bkParse(text){
+      var o;
+      try{ o=JSON.parse(text); }catch(e){ return {err:'认不出这份备份'}; }
+      if(o&&typeof o==='object'&&!Array.isArray(o)&&o.format!==undefined){
+        if(o.format!=='periglimmen.backup') return {err:'认不出这份备份'};
+        var v=Number(o.v==null?1:o.v);
+        if(isFinite(v)&&v>1) return {err:'来自更新版本，现在读不了'};
+        var d=o.data, rawIn=(o.raw&&typeof o.raw==='object'&&!Array.isArray(o.raw))?o.raw:null;
+        if((!d||typeof d!=='object')&&!rawIn) return {err:'认不出这份备份'};
+        function pick(name,clean,fb,empty){
+          var text=null, obj=null;
+          if(rawIn&&Object.prototype.hasOwnProperty.call(rawIn,name)){
+            text=rawIn[name];
+            if(text==null) return {text:null,clean:{data:empty,skip:0}};
+            if(typeof text!=='string') return {bad:true};
+            try{ obj=JSON.parse(text); }catch(e){ return {bad:true}; }
+          }else{
+            obj=fb;
+            if(obj==null) return {text:null,clean:{data:empty,skip:0}};
+            try{ text=JSON.stringify(obj); }catch(e){ text=null; }
+          }
+          var c=clean(obj);
+          if(c.bad) return {bad:true};
+          return {text:text,clean:c};
+        }
+        var j=pick('jian',cleanJian,d&&d.jian?d.jian:null,{n:[],s:[]});
+        var m=pick('mai',cleanMai,d&&d.mai?d.mai:null,{});
+        var k=pick('ke',cleanKe,d&&d.ke?d.ke:null,[]);   /* 刻的空位也是数组：给 {r:[]} 会让合并时取到对象、直接抛错 */
+        var b=pick('bei',cleanBei,d&&d.bei?d.bei:null,[]);   /* 贝的空位是数组，不是 {i:[]}，否则合并时取不到 .i */
+        if(j.bad||m.bad||k.bad||b.bad) return {err:'认不出这份备份'};
+        var budget=null, budgetText=null;
+        if(rawIn&&Object.prototype.hasOwnProperty.call(rawIn,'budget')){
+          budgetText=rawIn.budget;
+          if(budgetText!=null){
+            if(typeof budgetText!=='string') return {err:'认不出这份备份'};
+            var bv=parseFloat(budgetText);
+            if(isFinite(bv)&&bv>0) budget=bv; else budgetText=null;
+          }
+        }else if(d&&d.bei&&d.bei.budget!=null){
+          var bv2=parseFloat(d.bei.budget);
+          if(isFinite(bv2)&&bv2>0){ budget=bv2; budgetText=String(bv2); }
+        }
+        var data={jian:j.clean.data,mai:m.clean.data,ke:{r:k.clean.data},bei:{i:b.clean.data,budget:budget}};
+        var counts=countOf(data);
+        if(!counts.jian&&!counts.mai&&!counts.ke&&!counts.bei&&!(budget>0)) return {err:'这份备份是空的'};
+        return {kind:'new',at:o.exportedAt,data:data,counts:counts,
+                skip:j.clean.skip+m.clean.skip+k.clean.skip+b.clean.skip,
+                raw:{jian:j.text,mai:m.text,ke:k.text,bei:b.text,budget:budgetText}};
+      }
+      var arr=null;
+      if(Array.isArray(o)) arr=o;
+      else if(o&&typeof o==='object'&&Array.isArray(o.i)) arr=o.i;
+      if(arr){
+        var bb=cleanBei(arr);
+        if(bb.bad) return {err:'认不出这份备份'};
+        if(!bb.data.length) return {err:'这份备份是空的'};
+        return {kind:'legacy',data:{jian:{n:[],s:[]},mai:{},ke:{r:[]},bei:{i:bb.data,budget:null}},
+                counts:{jian:0,mai:0,ke:0,bei:bb.data.length},skip:bb.skip};
+      }
+      return {err:'认不出这份备份'};
+    }
+
+    /* ---------- 合并：只补不改 ---------- */
+    function nearNote(x,y,arr){
+      for(var i=0;i<arr.length;i++){
+        if(Math.abs(+arr[i].x-x)<344 && Math.abs(+arr[i].y-y)<270) return true;
+      }
+      return false;
+    }
+    function bkMerge(cur,inc,incSkip){
+      var changed=[], add={jian:0,mai:0,ke:0,bei:0}, skip=(incSkip||0);
+      var notes=(cur.jian.n||[]).slice(), strokes=(cur.jian.s||[]).slice();
+      var seenN={}, seenS={};
+      notes.forEach(function(n){ seenN['i'+n.id]=1; });
+      strokes.forEach(function(s){ seenS[s.d]=1; });
+      (inc.jian.n||[]).forEach(function(n){
+        var key='i'+n.id;
+        if(seenN[key]) return;
+        var c={}; Object.keys(n).forEach(function(k){ c[k]=n[k]; });
+        /* 长卷的段没有坐标，按 id 认出重复就够了；老便签才需要错开 */
+        if(isFinite(+n.x)&&isFinite(+n.y)){
+          var px=+n.x, py=+n.y, t=0;
+          while(t<12 && nearNote(px,py,notes)){ px+=28; py+=28; t++; }   /* 只挪新来的，挪不动就叠着 */
+          c.x=px; c.y=py;
+        }
+        notes.push(c); seenN[key]=1; add.jian++;
+      });
+      (inc.jian.s||[]).forEach(function(s){ if(!seenS[s.d]){ seenS[s.d]=1; strokes.push(s); } });
+      if(add.jian) changed.push('jian');
+
+      var outM={}, daysAdd=0;
+      Object.keys(cur.mai||{}).forEach(function(k){ outM[k]=(cur.mai[k]||[]).slice(); });
+      Object.keys(inc.mai||{}).forEach(function(k){
+        var base=outM[k]||[], seen={}, got=false;
+        base.forEach(function(b){ seen[b.s+'|'+b.e+'|'+b.n]=1; });
+        (inc.mai[k]||[]).forEach(function(b){
+          var key=b.s+'|'+b.e+'|'+b.n;
+          if(seen[key]) return;
+          base.push(b); seen[key]=1; got=true;
+        });
+        if(got){ base.sort(function(a,b){ return a.s-b.s; }); daysAdd++; }
+        if(base.length) outM[k]=base;
+      });
+      if(daysAdd){ changed.push('mai'); add.mai=daysAdd; }
+
+      var outK=(cur.ke.r||[]).slice(), seenKId={}, seenKOld={}, spanN={}, inN={};
+      function kSpan(x){ return x.d+'|'+x.s+'|'+x.e; }
+      /* 有 id 认 id；没有 id 的老记录按「同起止里出现的第几条」编号，
+         这样同一天同一时段的两条各算一条，重复导入同一份也不会越并越多 */
+      outK.forEach(function(x){
+        if(x.id!=null){ seenKId['i'+x.id]=1; return; }
+        var key=kSpan(x), n=spanN[key]||0; spanN[key]=n+1;
+        seenKOld[key+'#'+n]=1;
+      });
+      (inc.ke.r||[]).forEach(function(x){
+        if(x.id!=null){
+          if(seenKId['i'+x.id]) return;
+          seenKId['i'+x.id]=1; outK.push(x); add.ke++; return;
+        }
+        var key=kSpan(x), n=inN[key]||0; inN[key]=n+1;
+        if(seenKOld[key+'#'+n]) return;
+        seenKOld[key+'#'+n]=1; outK.push(x); add.ke++;
+      });
+      if(add.ke) changed.push('ke');
+
+      var outB=(cur.bei.i||[]).slice(), seenB={};
+      function ident(x){ return x.d+'|'+x.t+'|'+(x.w||'')+'|'+x.a; }
+      outB.forEach(function(x){ seenB[ident(x)]=1; if(x.id!=null) seenB['i'+x.id]=1; });
+      (inc.bei.i||[]).forEach(function(x){
+        var id=ident(x);
+        if(seenB[id]||(x.id!=null&&seenB['i'+x.id])) return;
+        var c={}; Object.keys(x).forEach(function(k){ c[k]=x[k]; });
+        if(c.id==null) c.id='m'+Date.now()+Math.floor(Math.random()*9000+1000);
+        outB.push(c); seenB[id]=1; seenB['i'+c.id]=1; add.bei++;
+      });
+      if(add.bei) changed.push('bei');
+
+      var budget=cur.bei.budget;
+      if(!(budget>0) && inc.bei.budget>0){ budget=inc.bei.budget; changed.push('budget'); }
+
+      return {data:{jian:{n:notes,s:strokes,p:(cur.jian.p||inc.jian.p||null)},mai:outM,ke:{r:outK},bei:{i:outB,budget:budget}},
+              changed:changed,added:add,skip:skip};
+    }
+
+    /* ---------- 写：先拍快照，写一个读回一个，失败整本退 ---------- */
+    function isQuota(e){
+      var n=(e&&e.name)||'';
+      return n==='QuotaExceededError'||n==='NS_ERROR_DOM_QUOTA_REACHED'||(e&&e.code===22)||(e&&e.code===1014);
+    }
+    function bkEntriesRaw(raw,set){
+      var arr=[];
+      if(set.jian) arr.push({key:K.jian,cls:'jian',value:(raw.jian==null?null:raw.jian)});
+      if(set.mai) arr.push({key:K.mai,cls:'mai',value:(raw.mai==null?null:raw.mai)});
+      if(set.ke) arr.push({key:K.ke,cls:'ke',value:(raw.ke==null?null:raw.ke)});
+      if(set.bei) arr.push({key:K.bei,cls:'bei',value:(raw.bei==null?null:raw.bei)});
+      if(set.budget) arr.push({key:K.budget,cls:'budget',value:(raw.budget==null?null:raw.budget)});
+      return arr;
+    }
+    function bkEntries(data,set,roots){
+      var arr=[];
+      var jr=(roots&&roots.jian&&typeof roots.jian==='object')?Object.assign({},roots.jian):{};
+      var kr=(roots&&roots.ke&&typeof roots.ke==='object')?Object.assign({},roots.ke):{};
+      var br=(roots&&roots.bei&&typeof roots.bei==='object')?Object.assign({},roots.bei):{};
+      if(set.jian){
+        jr.v=3; jr.n=data.jian.n; jr.s=data.jian.s;
+        if(['plain','line','grid','quad'].indexOf(data.jian.p)>=0) jr.p=data.jian.p;
+        arr.push({key:K.jian,cls:'jian',value:JSON.stringify(jr)});
+      }
+      if(set.mai) arr.push({key:K.mai,cls:'mai',value:JSON.stringify(data.mai)});
+      if(set.ke){ kr.r=data.ke.r; arr.push({key:K.ke,cls:'ke',value:JSON.stringify(kr)}); }
+      if(set.bei){ br.i=data.bei.i; arr.push({key:K.bei,cls:'bei',value:JSON.stringify(br)}); }
+      if(set.budget) arr.push({key:K.budget,cls:'budget',value:(data.bei.budget==null?null:String(data.bei.budget))});
+      return arr;
+    }
+    function bkRollback(done,snap){
+      var bad=[];
+      for(var i=done.length-1;i>=0;i--){
+        var e=done[i], orig=snap[e.key], ok=false;
+        try{
+          if(orig===null) localStorage.removeItem(e.key); else localStorage.setItem(e.key,orig);
+          ok=(localStorage.getItem(e.key)===orig);
+        }catch(err){ ok=false; }
+        if(!ok) bad.push(e.cls||e.key);
+      }
+      return bad;
+    }
+    function bkWritePlan(entries,changed,mode,added,skipped){
+      var snap={}, i, r;
+      for(i=0;i<ALL.length;i++){
+        r=raw(K[ALL[i]]);
+        if(!r.ok){ bkResult('读不到现在的记录，先不恢复。'); return; }
+        snap[K[ALL[i]]]=r.v;
+      }
+      var done=[], failErr=null, mismatch=false;
+      for(i=0;i<entries.length;i++){
+        var e=entries[i], wrote=false, back;
+        try{
+          if(e.value===null) localStorage.removeItem(e.key); else localStorage.setItem(e.key,e.value);
+          wrote=true;
+        }catch(err){ failErr=err; }
+        if(!wrote) break;
+        done.push(e);
+        try{ back=localStorage.getItem(e.key); }catch(err){ back=undefined; }
+        if(back!==(e.value===null?null:e.value)){ mismatch=true; break; }
+      }
+      if(!failErr&&!mismatch){ bkAfterWrite(changed,mode,added,skipped); return; }
+      var rb=bkRollback(done,snap);
+      if(!rb.length){
+        bkResult(isQuota(failErr)
+          ? '没写进去（空间不够）。已经整本退回原样，什么都没丢。'
+          : '没写进去，已经整本退回原样，什么都没丢。');
+      }else{
+        var names=rb.map(function(k){ return k==='budget'?'预算':LBL[k]; });
+        bkResult('没退干净：'+names.join('、')+'已经变了，其余没变。先把现在的抄下来。');
+      }
+    }
+    function bkAfterWrite(changed,mode,added,skipped){
+      var pages=[];
+      changed.forEach(function(k){
+        if(k==='jian') pages.push('fj');
+        else if(k==='mai') pages.push('fm','fd','fy','fi');
+        else if(k==='ke') pages.push('fk');
+        else pages.push('fb');
+      });
+      var msg;
+      if(mode==='overwrite'){
+        msg='换好了：笺 '+added.jian+' 段、脉 '+added.mai+' 天、刻 '+added.ke+' 条、贝 '+added.bei+' 笔。';
+      }else{
+        msg='补进来：笺 '+added.jian+' 段、脉 '+added.mai+' 天、刻 '+added.ke+' 条、贝 '+added.bei+' 笔。';
+        if(changed.indexOf('budget')>=0) msg+='\n预算用的是备份里的。';
+      }
+      if(skipped>0) msg+='\n跳过 '+skipped+' 条读不懂的。';
+      bkResult(msg);
+      bkReload(pages);
+    }
+    function bkReload(ids){
+      var seen={};
+      ids.forEach(function(id){
+        if(seen[id]) return; seen[id]=1;
+        var f=document.getElementById(id); if(!f) return;
+        try{ f.contentWindow.location.reload(); return; }catch(e){}
+        try{ if(srcdocOf[id]!=null){ f.srcdoc=srcdocOf[id]; return; } }catch(e){}
+        try{ location.reload(); }catch(e){}
+      });
+    }
+
+    /* ---------- 导出 ---------- */
+    function bkFlush(){
+      return new Promise(function(resolve){
+        var done=false;
+        function fin(ok){ if(done) return; done=true; if(bkFlushCb===fin) bkFlushCb=null; resolve(ok!==false); }
+        bkFlushCb=fin;
+        try{ fj.contentWindow.postMessage({t:'flush'},'*'); }catch(e){ fin(true); return; }
+        setTimeout(function(){ fin(true); },1500);
+      });
+    }
+    function bkExport(){
+      bkFlush().then(function(ok){
+        if(!ok){ bkResult('刚写的这段没存下来，先别备份。'); return; }
+        var cur=bkReadAll();
+        if(!cur.ok){
+          var names=cur.fail.map(function(k){ return k==='budget'?'预算':LBL[k]; });
+          bkResult('有记录读不出来（'+names.join('、')+'），先不导出。');
+          return;
+        }
+        var counts=cur.counts;
+        if(!counts.jian&&!counts.mai&&!counts.ke&&!counts.bei&&!(cur.data.bei.budget>0)){
+          bkResult('现在还没有可备份的内容。');
+          return;
+        }
+        var now=new Date();
+        var name='periglimmen-'+now.getFullYear()+'-'+pad2(now.getMonth()+1)+'-'+pad2(now.getDate())+
+                 '-'+pad2(now.getHours())+pad2(now.getMinutes())+'.json';
+        var text=JSON.stringify({
+          format:'periglimmen.backup',v:1,exportedAt:now.toISOString(),
+          counts:{jian:counts.jian,mai:counts.mai,ke:counts.ke,bei:counts.bei},
+          data:{jian:{n:cur.data.jian.n,s:cur.data.jian.s,p:cur.data.jian.p},mai:cur.data.mai,ke:{r:cur.data.ke.r},
+                bei:{i:cur.data.bei.i,budget:(cur.data.bei.budget==null?null:cur.data.bei.budget)}},
+          raw:{jian:cur.raw.jian,mai:cur.raw.mai,ke:cur.raw.ke,bei:cur.raw.bei,budget:cur.raw.budget}
+        });
+        bkSaveFile(text,name,cur.skipped);
+      });
+    }
+    function bkSaveFile(text,name,skipped){
+      var f=null;
+      try{ f=new File([text],name,{type:'application/json'}); }catch(e){ f=null; }
+      if(f&&navigator.canShare&&navigator.share){
+        var can=false;
+        try{ can=navigator.canShare({files:[f]}); }catch(e){ can=false; }
+        if(can){
+          var p=null;
+          try{ p=navigator.share({files:[f],title:'叶隙备份'}); }catch(e){ p=null; }
+          if(p&&p.then){
+            p.then(function(){ bkResult('已经存出去了。',{skip:skipped}); })
+             .catch(function(err){
+               if(err&&err.name==='AbortError') bkResult('没存，还在。',{skip:skipped});
+               else bkDownload(text,name,skipped);
+             });
+            return;
+          }
+        }
+      }
+      bkDownload(text,name,skipped);
+    }
+    function bkDownload(text,name,skipped){
+      try{
+        var blob=new Blob([text],{type:'application/json'});
+        var url=URL.createObjectURL(blob);
+        var a=document.createElement('a');
+        a.href=url; a.download=name; a.style.display='none';
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} },10000);
+        bkResult('已经存出去了。',{skip:skipped});
+      }catch(e){ bkCopy(text,skipped); }
+    }
+    function bkCopy(text,skipped){
+      try{
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(text).then(function(){
+            bkResult('已经复制备份文字，粘到能存的地方就行。',{skip:skipped,json:text});
+          }).catch(function(){
+            bkResult('没法直接存文件，这段文字可以全选复制。',{skip:skipped,json:text});
+          });
+          return;
+        }
+      }catch(e){}
+      bkResult('没法直接存文件，这段文字可以全选复制。',{skip:skipped,json:text});
+    }
+
+    /* ---------- 恢复 ---------- */
+    function bkSpaceEnough(bytes){
+      return new Promise(function(res){
+        var p;
+        try{ p=navigator.storage&&navigator.storage.estimate?navigator.storage.estimate():null; }catch(e){ p=null; }
+        if(!p||!p.then){ res(true); return; }
+        p.then(function(est){
+          var q=+((est&&est.quota)||0), u=+((est&&est.usage)||0);
+          res(!q||(q-u)>bytes*1.5);
+        }).catch(function(){ res(true); });
+      });
+    }
+    function bkApply(mode){
+      if(!parsed) return;
+      bkFlush().then(function(ok){
+        if(!ok){ bkResult('刚写的这段没存下来，先别恢复。'); return; }
+        var cur=bkReadAll();
+        if(!cur.ok){ bkResult('现在有记录读不出来，先不恢复。'); return; }
+        var entries, changed, added, skipped=(parsed.skip||0);
+        if(mode==='overwrite'&&parsed.kind==='new'){
+          entries=bkEntriesRaw(parsed.raw,{jian:1,mai:1,ke:1,bei:1,budget:1});
+          changed=['jian','mai','ke','bei','budget'];
+          added=parsed.counts;
+        }else{
+          var m=bkMerge(cur.data,parsed.data,parsed.skip);
+          skipped+=(cur.skipped||0);
+          if(!m.changed.length){ bkResult('没有新的，都是重复的。',{skip:skipped}); return; }
+          var set={}; m.changed.forEach(function(k){ set[k]=1; });
+          entries=bkEntries(m.data,set,cur.roots);
+          if(set.budget&&parsed.raw&&parsed.raw.budget!=null){
+            entries.forEach(function(e){ if(e.cls==='budget') e.value=parsed.raw.budget; });
+          }
+          changed=m.changed;
+          added=m.added;
+        }
+        var bytes=0;
+        entries.forEach(function(e){ bytes+=(e.value?e.value.length:0)*2+96; });
+        bkSpaceEnough(bytes).then(function(enough){
+          if(!enough){ bkAskSpace(function(){ bkWritePlan(entries,changed,mode,added,skipped); }); return; }
+          bkWritePlan(entries,changed,mode,added,skipped);
+        });
+      });
+    }
+
+    /* ---------- 抽屉 ---------- */
+    function bkOverview(){
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      var r=bkReadAll(), fail={};
+      if(!r.ok) r.fail.forEach(function(k){ fail[k]=1; });
+      ['jian','mai','ke','bei'].forEach(function(k){
+        bkIn.appendChild(row(k, fail[k]?'读不出来':((r.counts[k]||0)+' '+UNIT[k])));
+      });
+      if(!r.ok) bkIn.appendChild(mk('p','bk-note','有记录读不出来，先别备份。'));
+      bkIn.appendChild(mk('p','bk-note','备份是明文，存到哪儿由你决定。'));
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('存一份到文件',bkExport));
+      bkIn.appendChild(act('从文件恢复',function(){ try{ bkFile.click(); }catch(e){ bkResult('这份文件读不出来。'); } }));
+      bkIn.appendChild(act('取消',bkClose));
+      bkIn.appendChild(sep());
+      var ta=mk('textarea','bk-ta');
+      ta.placeholder='把备份文字粘进来'; ta.setAttribute('spellcheck','false');
+      ta.addEventListener('focus',function(){ setTimeout(kbSync,300); });
+      ta.addEventListener('blur',function(){ setTimeout(kbSync,140); });
+      bkIn.appendChild(ta);
+      bkIn.appendChild(act('读这段文字',function(){ bkTakeText(ta.value); }));
+      bkIn.appendChild(mk('p','bk-note','也可以把备份文字直接粘在上面。'));
+    }
+    function bkView(){
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      if(parsed.kind==='new'&&parsed.at){
+        var d=new Date(parsed.at);
+        bkIn.appendChild(mk('p','bk-time','备份于 '+(isNaN(d.getTime())?String(parsed.at):fmtTime(d))));
+      }
+      var c=parsed.counts;
+      ['jian','mai','ke','bei'].forEach(function(k){ bkIn.appendChild(row(k,c[k]+' '+UNIT[k])); });
+      if(parsed.kind==='legacy') bkIn.appendChild(mk('p','bk-note','这是旧版的账本备份，只有贝。'));
+      if(parsed.skip>0) bkIn.appendChild(mk('p','bk-note','跳过 '+parsed.skip+' 条读不懂的。'));
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('并进来',function(){ bkApply('merge'); }));
+      bkIn.appendChild(mk('p','bk-note','现在的都留着，缺的补上，重复的跳过。'));
+      if(parsed.kind==='new'){
+        var b=mk('button','bk-act red','整本换掉'); b.type='button';
+        b.addEventListener('click',function(e){
+          e.preventDefault(); e.stopPropagation();
+          if(armedBtn===b){ armedBtn=null; clearTimeout(armT); bkApply('overwrite'); return; }
+          armedBtn=b; b.textContent='再点一下，换掉';
+          clearTimeout(armT);
+          armT=setTimeout(function(){ if(armedBtn===b){ armedBtn=null; b.textContent='整本换掉'; } },4000);
+        });
+        bkIn.appendChild(b);
+        bkIn.appendChild(mk('p','bk-note','用备份替换现在的四样，现在会被清掉。'));
+      }
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('返回',bkOverview));
+    }
+    function bkResult(msg,opt){
+      opt=opt||{};
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      bkIn.appendChild(mk('p','bk-msg',msg));
+      if(opt.skip>0) bkIn.appendChild(mk('p','bk-note','跳过 '+opt.skip+' 条读不懂的。'));
+      if(opt.json){
+        var ta=mk('textarea','bk-ta'); ta.value=opt.json; ta.readOnly=true;
+        bkIn.appendChild(ta);
+        var sel=mk('button','bk-act','全选这段'); sel.type='button';
+        sel.addEventListener('click',function(e){ e.preventDefault(); e.stopPropagation();
+          try{ ta.focus(); ta.select(); }catch(err){} });
+        bkIn.appendChild(sel);
+      }
+      bkIn.appendChild(sep());
+      bkIn.appendChild(act('好',bkClose));
+    }
+    function bkAskSpace(retry){
+      bkIn.innerHTML=''; armedBtn=null; clearTimeout(armT);
+      bkIn.appendChild(mk('h3','bk-h','整本'));
+      bkIn.appendChild(mk('p','bk-msg','空间可能不够，要试吗？'));
+      bkIn.appendChild(act('要试',retry));
+      bkIn.appendChild(act('算了',bkView));
+    }
+    function bkTakeText(text){
+      text=String(text==null?'':text).replace(/^\uFEFF/,'').trim();
+      parsed=null;
+      if(!text){ bkResult('这份备份是空的。'); return; }
+      var p=bkParse(text);
+      if(p.err){ bkResult(p.err); return; }
+      parsed=p; bkView();
+    }
+    function bkFileRead(f){
+      var fr=new FileReader();
+      fr.onload=function(){ bkTakeText(String(fr.result||'')); };
+      fr.onerror=function(){ bkResult('这份文件读不出来。'); };
+      try{ fr.readAsText(f,'utf-8'); }catch(e){ bkResult('这份文件读不出来。'); }
+    }
+
+    function kbSync(){
+      if(!isOpen) return;
+      var vv=window.visualViewport;
+      if(!vv) return;
+      var covered=Math.max(0,window.innerHeight-vv.height-vv.offsetTop);
+      if(covered>80){
+        var st=document.getElementById('stage').getBoundingClientRect().top;
+        bkEl.classList.add('kb');
+        bkEl.style.top=Math.max(0,Math.round(vv.offsetTop-st))+'px';
+        bkEl.style.maxHeight=Math.round(vv.height-10)+'px';
+      }else{
+        bkEl.classList.remove('kb');
+        bkEl.style.top=''; bkEl.style.maxHeight='';
+      }
+    }
+    function bkOpen(){
+      isOpen=true;
+      bkEl.classList.add('on'); bkV.classList.add('on');
+      bkEl.setAttribute('aria-hidden','false');
+      bkOverview(); kbSync();
+    }
+    function bkClose(){
+      isOpen=false;
+      bkEl.classList.remove('on','kb'); bkV.classList.remove('on');
+      bkEl.setAttribute('aria-hidden','true');
+      bkEl.style.top=''; bkEl.style.maxHeight='';
+      parsed=null; armedBtn=null; clearTimeout(armT);
+    }
+    window.__bkClose=bkClose;
+
+    bkV.addEventListener('click',bkClose);
+    bkFile.addEventListener('change',function(){
+      var f=bkFile.files&&bkFile.files[0];
+      try{ bkFile.value=''; }catch(e){}
+      if(f) bkFileRead(f);
+    });
+    window.addEventListener('message',function(e){
+      var m=e.data||{};
+      if(m.t==='openBackup'){ bkOpen(); return; }
+      if(m.t==='flushed'){ if(bkFlushCb) bkFlushCb(!!m.ok); return; }
+    });
+    if(window.visualViewport){
+      window.visualViewport.addEventListener('resize',kbSync);
+      window.visualViewport.addEventListener('scroll',kbSync);
+    }
+    window.addEventListener('resize',kbSync);
+  })();
+
+  /* 键盘高度：告诉笺页，好把正在写的那张纸抬上去 */
+  function kbReport(){
+    var vv=window.visualViewport;
+    var h=vv? Math.max(0,Math.round(window.innerHeight-vv.height-vv.offsetTop)) : 0;
+    var vis=vv? Math.max(0,Math.round(vv.height+vv.offsetTop)) : window.innerHeight;
+    try{ pages.jian.contentWindow.postMessage({t:'kb',h:h},'*'); }catch(e){}
+    try{ pages.ke.contentWindow.postMessage({t:'kb',h:h,vh:vis},'*'); }catch(e){}
+  }
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',kbReport);
+    window.visualViewport.addEventListener('scroll',kbReport);
+  }
+  window.addEventListener('resize',kbReport);
+  window.addEventListener('orientationchange',function(){ setTimeout(kbReport,260); });
+  setTimeout(kbReport,600);
+  go('jian');
+
+  /* 缓存壳：先能用，再在后台把其余六页和正文宋体攒进离线缓存；更新检查直接问网络 */
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js', {updateViaCache:'none'}).then(function(){
+      return navigator.serviceWorker.ready;
+    }).then(function(reg){
+      if(reg.active) reg.active.postMessage({t:'warm'});
+    }).catch(function(){});
+  }
+</script>
+</body>
+</html>
