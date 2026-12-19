@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>A 像苹果 · 笺</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:#E9E9EA;overflow:hidden}
+  body{display:flex;align-items:flex-start;justify-content:center;height:100vh}
+  @media (min-width:430px){body{padding:28px;height:auto;min-height:100vh}}
+
+  .phone{position:relative;width:390px;height:844px;background:#FFFFFF;overflow:hidden;
+    font-family:"SF Pro Text",-apple-system,BlinkMacSystemFont,"PingFang SC","Helvetica Neue",
+      "Noto Sans CJK SC","Noto Sans SC",sans-serif;
+    color:#000;-webkit-font-smoothing:antialiased;font-kerning:normal}
+
+  /* 顶栏 */
+  .navtop{position:absolute;left:20px;right:20px;top:58px;height:24px;
+    display:flex;align-items:center;justify-content:space-between}
+  .navtitle{font-size:17px;font-weight:600;letter-spacing:.01em}
+
+  /* 标题 */
+  .bigdate{position:absolute;left:20px;top:94px;margin:0;
+    font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.012em}
+  .sub{position:absolute;left:20px;top:145px;font-size:15px;line-height:20px;
+    color:#8E8E93;font-variant-numeric:tabular-nums}
+
+  /* 正文：白纸一段一段，只有发丝线分隔 */
+  .entries{position:absolute;left:20px;right:20px;top:188px}
+  .entry{padding-bottom:20px}
+  .entry+.entry{border-top:.5px solid #E5E5EA;padding-top:19px}
+  .entry .time{font-size:13px;line-height:17px;color:#8E8E93;
+    font-variant-numeric:tabular-nums;margin-bottom:7px}
+  .entry p{margin:0;font-size:17px;line-height:28px;letter-spacing:.012em;color:#000}
+
+  /* 底部动作 */
+  .actions{position:absolute;left:20px;right:20px;top:690px;height:32px;
+    display:flex;align-items:center}
+  .plus{width:26px;height:26px;border-radius:50%;background:#007AFF;color:#fff;
+    font-size:17px;line-height:26px;text-align:center;font-weight:400;flex:none}
+  .paper{margin-left:auto;font-size:15px;color:#8E8E93}
+
+  /* 标签栏 */
+  .tabbar{position:absolute;left:0;right:0;top:752px;height:58px;
+    background:#F9F9F9;border-top:.5px solid #E5E5EA;display:flex}
+  .tab{flex:1;display:flex;flex-direction:column;align-items:center;
+    padding-top:7px;color:#8E8E93;font-size:10px;line-height:1;letter-spacing:.02em;text-decoration:none}
+  .tab svg{width:24px;height:24px;display:block;margin-bottom:4px;
+    fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+  .tab.on{color:#007AFF}
+
+  .homebar{position:absolute;left:128px;bottom:8px;width:134px;height:5px;
+    border-radius:3px;background:#000}
+</style>
+</head>
+<body>
+<div class="phone">
+
+  <div class="navtop"><span class="navtitle">笺</span></div>
+  <h1 class="bigdate">12月20日</h1>
+  <div class="sub">周日&nbsp;&nbsp;21:08</div>
+
+  <div class="entries">
+    <section class="entry">
+      <div class="time">07:40</div>
+      <p>醒得早，窗上有一层薄薄的雾。烧水的时候，听见楼下有人在扫地，一下，一下。</p>
+    </section>
+    <section class="entry">
+      <div class="time">12:05</div>
+      <p>中午煮了面，坐在窗边吃。太阳照到桌角，筷子影子挪了一小截。</p>
+    </section>
+    <section class="entry">
+      <div class="time">18:20</div>
+      <p>风起来了。阳台的衬衫一直晃，像有人在门外轻轻敲。</p>
+    </section>
+    <section class="entry">
+      <div class="time">21:08</div>
+      <p>现在，风小了一点。把今天写在这里，明天再来看。</p>
+    </section>
+  </div>
+
+  <div class="actions">
+    <span class="plus">＋</span><span class="paper">换纸</span>
+  </div>
+
+  <nav class="tabbar">
+    <a class="tab on"><svg viewBox="0 0 24 24"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg><span>笺</span></a>
+    <a class="tab"><svg viewBox="0 0 24 24"><rect x="4.2" y="5.6" width="15.6" height="14" rx="2.4"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg><span>脉</span></a>
+    <a class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/></svg><span>刻</span></a>
+    <a class="tab"><svg viewBox="0 0 24 24"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg><span>贝</span></a>
+    <a class="tab"><svg viewBox="0 0 24 24"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg><span>我</span></a>
+  </nav>
+  <div class="homebar"></div>
+
+</div>
+</body>
+</html>
