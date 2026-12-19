@@ -1,0 +1,621 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="data:,">
+<title>笺 · Lomo'Instant Wide · 2026-12-20</title>
+<link rel="stylesheet" href="assets/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#FBFAF6;color:#222;-webkit-text-size-adjust:100%;font-family:"Noto Serif SC",Georgia,serif}
+main{max-width:430px;margin:0 auto;padding:34px 20px 64px}
+.kicker{font-size:10.5px;font-weight:300;letter-spacing:.2em;color:rgba(34,34,34,.46)}
+h1{font-weight:400;font-size:21px;line-height:1.7;letter-spacing:.02em;margin:10px 0 12px;color:#1d1b18}
+.lead{margin:0 0 24px;font-size:13px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.76)}
+
+.stage-wrap{position:relative;width:390px;height:844px;margin:0 auto}
+.phone{position:absolute;left:0;top:0;width:390px;height:844px;transform-origin:0 0;
+  background:#F6F0E4;overflow:hidden;border:.5px solid rgba(34,34,34,.18);
+  color:#3A342A;font-family:"Noto Serif SC",Georgia,serif;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.phone::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;
+  background:#F6F0E4 url("assets/paper.webp") center/cover no-repeat}
+.phone::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+
+.hdr{position:absolute;left:34px;right:34px;top:52px;z-index:2;
+  display:flex;align-items:baseline;justify-content:space-between}
+.geo{font-family:"Cormorant Garamond",Georgia,serif;font-size:10px;letter-spacing:.2em;color:rgba(58,52,42,.52)}
+.kk{font-size:8.4px;font-weight:300;letter-spacing:.3em;color:rgba(58,52,42,.42)}
+.rule{position:absolute;left:34px;top:76px;width:26px;height:.5px;z-index:2;background:rgba(58,52,42,.34)}
+.ref{position:absolute;left:34px;top:84px;z-index:2;font-size:8.6px;font-weight:300;
+  letter-spacing:.04em;color:rgba(58,52,42,.52);white-space:nowrap}
+.write{position:absolute;left:34px;right:34px;top:112px;z-index:2}
+.write p{margin:0 0 11px;font-size:11.6px;font-weight:300;line-height:2.05;
+  letter-spacing:.05em;color:rgba(58,52,42,.76)}
+.write p.sm{font-size:10.4px;letter-spacing:.06em;color:rgba(58,52,42,.52);margin-top:12px}
+
+/* Instax Wide：相纸 86×108 → 150×119；画面 62×99 → 138×86；
+   左右 6，上 7（约 5mm），下 26（约 19mm，真的 Wide 下边更宽） */
+.photo{position:absolute;left:120px;top:451px;width:150px;height:119px;z-index:3;
+  background:#FBF8EF;
+  box-shadow:0 0 0 .5px rgba(58,52,42,.15), inset -1px 0 0 rgba(255,255,255,.55),
+             inset 0 -1.5px 0 rgba(186,176,158,.95),
+             0 2px 3px -1px rgba(58,52,42,.24);
+  transform-origin:50% 50%;will-change:transform,clip-path}
+.photo::before{content:"";position:absolute;inset:0;z-index:4;pointer-events:none;border-radius:1px;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.95), inset 1px 0 0 rgba(255,255,255,.5),
+             inset -1px 0 0 rgba(168,156,136,.22), inset 0 -1px 0 rgba(168,156,136,.34)}
+.frame{position:absolute;left:6px;top:7px;width:138px;height:86px;overflow:hidden;
+  background:#E3E6DF;contain:paint;
+  box-shadow:inset 0 2px 2px rgba(58,52,42,.3), inset 0 -1px 0 rgba(255,255,255,.5),
+             inset 0 0 0 1px rgba(58,52,42,.14)}
+.pimg{display:block;width:100%;height:100%;object-fit:cover;object-position:50% 46%;
+  opacity:var(--o,.52);
+  filter:blur(var(--b,7px)) saturate(var(--s,.16)) contrast(var(--c,.55))
+         brightness(var(--br,1.14)) sepia(var(--sep,.12));
+  transform:translateZ(0);will-change:filter,opacity}
+.milk{position:absolute;inset:0;background:#E6E8E0;opacity:var(--milk,.95);pointer-events:none}
+.tone{position:absolute;inset:0;pointer-events:none;mix-blend-mode:soft-light;
+  background:radial-gradient(120% 92% at 28% 16%,rgba(255,246,224,.2),rgba(255,246,224,0) 62%),
+             linear-gradient(180deg,rgba(255,250,236,.07),rgba(38,52,48,.09))}
+.grain{position:absolute;inset:0;pointer-events:none;mix-blend-mode:overlay;opacity:.15;
+  background:url("assets/grain.jpg") center/cover}
+.vig{position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(118% 112% at 50% 46%,rgba(0,0,0,0) 54%,rgba(44,40,32,.2) 100%)}
+.sheen{position:absolute;inset:0;z-index:5;pointer-events:none;
+  background:linear-gradient(118deg,rgba(255,255,255,.2),rgba(255,255,255,0) 44%);
+  mix-blend-mode:soft-light;opacity:.5}
+
+/* Lomo'Instant Wide：宽 328，前脸 213，机身厚度露 61 */
+.cam-layer{position:absolute;left:31px;top:570px;width:328px;height:300px;z-index:5;
+  opacity:0;pointer-events:none;
+  filter:drop-shadow(0 3px 5px rgba(58,52,42,.16));will-change:opacity,transform}
+.cam{display:block;width:328px;height:300px}
+
+.entries{position:absolute;left:0;right:0;top:762px;height:44px;z-index:6;
+  display:flex;align-items:center;justify-content:center;transition:opacity .22s ease}
+.entries b{font-weight:300;font-size:10.4px;letter-spacing:.2em;text-indent:.2em;
+  color:rgba(58,52,42,.60);padding:11px 8px;cursor:pointer}
+.entries b:active{color:rgba(58,52,42,.94)}
+.phone.cam-on .entries{opacity:0;pointer-events:none}
+
+.controls{width:390px;margin:16px auto 0;display:flex;flex-wrap:wrap;align-items:baseline;
+  gap:2px 16px;font-size:12px;font-weight:300;letter-spacing:.06em;color:rgba(34,34,34,.66)}
+.controls button{font:inherit;color:inherit;background:none;border:0;padding:6px 0;cursor:pointer;
+  border-bottom:.5px solid transparent}
+.controls button:hover{color:#222}
+.controls button[aria-pressed="true"]{color:#222;border-bottom-color:rgba(34,34,34,.55)}
+.controls .state{width:100%;margin-top:2px;font-size:11px;letter-spacing:.04em;color:rgba(34,34,34,.42)}
+
+.shots{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:18px}
+.shots a{display:block;color:inherit;text-decoration:none}
+.shots img{display:block;width:100%;border:.5px solid rgba(34,34,34,.18)}
+.shots i{display:block;font-style:normal;font-size:9px;font-weight:300;letter-spacing:.04em;
+  color:rgba(34,34,34,.5);margin-top:5px}
+.closeup{margin-top:10px}
+.closeup a{display:block;color:inherit;text-decoration:none}
+.closeup img{display:block;width:100%;border:.5px solid rgba(34,34,34,.18)}
+.closeup i{display:block;font-style:normal;font-size:9px;font-weight:300;letter-spacing:.04em;
+  color:rgba(34,34,34,.5);margin-top:5px}
+
+.note{margin:30px auto 0;max-width:390px;padding-top:15px;border-top:1px solid rgba(34,34,34,.16);
+  font-size:12px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.68)}
+.note b{font-weight:400;color:rgba(34,34,34,.88)}
+.note p{margin:0 0 9px}
+.note .fine{margin-top:12px;font-size:11px;line-height:1.9;color:rgba(34,34,34,.46)}
+@media (max-width:430px){main{padding:24px 10px 48px}h1{font-size:18px}}
+</style>
+</head>
+<body>
+<main>
+  <div class="kicker">笺 · Lomo'Instant Wide · 2026-12-20</div>
+  <h1>机顶出片，相纸是真正的 Instax Wide</h1>
+  <p class="lead">点「照片」：纸的下缘显出一台 Lomo'Instant Wide 朝前的半个机身，片仓口在机顶；Instax Wide 相纸从口里往上长，吐完挂一下，相机淡掉，照片落到纸上，从乳白偏青灰慢慢出像。</p>
+
+  <div class="stage-wrap" id="wrap">
+    <div class="phone" id="phone">
+      <div class="hdr"><span class="geo">20 · XII · 2026</span><span class="kk">笺</span></div>
+      <div class="rule"></div>
+      <div class="ref">Lomo'Instant Wide · Instax Wide · 顶部出片</div>
+
+      <div class="write">
+        <p>下午三点的光斜进来，落在桌上。</p>
+        <p>杯子里的水亮了一会儿。</p>
+        <p>把上周夹在书里的叶子收起来。</p>
+        <p class="sm">纸还剩很多，今天大概就这样。</p>
+      </div>
+
+      <div class="photo" id="photo">
+        <div class="frame">
+          <img class="pimg" id="pimg" src="desk.jpg" alt="">
+          <i class="milk"></i><i class="tone"></i><i class="grain"></i><i class="vig"></i>
+        </div>
+        <i class="sheen"></i>
+      </div>
+
+      <div class="cam-layer" id="camLayer">
+        <svg class="cam" id="cam" viewBox="0 0 328 300" aria-hidden="true">
+          <defs>
+            <clipPath id="bodyClip"><rect x="0" y="0" width="328" height="300" rx="9"/></clipPath>
+            <clipPath id="glassClip"><circle cx="196" cy="142" r="33"/></clipPath>
+
+            <linearGradient id="body" x1=".12" y1="0" x2=".86" y2="1">
+              <stop offset="0" stop-color="#3C372E"/><stop offset=".3" stop-color="#29251F"/>
+              <stop offset=".68" stop-color="#1A1713"/><stop offset="1" stop-color="#0F0D0A"/>
+            </linearGradient>
+            <linearGradient id="panel" x1=".14" y1="0" x2=".8" y2="1">
+              <stop offset="0" stop-color="#353028"/><stop offset=".42" stop-color="#221E19"/>
+              <stop offset=".78" stop-color="#191612"/><stop offset="1" stop-color="#13110E"/>
+            </linearGradient>
+            <linearGradient id="side" x1="0" y1="0" x2=".14" y2="1">
+              <stop offset="0" stop-color="#2C2721"/><stop offset=".55" stop-color="#1A1712"/>
+              <stop offset="1" stop-color="#0E0C0A"/>
+            </linearGradient>
+            <linearGradient id="plate" x1=".08" y1="0" x2=".72" y2="1">
+              <stop offset="0" stop-color="#F6F1E4"/><stop offset=".4" stop-color="#E5DECB"/>
+              <stop offset=".72" stop-color="#F1EBDC"/><stop offset="1" stop-color="#CEC5B0"/>
+            </linearGradient>
+            <linearGradient id="chrome" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#F8F1DE"/><stop offset=".2" stop-color="#C0B5A0"/>
+              <stop offset=".4" stop-color="#EFE6D1"/><stop offset=".6" stop-color="#9C917C"/>
+              <stop offset=".8" stop-color="#DAD0BA"/><stop offset="1" stop-color="#584F42"/>
+            </linearGradient>
+            <linearGradient id="chrome2" x1=".1" y1="0" x2=".9" y2="1">
+              <stop offset="0" stop-color="#6E6454"/><stop offset=".28" stop-color="#E9DFC9"/>
+              <stop offset=".52" stop-color="#8D8270"/><stop offset=".76" stop-color="#F3EAD5"/>
+              <stop offset="1" stop-color="#5B5244"/>
+            </linearGradient>
+            <radialGradient id="barrel" cx=".34" cy=".24" r=".82">
+              <stop offset="0" stop-color="#544C3F"/><stop offset=".36" stop-color="#2C2822"/>
+              <stop offset=".72" stop-color="#16130F"/><stop offset="1" stop-color="#0A0806"/>
+            </radialGradient>
+            <radialGradient id="glass" cx=".36" cy=".28" r=".78">
+              <stop offset="0" stop-color="#6B948B"/><stop offset=".26" stop-color="#39605A"/>
+              <stop offset=".58" stop-color="#173330"/><stop offset=".84" stop-color="#081615"/>
+              <stop offset="1" stop-color="#5F8C83"/>
+            </radialGradient>
+            <radialGradient id="innerGlass" cx=".42" cy=".36" r=".74">
+              <stop offset="0" stop-color="#2E4F4A"/><stop offset=".5" stop-color="#0C1C1A"/>
+              <stop offset="1" stop-color="#030807"/>
+            </radialGradient>
+            <linearGradient id="view" x1=".1" y1="0" x2=".9" y2="1">
+              <stop offset="0" stop-color="#CFE0DA"/><stop offset=".42" stop-color="#8FAEA7"/>
+              <stop offset="1" stop-color="#3F5D58"/>
+            </linearGradient>
+            <linearGradient id="flashPanel" x1=".1" y1="0" x2=".8" y2="1">
+              <stop offset="0" stop-color="#FFFDF4"/><stop offset=".45" stop-color="#F2EBD8"/>
+              <stop offset="1" stop-color="#D2C6AB"/>
+            </linearGradient>
+            <radialGradient id="red" cx=".34" cy=".26" r=".84">
+              <stop offset="0" stop-color="#E4A796"/><stop offset=".42" stop-color="#BC6153"/>
+              <stop offset=".78" stop-color="#8A3A30"/><stop offset="1" stop-color="#5E241E"/>
+            </radialGradient>
+            <radialGradient id="screw" cx=".35" cy=".3" r=".8">
+              <stop offset="0" stop-color="#EDE5D2"/><stop offset=".5" stop-color="#ABA18C"/>
+              <stop offset="1" stop-color="#544C3F"/>
+            </radialGradient>
+            <radialGradient id="lensShadow" cx=".5" cy=".46" r=".5">
+              <stop offset=".55" stop-color="#060504" stop-opacity=".55"/>
+              <stop offset="1" stop-color="#060504" stop-opacity="0"/>
+            </radialGradient>
+            <radialGradient id="leatherLight" cx=".28" cy=".12" r=".92">
+              <stop offset="0" stop-color="#6E6454" stop-opacity=".3"/>
+              <stop offset=".5" stop-color="#2C2721" stop-opacity=".08"/>
+              <stop offset="1" stop-color="#000" stop-opacity=".3"/>
+            </radialGradient>
+            <linearGradient id="spec" x1=".1" y1="1" x2=".7" y2="0">
+              <stop offset="0" stop-color="#FFF" stop-opacity="0"/>
+              <stop offset=".55" stop-color="#FFF" stop-opacity=".34"/>
+              <stop offset="1" stop-color="#FFF" stop-opacity="0"/>
+            </linearGradient>
+            <filter id="leather" x="-4%" y="-4%" width="108%" height="108%">
+              <feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="4" seed="11" result="n"/>
+              <feDiffuseLighting in="n" surfaceScale="1.7" diffuseConstant="1.1"
+                                 lighting-color="#6C6252" result="lit">
+                <feDistantLight azimuth="228" elevation="56"/>
+              </feDiffuseLighting>
+              <feComposite in="lit" in2="SourceGraphic" operator="in"/>
+            </filter>
+            <filter id="blur5" x="-40%" y="-60%" width="180%" height="220%">
+              <feGaussianBlur stdDeviation="5"/>
+            </filter>
+          </defs>
+
+          <g clip-path="url(#bodyClip)">
+            <!-- 机顶平台：片仓口朝上 -->
+            <rect x="0" y="0" width="328" height="14" fill="#211D18"/>
+            <rect x="0" y="0" width="328" height="14" fill="url(#side)" opacity=".55"/>
+            <path d="M4 1.1H324" stroke="#8E836D" stroke-opacity=".55" stroke-width="1.1"/>
+            <rect x="84" y="1" width="160" height="7.6" rx="2.4" fill="#050403"/>
+            <rect x="84" y="1" width="160" height="2.2" rx="1" fill="#000"/>
+            <path d="M88 2.4H240" stroke="#3A342A" stroke-opacity=".5" stroke-width=".8"/>
+            <rect x="80" y="7.4" width="168" height="6.6" rx="3" fill="url(#chrome)"/>
+            <path d="M82 8.3H246" stroke="#FFFAEA" stroke-opacity=".7" stroke-width="1"/>
+            <path d="M82 12.7H246" stroke="#3A3022" stroke-opacity=".65" stroke-width="1"/>
+            <path d="M80 14.2H248" stroke="#000" stroke-opacity=".5" stroke-width=".9"/>
+
+            <!-- 机身主体 -->
+            <rect x="0" y="14" width="328" height="286" fill="url(#body)"/>
+
+            <!-- 前脸皮革面板 -->
+            <rect x="3" y="16" width="322" height="211" rx="6" fill="url(#panel)"/>
+            <rect x="3" y="16" width="322" height="211" rx="6" fill="#6A6152"
+                  filter="url(#leather)" opacity=".46"/>
+            <rect x="3" y="16" width="322" height="211" rx="6" fill="url(#leatherLight)"/>
+            <image href="assets/grain.jpg" x="0" y="0" width="328" height="236"
+                   preserveAspectRatio="none" style="mix-blend-mode:overlay" opacity=".32"/>
+
+            <!-- 前脸面板接缝与边光 -->
+            <rect x="3" y="16" width="322" height="211" rx="6" fill="none"
+                  stroke="#070504" stroke-opacity=".75" stroke-width="1.2"/>
+            <path d="M6 21H320" stroke="#FFF9E8" stroke-opacity=".1" stroke-width="1"/>
+            <path d="M6 222.5H320" stroke="#000" stroke-opacity=".55" stroke-width="1.4"/>
+            <path d="M6 224.6H320" stroke="#8A7F69" stroke-opacity=".22" stroke-width="1"/>
+            <path d="M6 24V218" stroke="#FFF9E8" stroke-opacity=".07" stroke-width="1"/>
+            <path d="M318 20V222" stroke="#000" stroke-opacity=".45" stroke-width="1"/>
+            <path d="M319.6 20V222" stroke="#FFF9E8" stroke-opacity=".13" stroke-width=".8"/>
+
+            <!-- 前脸左上：取景窗（近摄框） -->
+            <rect x="12" y="19" width="74" height="41" rx="3.2" fill="#080604"/>
+            <rect x="14" y="21" width="70" height="37" rx="2.6" fill="url(#chrome2)"/>
+            <rect x="15.6" y="22.6" width="66.8" height="33.8" rx="1.8" fill="#0B1816"/>
+            <rect x="16.4" y="23.4" width="65.2" height="32.2" rx="1.4" fill="url(#view)"/>
+            <rect x="16.4" y="23.4" width="65.2" height="32.2" rx="1.4" fill="#0A1512" opacity=".34"/>
+            <path d="M18 55L40 23H48L26 55Z" fill="#FFF" opacity=".2"/>
+            <rect x="18" y="24" width="63" height="4.4" fill="#06100E" opacity=".55"/>
+            <rect x="21" y="26" width="12" height="2.2" rx="1.1" fill="#FFF" opacity=".45"/>
+
+            <!-- 前脸上部：白色铭牌、闪光窗、两个感应窗、字标 -->
+            <rect x="94" y="21" width="222" height="41" rx="2.6" fill="#0A0806" opacity=".5"/>
+            <rect x="94" y="19" width="222" height="41" rx="2.6" fill="url(#plate)"/>
+            <rect x="94" y="19" width="222" height="41" rx="2.6" fill="none"
+                  stroke="#8F8674" stroke-opacity=".55" stroke-width=".8"/>
+            <path d="M96.5 19.6H313.5" stroke="#FFFDF4" stroke-opacity=".95" stroke-width="1"/>
+            <path d="M96.5 59.2H313.5" stroke="#8C826D" stroke-opacity=".45" stroke-width="1"/>
+            <path d="M96.5 57H313.5" stroke="#FFFDF4" stroke-opacity=".18" stroke-width=".8"/>
+
+            <rect x="102" y="23" width="74" height="33" rx="2" fill="#17140F"/>
+            <rect x="103.4" y="24.4" width="71.2" height="30.2" rx="1.4" fill="url(#flashPanel)"/>
+            <path d="M106 53L129 25H142L119 54Z" fill="#FFF" opacity=".3"/>
+            <path d="M109 24.4V54.6M118 24.4V54.6M127 24.4V54.6M136 24.4V54.6M145 24.4V54.6M154 24.4V54.6M163 24.4V54.6M172 24.4V54.6"
+                  stroke="#77694F" stroke-opacity=".13" stroke-width="1"/>
+            <path d="M103.4 33.5H174.6M103.4 44.5H174.6"
+                  stroke="#77694F" stroke-opacity=".1" stroke-width=".8"/>
+            <rect x="103.4" y="24.4" width="71.2" height="3.4" fill="#3C3122" opacity=".26"/>
+
+            <circle cx="191" cy="39.5" r="7.8" fill="#0A0806"/>
+            <circle cx="191" cy="39.5" r="5.6" fill="#1B1713"/>
+            <circle cx="190" cy="37.6" r="2" fill="#3E372C" opacity=".85"/>
+            <circle cx="208" cy="39.5" r="5.6" fill="#0A0806"/>
+            <circle cx="208" cy="39.5" r="3.8" fill="#15120F"/>
+
+            <text x="221" y="35.6" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"
+                  font-size="8.6" font-weight="700" letter-spacing=".055em"
+                  fill="#221E18">LOMO&#8217;INSTANT</text>
+            <text x="221" y="52" font-family="Helvetica Neue,Helvetica,Arial,sans-serif"
+                  font-size="11" font-weight="700" letter-spacing=".36em"
+                  fill="#221E18">WIDE</text>
+
+            <!-- 左侧竖向防滑纹 -->
+            <rect x="9" y="96" width="17" height="66" rx="3.4" fill="#14110E"/>
+            <rect x="9" y="96" width="17" height="66" rx="3.4" fill="none"
+                  stroke="#000" stroke-opacity=".5" stroke-width="1"/>
+            <path d="M11 100V158M14 100V158M17 100V158M20 100V158M23 100V158"
+                  stroke="#6C6252" stroke-opacity=".4" stroke-width="1"/>
+            <path d="M9 96V162" stroke="#FFF9E8" stroke-opacity=".12" stroke-width="1"/>
+
+            <!-- 自拍镜 -->
+            <circle cx="111" cy="86" r="11.6" fill="#0A0806" opacity=".55"/>
+            <circle cx="111" cy="86" r="10.4" fill="url(#chrome2)"/>
+            <circle cx="111" cy="86" r="8.2" fill="#0C1513"/>
+            <circle cx="111" cy="86" r="7" fill="url(#view)" opacity=".9"/>
+            <ellipse cx="108.4" cy="83.2" rx="2.6" ry="1.5" fill="#FFF" opacity=".55"
+                     transform="rotate(-36 108.4 83.2)"/>
+
+            <!-- 镜头筒 -->
+            <ellipse cx="200" cy="216" rx="68" ry="11" fill="#050403" opacity=".33" filter="url(#blur5)"/>
+            <ellipse cx="200" cy="150" rx="76" ry="72" fill="url(#lensShadow)"/>
+            <circle cx="196" cy="142" r="70" fill="#14110D"/>
+            <circle cx="196" cy="142" r="70" fill="none" stroke="#000" stroke-opacity=".55" stroke-width="1.2"/>
+            <circle cx="196" cy="142" r="65.6" fill="none" stroke="url(#chrome)" stroke-opacity=".3" stroke-width="1"/>
+            <circle cx="196" cy="142" r="60.5" fill="none" stroke="#332D25" stroke-width="10.5"
+                    stroke-dasharray="1.7 1.9"/>
+            <circle cx="196" cy="142" r="60.5" fill="none" stroke="#000" stroke-opacity=".3" stroke-width="10.5"
+                    stroke-dasharray="1.7 1.9"/>
+            <circle cx="196" cy="142" r="65.4" fill="none" stroke="#8B8069" stroke-opacity=".22" stroke-width="1.4"
+                    stroke-dasharray="1.7 1.9"/>
+            <circle cx="196" cy="142" r="56" fill="#1A1712"/>
+            <text x="196" y="88.6" text-anchor="middle"
+                  font-family="Helvetica Neue,Helvetica,Arial,sans-serif" font-size="3.9"
+                  letter-spacing=".8" fill="#C7BDA6" opacity=".85">0.6m &#183; 1-2m &#183; &#8734;</text>
+            <circle cx="196" cy="142" r="53.6" fill="none" stroke="url(#chrome)" stroke-opacity=".5" stroke-width="1.4"/>
+            <circle cx="196" cy="142" r="51" fill="url(#barrel)"/>
+            <circle cx="196" cy="142" r="51" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="1"/>
+            <path d="M238 183A58 58 0 0 0 252 152" fill="none"
+                  stroke="#8B8069" stroke-opacity=".26" stroke-width="1.6"/>
+            <circle cx="196" cy="142" r="45.4" fill="none" stroke="url(#chrome2)" stroke-width="3"/>
+            <circle cx="196" cy="142" r="43" fill="#100D0A"/>
+            <circle cx="196" cy="142" r="35.5" fill="#080605"/>
+            <circle cx="196" cy="142" r="33" fill="url(#glass)"/>
+            <g clip-path="url(#glassClip)">
+              <circle cx="196" cy="142" r="28" fill="none" stroke="#9AC2BA" stroke-opacity=".22" stroke-width="2"/>
+              <circle cx="196" cy="142" r="23" fill="url(#innerGlass)"/>
+              <circle cx="196" cy="142" r="12.5" fill="#020505"/>
+              <circle cx="196" cy="142" r="12.5" fill="none" stroke="#3B5C54" stroke-opacity=".45" stroke-width="1"/>
+              <path d="M169 158C171 132 184 112 208 104C188 119 177 137 175 162Z" fill="url(#spec)"/>
+              <ellipse cx="185" cy="118" rx="7.4" ry="3" fill="#F4FCF7" opacity=".45"
+                       transform="rotate(-38 185 118)"/>
+              <g transform="rotate(-16 218 164)" opacity=".12">
+                <rect x="208" y="154" width="20" height="14" rx="1" fill="#E4F0EA"/>
+                <path d="M218 154V168M208 161H228" stroke="#8FA9A2" stroke-width="1"/>
+              </g>
+              <path d="M217 172C227 166 233 157 236 146" fill="none"
+                    stroke="#CFE4DD" stroke-opacity=".18" stroke-width="2"/>
+              <ellipse cx="196" cy="126" rx="2.4" ry="1.5" fill="#DCEAE4" opacity=".2"/>
+            </g>
+            <path d="M157 118A50 50 0 0 1 219 99" fill="none"
+                  stroke="#FCF5E2" stroke-opacity=".38" stroke-width="2.2" stroke-linecap="round"/>
+
+            <!-- 红快门：近摄框正下方的方钮 -->
+            <rect x="24" y="69" width="26" height="21" rx="3.4" fill="#080604" opacity=".45"/>
+            <rect x="21" y="64" width="26" height="22" rx="3.4" fill="#1A1712"/>
+            <rect x="21" y="64" width="26" height="22" rx="3.4" fill="none"
+                  stroke="#000" stroke-opacity=".6" stroke-width="1"/>
+            <rect x="22.4" y="65.4" width="23.2" height="19.2" rx="2.2" fill="url(#red)"/>
+            <path d="M24.6 66.8H43.4" stroke="#FFE9DF" stroke-opacity=".45" stroke-width="1"/>
+            <path d="M22.4 70.4H45.6M22.4 76.2H45.6" stroke="#6E2C24" stroke-opacity=".2" stroke-width="1"/>
+            <path d="M21 85.6H47" stroke="#000" stroke-opacity=".45" stroke-width="1"/>
+
+            <!-- 镜头右侧：遥控接收窗 -->
+            <rect x="266" y="138" width="14" height="19" rx="6" fill="#0A0806"/>
+            <rect x="267.4" y="139.4" width="11.2" height="16.2" rx="5" fill="#12100C"/>
+            <path d="M269.6 142.4C271 140.6 274 140 276.4 141.2" fill="none"
+                  stroke="#5E5546" stroke-opacity=".4" stroke-width="1"/>
+            <rect x="267.4" y="139.4" width="11.2" height="16.2" rx="5" fill="none"
+                  stroke="#000" stroke-opacity=".5" stroke-width=".8"/>
+
+            <!-- 螺丝 -->
+            <g fill="url(#screw)">
+              <circle cx="15" cy="70" r="3.2"/><circle cx="313" cy="70" r="3.2"/>
+              <circle cx="15" cy="215" r="3.2"/><circle cx="313" cy="215" r="3.2"/>
+            </g>
+            <path d="M13 70H17M311 70H315M13 215H17M311 215H315"
+                  stroke="#3B352B" stroke-opacity=".7" stroke-width=".8"/>
+            <path d="M204 214L216 212M228 216L240 214" stroke="#000" stroke-opacity=".18" stroke-width="1"/>
+
+            <!-- 机身厚度/底面，纸边截断 -->
+            <rect x="0" y="227" width="328" height="73" fill="url(#side)"/>
+            <path d="M0 227.5H328" stroke="#857A64" stroke-opacity=".45" stroke-width="1"/>
+            <path d="M0 229H328" stroke="#000" stroke-opacity=".65" stroke-width="1.2"/>
+            <rect x="18" y="237" width="108" height="50" rx="4.5" fill="#15120F"/>
+            <rect x="18" y="237" width="108" height="50" rx="4.5" fill="none"
+                  stroke="#5E5546" stroke-opacity=".3" stroke-width="1"/>
+            <rect x="20" y="239" width="104" height="46" rx="3.6" fill="none"
+                  stroke="#F3EAD5" stroke-opacity=".08" stroke-width=".8"/>
+            <circle cx="213" cy="262" r="12" fill="#0A0806"/>
+            <circle cx="213" cy="262" r="9.4" fill="url(#chrome)" opacity=".92"/>
+            <circle cx="213" cy="262" r="4.6" fill="#070504"/>
+            <rect x="0" y="238" width="12" height="34" rx="4" fill="#17140F"/>
+            <rect x="2" y="242" width="8" height="26" rx="3" fill="#060504"/>
+            <path d="M300 240h12v28h-12z" fill="#0C0A08" stroke="#5C5346" stroke-opacity=".3"/>
+          </g>
+
+          <!-- 机身外轮廓与顶沿 -->
+          <rect x="0" y="0" width="328" height="300" rx="9" fill="none"
+                stroke="#080604" stroke-opacity=".65" stroke-width="1.2"/>
+          <path d="M9 1.2H319" stroke="#8B8069" stroke-opacity=".5" stroke-width="1.2"/>
+        </svg>
+      </div>
+
+      <div class="entries"><b data-add="photo">照片</b></div>
+    </div>
+  </div>
+
+  <div class="controls" id="controls">
+    <button type="button" data-state="replay">重播</button>
+    <button type="button" data-state="empty">空态</button>
+    <button type="button" data-state="eject">吐纸中</button>
+    <button type="button" data-state="out">吐完</button>
+    <button type="button" data-state="develop">显影中</button>
+    <button type="button" data-state="done">显影完成</button>
+    <span class="state" id="stateText">待用</span>
+  </div>
+
+  <div class="shots">
+    <a href="01-empty.png" target="_blank"><img src="01-empty.png" alt="空态"><i>空态</i></a>
+    <a href="02-eject.png" target="_blank"><img src="02-eject.png" alt="吐纸中"><i>吐纸中</i></a>
+    <a href="03-out.png" target="_blank"><img src="03-out.png" alt="吐完"><i>吐完</i></a>
+    <a href="04-develop.png" target="_blank"><img src="04-develop.png" alt="显影中"><i>显影中</i></a>
+    <a href="05-done.png" target="_blank"><img src="05-done.png" alt="显影完成"><i>显影完成</i></a>
+  </div>
+  <div class="closeup">
+    <a href="06-closeup.png" target="_blank">
+      <img src="06-closeup.png" alt="Lomo'Instant Wide 与 Instax Wide 特写"><i>相机 + 相纸 · 3× 特写</i>
+    </a>
+  </div>
+
+  <div class="note">
+    <p><b>机型</b>　Lomo'Instant Wide（黑）。真机 188 × 122 × 96.5 mm，正面 188×122（1.54），90mm 镜头、机顶片仓、闪光窗、正面左上近摄框、框下红快门、镜头右侧遥控窗、皮革与塑料接缝都按真机位置；画面里只露朝前的半个机身，机身厚度到纸边截断。</p>
+    <p><b>相纸</b>　Instax Wide：相纸 86×108 mm，画面 62×99 mm。按 108 边摆成 150 宽是 150×119，画面 138×86；左右 6、上 7、下 26，下边本来就比上边宽。白边比画面高一点（画面凹进去），相纸有 1.5px 厚度、一层轻磨砂反光。</p>
+    <p><b>出纸</b>　机顶片仓口 150 宽，照片先露下边，往上长 119px；吐完在口边挂 220ms，相机 130ms 淡掉。</p>
+    <p><b>落纸/显影</b>　照片落 24px、280ms；显影 1100ms，从乳白偏青灰（#E6E8E0）一点点出像，最后是窗边桌上的一杯水；不发光，边影只有贴纸档一层。</p>
+    <p class="fine">五张状态图 + 一张 3× 特写，图里都标了机型名。这稿只做相机、相纸和显影；贴纸仍未进，显影之后留纸还是化成星也仍然不讨论。前几稿目录都没有覆盖。</p>
+  </div>
+</main>
+
+<script>
+(function(){
+  var phone=document.getElementById('phone');
+  var photo=document.getElementById('photo');
+  var camLayer=document.getElementById('camLayer');
+  var wrap=document.getElementById('wrap');
+  var controls=document.getElementById('controls');
+  var stateEl=document.getElementById('stateText');
+
+  var EJECT_AT=420, DUR={eject:420,hang:220,drop:280,dev:1100};
+  var DROP_AT=1080, DEV_AT=1360, TOTAL=2460;
+  var PHOTO={l:120,t:451,landT:475,r:-2.4};
+
+  var active=null, raf=0, label='', frozen=false, autoTimer=0;
+
+  function clamp(v,a,b){return v<a?a:v>b?b:v}
+  function smooth(d){return d*d*(3-2*d)}
+
+  function resetPhoto(){
+    photo.style.top=PHOTO.t+'px';
+    photo.style.transform='none';
+    photo.style.clipPath='inset(119px 0 0 0)';
+    photo.style.zIndex=3;
+    photo.style.setProperty('--o',.52);
+    photo.style.setProperty('--b','7px');
+    photo.style.setProperty('--s',.15);
+    photo.style.setProperty('--c',.55);
+    photo.style.setProperty('--br',1.15);
+    photo.style.setProperty('--sep',.12);
+    photo.style.setProperty('--milk',.95);
+  }
+  function setState(txt){ if(txt===label)return; label=txt; stateEl.textContent=txt; }
+  function markBusy(on){ phone.classList.toggle('busy',!!on); }
+  function markBtn(name){
+    Array.prototype.forEach.call(controls.querySelectorAll('button'),function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-state')===name?'true':'false');
+    });
+  }
+  function clearAll(){
+    if(raf)cancelAnimationFrame(raf); raf=0;
+    active=null; label='';
+    photo.style.opacity=0;
+    camLayer.style.opacity=0;
+    camLayer.style.transform='translate3d(0,0,0)';
+    phone.classList.remove('cam-on','busy');
+    markBusy(false);
+  }
+
+  function renderCamera(t){
+    var vis=smooth(clamp(t/260,0,1));
+    var fade=t<DROP_AT?1:1-clamp((t-DROP_AT)/130,0,1);
+    camLayer.style.opacity=(vis*fade).toFixed(3);
+    camLayer.style.transform='translate3d(0,'+(4*(1-vis)).toFixed(2)+'px,0)';
+    phone.classList.toggle('cam-on', t < DROP_AT+140);
+  }
+  function renderPhoto(t){
+    var clip;
+    if(t<EJECT_AT) clip=119;
+    else if(t<DROP_AT) clip=119*(1-clamp((t-EJECT_AT)/DUR.eject,0,1));
+    else clip=0;
+    photo.style.clipPath='inset('+clip.toFixed(2)+'px 0 0 0)';
+    photo.style.opacity=1;
+
+    var dy=0,rot=0;
+    if(t>=DROP_AT){
+      var p=clamp((t-DROP_AT)/DUR.drop,0,1);
+      var e=Math.pow(p,2.2);
+      dy=(PHOTO.landT-PHOTO.t)*e;
+      rot=PHOTO.r*e;
+      photo.style.zIndex=6;
+    }else{
+      photo.style.zIndex=3;
+    }
+    photo.style.transform='translate3d(0,'+dy.toFixed(2)+'px,0) rotate('+rot.toFixed(2)+'deg)';
+
+    var d=clamp((t-DEV_AT)/DUR.dev,0,1), k=smooth(d);
+    photo.style.setProperty('--b',(7*Math.pow(1-k,1.35)).toFixed(2)+'px');
+    photo.style.setProperty('--s',(.15+.85*k).toFixed(3));
+    photo.style.setProperty('--c',(.55+.47*k).toFixed(3));
+    photo.style.setProperty('--br',(1.15-.15*k).toFixed(3));
+    photo.style.setProperty('--sep',(.12*Math.pow(1-k,1.2)).toFixed(3));
+    photo.style.setProperty('--o',(.52+.48*clamp(d/.2,0,1)).toFixed(3));
+    photo.style.setProperty('--milk',(.95*(1-clamp(d/.8,0,1))).toFixed(3));
+  }
+  function render(t){
+    renderCamera(t); renderPhoto(t);
+    if(t<EJECT_AT) setState('相机显出来 · 点纸面快进');
+    else if(t<DROP_AT-DUR.hang) setState('吐纸中 · 点纸面快进');
+    else if(t<DROP_AT) setState('照片挂在机顶 · 点纸面快进');
+    else if(t<DEV_AT) setState('相机退场、落纸 · 点纸面快进');
+    else setState('显影中 · 点纸面快进');
+  }
+  function tick(now){
+    var r=active; if(!r)return;
+    if(!r.last)r.last=now;
+    var dt=Math.min(64, now-r.last); r.last=now;
+    r.t=Math.min(TOTAL, r.t+dt*(r.rush?9:1));
+    render(r.t);
+    if(r.t>=TOTAL){
+      active=null; raf=0;
+      phone.classList.remove('cam-on');
+      markBusy(false);
+      setState('显影完成 · 约 2.5 秒');
+      return;
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  function start(){
+    if(active)return;
+    clearAll(); resetPhoto();
+    var r={t:0,rush:false,last:0}; active=r;
+    markBusy(true);
+    setState('相机显出来 · 点纸面快进');
+    raf=requestAnimationFrame(tick);
+  }
+  function freezeAt(t,btn){
+    clearAll(); markBtn(btn); frozen=true;
+    resetPhoto(); render(t); photo.style.opacity=1;
+  }
+  function fit(){
+    var k=Math.min(1,(document.documentElement.clientWidth-20)/390);
+    k=Math.max(k,.72);
+    phone.style.transform='scale('+k+')';
+    wrap.style.width=(390*k)+'px'; wrap.style.height=(844*k)+'px';
+    controls.style.width=(390*k)+'px';
+  }
+
+  var addBtn=document.querySelector('[data-add="photo"]');
+  addBtn.addEventListener('click',function(ev){
+    ev.stopPropagation();
+    if(autoTimer){clearTimeout(autoTimer);autoTimer=0;}
+    frozen=false; start();
+  });
+  phone.addEventListener('pointerdown',function(ev){
+    if(ev.target.closest && ev.target.closest('.entries'))return;
+    if(active) active.rush=true;
+  });
+  Array.prototype.forEach.call(controls.querySelectorAll('button'),function(b){
+    b.addEventListener('click',function(){
+      if(autoTimer){clearTimeout(autoTimer);autoTimer=0;}
+      var s=b.getAttribute('data-state');
+      if(s==='replay'){ clearAll(); markBtn(''); frozen=false; start(); return; }
+      if(s==='empty'){ clearAll(); photo.style.opacity=0; markBtn('empty'); frozen=true; setState('空态 · 点纸下的「照片」'); return; }
+      if(s==='eject'){ freezeAt(640,'eject'); setState('吐纸中 · 照片往上长'); return; }
+      if(s==='out'){ freezeAt(1050,'out'); setState('吐完 · 照片挂在机顶'); return; }
+      if(s==='develop'){ freezeAt(1800,'develop'); setState('显影中'); return; }
+      if(s==='done'){ freezeAt(TOTAL,'done'); setState('显影完成 · 约 2.5 秒'); return; }
+    });
+  });
+  window.addEventListener('resize',fit);
+  fit(); setState('待用 · 点纸下的「照片」');
+  resetPhoto(); photo.style.opacity=0; camLayer.style.opacity=0;
+
+  var qs=new URLSearchParams(location.search), state=qs.get('state');
+  if(state){
+    var map={empty:null,eject:640,out:1050,develop:1800,done:TOTAL};
+    if(state==='empty'){ clearAll(); photo.style.opacity=0; markBtn('empty'); frozen=true; setState('空态'); }
+    else if(map[state]!=null){
+      freezeAt(map[state],state);
+      if(state==='eject') setState('吐纸中 · 照片往上长');
+      if(state==='out') setState('吐完 · 照片挂在机顶');
+      if(state==='develop') setState('显影中');
+      if(state==='done') setState('显影完成 · 约 2.5 秒');
+    }
+  }else{
+    var reduce=window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if(!reduce) autoTimer=setTimeout(function(){autoTimer=0;start();},900);
+  }
+})();
+</script>
+</body>
+</html>
