@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>叶隙 · 刻：三列滚轴（预览 2026-12-20）</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+  html,body{margin:0;padding:0;background:#FBFAF6;color:#222}
+  body{font-family:"Noto Serif SC","Songti SC",Georgia,serif;-webkit-text-size-adjust:100%}
+  main{box-sizing:border-box;width:100%;max-width:900px;margin:0 auto;padding:28px 20px 54px}
+
+  h1{margin:0 0 6px;font-weight:400;font-size:18px;line-height:1.6;letter-spacing:.04em}
+  .sub{margin:0 0 14px;font-size:12.5px;font-weight:300;line-height:1.9;letter-spacing:.03em;color:rgba(34,34,34,.56)}
+  .lead{margin:0;font-size:13px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.86)}
+
+  .facts{margin:16px 0 0;padding:13px 0 15px;border-top:1px solid rgba(34,34,34,.16);
+    border-bottom:1px solid rgba(34,34,34,.16);
+    font-size:12px;font-weight:300;line-height:2;letter-spacing:.03em;color:rgba(34,34,34,.7)}
+  .facts b{font-weight:400;color:rgba(34,34,34,.9)}
+
+  .group{margin:14px 0 0;display:flex;flex-wrap:wrap;justify-content:center;gap:28px 24px}
+  figure{margin:0;width:390px;max-width:100%}
+  figure a{display:block;line-height:0}
+  figure img{display:block;width:100%;height:auto;border:1px solid rgba(34,34,34,.16);background:#F6F0E4}
+  figcaption{margin-top:8px}
+  figcaption b{display:block;font-weight:400;font-size:12.5px;letter-spacing:.1em;color:rgba(34,34,34,.82)}
+  figcaption span{display:block;margin-top:3px;font-size:11.5px;font-weight:300;line-height:1.9;letter-spacing:.02em;color:rgba(34,34,34,.6)}
+
+  h2{margin:34px 0 8px;font-weight:400;font-size:13px;letter-spacing:.18em;color:rgba(34,34,34,.82)}
+  p{margin:0 0 9px;font-size:12.5px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.72)}
+  ul{margin:0 0 9px;padding-left:18px}
+  li{font-size:12.5px;font-weight:300;line-height:2;letter-spacing:.02em;color:rgba(34,34,34,.72)}
+  .note{font-size:12px;color:rgba(34,34,34,.56)}
+  .foot{margin:34px 0 0;padding-top:14px;border-top:1px solid rgba(34,34,34,.16);
+    font-size:12px;font-weight:300;line-height:1.95;letter-spacing:.02em;color:rgba(34,34,34,.7)}
+  .foot span{display:block;margin-top:6px;color:rgba(34,34,34,.46)}
+
+  @media (max-width:820px){
+    main{padding:22px 14px 42px}
+    .group{gap:24px 14px}
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>刻：时、分、秒三列滚轴</h1>
+  <p class="sub">预览 · 2026-12-20 · 只动 pages/fk.html</p>
+
+  <p class="lead">计时圆里的数字改成「三列滚轴」：时、分、秒各一列，十位与个位分开，每一位单独一根；拨动只改这一位，松手吸到整位，用一道细墨横线标出当前位。它既是显示也是设定，四个快捷档保留，点了三列滚到对应数字。同一页里把版面并到月、日、年、贝的骨架，字统一提到正文墨色，计时圆从 168 收到 150。</p>
+
+  <div class="facts">
+    <b>版面：</b>纸边距 26；页头 38 起、52 高；页脚 30 高、离纸底 38；四个档名在上、数字在下，四列等宽。<br>
+    <b>墨色：</b>正文、档名、页脚、空态都提到 .86–.99，没有浅灰小字；右上「叶隙」一行横排，不换行。<br>
+    <b>滚轴：</b>时 0–9，分两位、秒两位，每一位 0–9；上下拖跟手，松手对齐整位，不回弹过头；选中只有一道细墨横线。<br>
+    <b>不动：</b>纸色、边影、导航透明、计时逻辑、<code>yexike_v1</code> 的数据结构。
+  </div>
+
+  <h2>整页对照</h2>
+  <div class="group">
+    <figure>
+      <a href="before.png"><img src="before.png" alt="刻页改前"></a>
+      <figcaption><b>改前</b><span>圆 168，字偏淡；没有时；四档名字与数字都小，选中只有一道很浅的线。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="1-default.png"><img src="1-default.png" alt="刻页改后默认态"></a>
+      <figcaption><b>改后 · 默认态</b><span>圆收到 150；圆内就是三列滚轴（时 / 分 / 秒），停在 0:15:00；再下面四档。</span></figcaption>
+    </figure>
+  </div>
+
+  <h2>四个状态（390×844 视口，2× 输出）</h2>
+  <div class="group">
+    <figure>
+      <a href="1-default.png"><img src="1-default.png" alt="默认态"></a>
+      <figcaption><b>1 · 默认态</b><span>进页停在 0:15:00，一刻选中。红圈两处：圆里改成可拨的时 / 分 / 秒三列、右上「叶隙」一行。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="2-hour.png"><img src="2-hour.png" alt="拨时"></a>
+      <figcaption><b>2 · 拨时</b><span>时轮从 0 拨到 2，只有时这一位动；圆内跟到 2:15:00，四档自动退选。红框圈住时位。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="3-minute.png"><img src="3-minute.png" alt="拨分"></a>
+      <figcaption><b>3 · 拨分</b><span>分轮拨到 45，圆内 0:45:00；三刻自动亮起，底下仍然是那道细线。红框圈住分位两列。</span></figcaption>
+    </figure>
+    <figure>
+      <a href="4-run.png"><img src="4-run.png" alt="开跑"></a>
+      <figcaption><b>4 · 开跑</b><span>拨到 1 分钟起跑，25 秒后圆内 0:00:35，弧走掉四成；开始变暂停，停可用。圈住圆与暂停键。</span></figcaption>
+    </figure>
+  </div>
+
+  <h2>这轮怎么验的</h2>
+  <ul>
+    <li>390×844、2×：三列逐位拨动（时、分、秒各拨一次），圆内跟着变；四个快捷档点了三列滚到对应数字，选中横线跟着走。</li>
+    <li>开始、暂停、继续、停；1 分钟到点落一条记录，今日合计从 0 变 1，空态退场。</li>
+    <li>右上「叶隙」一行；页脚落在纸底 38；整页没有浅灰小字。</li>
+  </ul>
+  <p class="note">未验：iOS 真机的软键盘、安全区、添加到主屏幕（云端没有 WebKit）；五页回归与上线前那一遍等发布前再跑。</p>
+
+  <p class="foot">改动文件：pages/fk.html。预览页不读写 localStorage、不注册 Service Worker、页内 noindex。
+    <span>本轮只出预览，未推 main、未打标签。四张状态图都是 390×844 视口按 2× 输出，红圈是这轮动过的地方。</span>
+  </p>
+</main>
+</body>
+</html>
