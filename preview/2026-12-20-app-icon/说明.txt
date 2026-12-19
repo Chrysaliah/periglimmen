@@ -1,0 +1,18 @@
+APP 图标（2026-12-20）
+
+新文件，均未替换仓库根目录的旧图标：
+- icon-512.png / icon-192.png / icon-180.png
+- favicon-32.png / favicon-16.png
+- compare.png 对照图（主屏大小 + 放大近看）
+
+改动：
+- 叶子缩到原来的六成左右（旧叶子约 280px 宽，新叶子约 168px，按 512 画布算）。
+- 图标只写中文「叶隙」，不再带英文。
+- 纸色 #FAF7F0 与叶子原来的紫绿调子不动。
+- favicon 只留叶子，不加字；32 / 16 仍能认出。
+
+配置文件（由青崖改）：
+manifest.webmanifest 的 name 现在是「叶隙 Periglimmen」，建议改成「叶隙」；short_name 已经是「叶隙」，不用动。
+
+合并：
+把 icon-512 / icon-192 / icon-180 / favicon-32 / favicon-16 覆盖到仓库根目录；preview/2026-12-20-app-icon/ 保留对照图与本说明。

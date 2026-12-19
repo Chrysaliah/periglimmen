@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>APP 图标：旧 / 新 · 叶隙</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#FBFAF6;color:#222;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Noto Sans SC",sans-serif;
+  font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1200px;margin:0 auto;padding:48px 26px 64px}
+.kicker{font-size:11px;letter-spacing:.22em;color:#8a8378;margin-bottom:16px}
+h1{font-family:"Noto Serif SC",Georgia,serif;font-weight:400;font-size:32px;line-height:1.35;
+  margin:0 0 14px;color:#1d1b18}
+.lead{max-width:760px;color:#3a3733;margin:0 0 26px;font-size:14.5px}
+.shot{border:.5px solid rgba(34,34,34,.22);background:#fff}
+.shot img{display:block;width:100%;height:auto}
+.note{margin:26px 0 0;padding:16px 0 0;border-top:1px solid rgba(34,34,34,.2);
+  display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.note section{border-top:1px solid rgba(34,34,34,.5);padding-top:10px}
+.note h2{font-size:13px;font-weight:600;margin:0 0 6px;letter-spacing:.03em}
+.note p{margin:0;font-size:12.5px;line-height:1.9;color:#4a4640}
+.note b{font-weight:600;color:#222}
+.files{margin-top:28px;font-size:12.5px;line-height:2.1;color:#4a4640}
+.files a{color:#222;text-decoration:none;border-bottom:.5px solid rgba(34,34,34,.4)}
+.files a:hover{opacity:.6}
+.foot{margin-top:30px;padding-top:14px;border-top:1px solid rgba(34,34,34,.2);
+  font-size:11px;letter-spacing:.1em;color:#8a8378}
+@media (max-width:760px){.wrap{padding:30px 18px 46px}h1{font-size:25px}.note{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">APP 图标 · 2026-12-20</div>
+  <h1>叶子小一点，只留「叶隙」</h1>
+  <p class="lead">旧的在上，新的在下；左边是主屏上的大小，右边是放大近看。叶子缩到原来的六成左右，图标上不再带英文，只写中文「叶隙」，纸色和叶子原来的调子不动。</p>
+
+  <div class="shot"><img src="compare.png" alt="APP 图标新旧对照：主屏大小与放大近看"></div>
+
+  <div class="note">
+    <section>
+      <h2>三个图标 + 两个 favicon</h2>
+      <p>512 / 192 / 180 三个尺寸都带「叶隙」；32 / 16 的 favicon 只留叶子，不加字，缩小后还认得出。文件都生成好了，<b>没有替换仓库里的旧图标</b>。</p>
+    </section>
+    <section>
+      <h2>主屏显示的名字（配置文件）</h2>
+      <p><b>manifest.webmanifest</b> 里 <b>name</b> 现在是「叶隙 Periglimmen」，建议改成「<b>叶隙</b>」；<b>short_name</b> 已经是「叶隙」，不用动。这部分由青崖改。</p>
+    </section>
+  </div>
+
+  <div class="files">
+    文件：
+    <a href="icon-512.png">icon-512.png</a> ·
+    <a href="icon-192.png">icon-192.png</a> ·
+    <a href="icon-180.png">icon-180.png</a> ·
+    <a href="favicon-32.png">favicon-32.png</a> ·
+    <a href="favicon-16.png">favicon-16.png</a> ·
+    <a href="compare.png">compare.png</a>
+  </div>
+
+  <div class="foot">叶隙 Periglimmen · 图标方向 · 未替换线上文件</div>
+</div>
+</body>
+</html>
