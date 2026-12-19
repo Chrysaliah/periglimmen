@@ -561,9 +561,13 @@ body.note #utip{opacity:0;pointer-events:none}
         ox:Math.cos(ang)*rad,
         oy:Math.sin(ang)*rad*.85,
         a:(r.age===0)?(.66+.26*r.h2):(.16+.52*Math.pow(k,1.15)),
-        s:.72+.36*r.h2+((r.age===0)?.26:0)
+        s:.72+.36*r.h2+((r.age===0)?.26:0),
+        tp:2.4+4.8*hash01(r.id+&#x27;tp&#x27;),
+        tf:hash01(r.id+&#x27;tf&#x27;),
+        td:.55+.35*hash01(r.id+&#x27;td&#x27;)
       };
     });
+    wakeTw();
   }
   function viewSize(){ return {w:skyEl.clientWidth||0, h:skyEl.clientHeight||0}; }
   function toScreen(X,Y){
@@ -574,7 +578,30 @@ body.note #utip{opacity:0;pointer-events:none}
     var v=viewSize();
     return toScreen(v.w*p.fx+p.ox, v.h*p.fy+p.oy);
   }
-  function drawStars(){
+  /* 闪：每颗星有自己的周期与相位，亮一下再暗回去。不同步、不发光、不频闪 */
+  var TWOK=!(window.matchMedia&amp;&amp;window.matchMedia(&#x27;(prefers-reduced-motion: reduce)&#x27;).matches);
+  var twRAF=null, twLast=0;
+  function twOf(p,T){
+    if(!TWOK||!p.tp) return 0;
+    var x=((T/p.tp)+p.tf)%1, w=p.td/p.tp;
+    if(x&gt;=w) return 0;
+    return Math.sin(Math.PI*(x/w));
+  }
+  function twTick(ts){
+    if(!starPts.length||starVis(nowHour())&lt;=.02){ twRAF=null; return; }
+    twRAF=requestAnimationFrame(twTick);
+    if(ts-twLast&lt;15) return;
+    var T=ts/1000, any=false;
+    for(var i=0;i&lt;starPts.length;i++){ if(twOf(starPts[i],T)&gt;.002){ any=true; break; } }
+    if(!any) return;
+    twLast=ts; drawStars(ts);
+  }
+  function wakeTw(){
+    if(twRAF||!TWOK||!starPts.length) return;
+    twLast=0; twRAF=requestAnimationFrame(twTick);
+  }
+  function stopTw(){ if(twRAF){ cancelAnimationFrame(twRAF); twRAF=null; } }
+  function drawStars(ts){
     var v=viewSize(), w=v.w, h=v.h;
     if(!w||!h) return;
     var dpr=Math.min(3,window.devicePixelRatio||1);
@@ -586,6 +613,7 @@ body.note #utip{opacity:0;pointer-events:none}
     starCtx.clearRect(0,0,w,h);
     var vis=starVis(nowHour());
     if(vis&lt;=.02) return;
+    var T=(typeof ts===&#x27;number&#x27;?ts:performance.now())/1000;
     var night=Math.max(0,Math.min(1,(vis-.06)/.22));
     var c=mix([58,52,42],[247,241,224],sstep(night));
     var e=1;
@@ -598,9 +626,10 @@ body.note #utip{opacity:0;pointer-events:none}
       if(bornAt&amp;&amp;p.id===born){ a*=Math.min(1,.32+.68*e); s=s*(.45+.55*e); }
       var q=starScreen(p);
       if(q.x&lt;-30||q.x&gt;w+30||q.y&lt;-30||q.y&gt;h+30) continue;
+      var tw=twOf(p,T);
       starCtx.beginPath();
-      starCtx.arc(q.x, q.y, Math.max(.5, s*(1+.55*(zoom-1))), 0, 6.2832);
-      starCtx.fillStyle=&#x27;rgba(&#x27;+c[0]+&#x27;,&#x27;+c[1]+&#x27;,&#x27;+c[2]+&#x27;,&#x27;+Math.min(1,a).toFixed(3)+&#x27;)&#x27;;
+      starCtx.arc(q.x, q.y, Math.max(.5, s*(1+.55*(zoom-1))*(1+.10*tw)), 0, 6.2832);
+      starCtx.fillStyle=&#x27;rgba(&#x27;+c[0]+&#x27;,&#x27;+c[1]+&#x27;,&#x27;+c[2]+&#x27;,&#x27;+Math.min(1,a*(1+.85*tw)).toFixed(3)+&#x27;)&#x27;;
       starCtx.fill();
     }
   }
@@ -632,6 +661,7 @@ body.note #utip{opacity:0;pointer-events:none}
     if(dark){ R.setProperty(&#x27;--ui&#x27;,&#x27;246,240,228&#x27;); R.setProperty(&#x27;--ink&#x27;,&#x27;240,232,218&#x27;); }
     else { R.setProperty(&#x27;--ui&#x27;,&#x27;58,52,42&#x27;); R.setProperty(&#x27;--ink&#x27;,&#x27;46,42,34&#x27;); }
     drawStars();
+    wakeTw();   /* 白天自己停，天暗下来再接上 */
     /* 外层那一条导航跟着天走：天色变了，整块一起变 */
     try{ if(window.parent!==window) parent.postMessage({t:&#x27;jianTone&#x27;,c:hz,v:dark?1:0},&#x27;*&#x27;); }catch(e){}
   }
@@ -1140,8 +1170,8 @@ body.note #utip{opacity:0;pointer-events:none}
     }
   });
   document.addEventListener(&#x27;visibilitychange&#x27;,function(){
-    if(document.visibilityState===&#x27;hidden&#x27;){ if(st){ clearTimeout(st); st=null; } if(dirty) writeNow(); }
-    else { buildStars(); paintSky(); }
+    if(document.visibilityState===&#x27;hidden&#x27;){ stopTw(); if(st){ clearTimeout(st); st=null; } if(dirty) writeNow(); }
+    else { buildStars(); paintSky(); wakeTw(); }
   });
   window.addEventListener(&#x27;pagehide&#x27;,function(){
     if(st){ clearTimeout(st); st=null; }
