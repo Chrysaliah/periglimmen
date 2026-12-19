@@ -1,0 +1,118 @@
+/* 笺：上面一片天，下面一张纸。390×844 样张 */
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:#E8E1D2;
+  font-family:"Noto Serif SC",Georgia,serif;
+  color:rgba(58,52,42,.9);
+  -webkit-font-smoothing:antialiased;
+}
+body.still{background:#F6F0E4;overflow:hidden}
+
+.screen{position:relative;width:390px;height:844px;overflow:hidden;background:#F6F0E4}
+
+/* 天 */
+.sky{position:absolute;left:0;right:0;top:0;height:300px;z-index:0;overflow:hidden}
+#sky{position:absolute;left:0;top:0;width:390px;height:300px;display:block}
+
+/* 纸：一整张，纸色与纸纹都在；纸纹压到五成，字压得住 */
+.paper{position:absolute;left:0;right:0;top:299px;bottom:0;z-index:1;background:#F6F0E4}
+.paper::before{content:"";position:absolute;inset:0;
+  background:url("../../assets/paper.webp") center/cover no-repeat;opacity:.5}
+.paper::after{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 -28px 38px -28px rgba(70,56,40,.16)}
+
+/* 纸的上沿：一道切线，天和纸在这里分开 */
+.seam{position:absolute;left:0;right:0;top:299px;height:1px;z-index:2;
+  background:rgba(52,46,36,.26);
+  box-shadow:0 1px 0 rgba(255,252,244,.40)}
+
+/* 日期 */
+.date{position:absolute;left:33px;top:336px;z-index:4;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;
+  font-size:44px;line-height:1;letter-spacing:.01em;
+  color:rgba(58,52,42,.88);font-variant-numeric:lining-nums}
+.side{position:absolute;right:33px;top:345px;z-index:4;text-align:right}
+.side b{display:block;font-family:"Noto Serif SC",Georgia,serif;font-weight:300;
+  font-size:8px;line-height:1;letter-spacing:.22em;text-indent:.22em;
+  color:rgba(58,52,42,.46)}
+.rule{position:absolute;left:33px;right:33px;top:402px;height:.5px;z-index:4;
+  background:rgba(58,52,42,.22)}
+
+/* 正文：三段，段头一个小时间 */
+.entries{position:absolute;left:33px;right:33px;top:420px;z-index:4}
+.entry{margin:0 0 19px}
+.entry:last-child{margin-bottom:0}
+.entry .tm{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;
+  font-size:9px;line-height:1;letter-spacing:.16em;color:rgba(58,52,42,.40)}
+.entry .tm i{font-style:normal;font-family:"Noto Serif SC",Georgia,serif;
+  font-size:8px;letter-spacing:.16em;color:rgba(58,52,42,.36);margin-left:7px}
+.entry p{margin:7px 0 0;font-weight:300;font-size:15px;line-height:30px;
+  letter-spacing:.01em;color:rgba(46,42,34,.88)}
+
+/* 心情：只在必要处用一点墨，不铺颜色 */
+.moods{position:absolute;left:33px;right:33px;bottom:96px;z-index:4;
+  display:flex;align-items:baseline;gap:17px}
+.moods .lbl{font-size:8.5px;letter-spacing:.2em;color:rgba(58,52,42,.40);margin-right:2px}
+.moods b{font-weight:300;font-size:11px;letter-spacing:.1em;color:rgba(58,52,42,.40);
+  padding-bottom:5px;position:relative;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.moods b.on{color:rgba(58,52,42,.84)}
+.moods b.on::after{content:"";position:absolute;left:0;right:.1em;bottom:0;height:.8px;
+  background:rgba(58,52,42,.52)}
+.moods b:active{opacity:.55}
+
+/* 底部：接着写 / 换纸 */
+.bar{position:absolute;left:33px;right:33px;bottom:34px;z-index:4;
+  display:flex;align-items:center}
+.plus{position:relative;width:26px;height:26px;margin-left:-6px;cursor:pointer;
+  transition:transform .18s ease,opacity .18s ease;-webkit-tap-highlight-color:transparent}
+.plus i{position:absolute;left:50%;top:50%;width:13px;height:1px;margin:-.5px 0 0 -6.5px;
+  background:rgba(58,52,42,.46)}
+.plus i::after{content:"";position:absolute;left:6px;top:-6px;width:1px;height:13px;
+  background:inherit}
+.plus:active{transform:scale(.88);opacity:.6}
+.cap{margin-left:11px;font-size:10.5px;letter-spacing:.16em;color:rgba(58,52,42,.48)}
+.swap{margin-left:auto;font-size:10.5px;letter-spacing:.16em;color:rgba(58,52,42,.48);
+  cursor:pointer;transition:opacity .18s ease;-webkit-tap-highlight-color:transparent}
+.swap:active{opacity:.5}
+
+/* 纸脚的小字 */
+.brand{position:absolute;right:14px;bottom:76px;z-index:4;writing-mode:vertical-rl;
+  text-orientation:upright;font-weight:300;font-size:7px;letter-spacing:.26em;line-height:1.4;
+  color:rgba(58,52,42,.28);pointer-events:none}
+
+/* ---------- 演示页 ---------- */
+body.demo{background:#E8E1D2;overflow-x:hidden}
+.wrap{display:flex;flex-direction:column;align-items:center;padding:22px 0 46px}
+body.still .wrap{padding:0;display:block}
+body.still .stage{width:390px;height:844px;transform:none}
+body.still .controls{display:none}
+body.still .stage .screen{box-shadow:none}
+.stage{position:relative;width:390px;height:844px;transform-origin:top center}
+.stage .screen{box-shadow:0 0 0 .5px rgba(58,52,42,.18),0 18px 46px -22px rgba(46,38,28,.45)}
+.controls{width:min(390px,calc(100vw - 28px));margin-top:18px;
+  background:#FBFAF6;border:.5px solid rgba(58,52,42,.22);padding:16px 18px 14px}
+.crow{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.crow:last-child{margin-bottom:0}
+.crow .k{font-size:9px;letter-spacing:.2em;color:rgba(58,52,42,.48);flex:none;width:34px}
+#time{flex:1;-webkit-appearance:none;appearance:none;height:22px;background:none;outline:none}
+#time::-webkit-slider-runnable-track{height:1px;background:rgba(58,52,42,.24)}
+#time::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;
+  background:#FBF7EE;border:.5px solid rgba(58,52,42,.6);margin-top:-5px}
+#time::-moz-range-track{height:1px;background:rgba(58,52,42,.24)}
+#time::-moz-range-thumb{width:11px;height:11px;border-radius:50%;background:#FBF7EE;
+  border:.5px solid rgba(58,52,42,.6)}
+#clock{width:44px;text-align:right;font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:13px;letter-spacing:.06em;color:rgba(58,52,42,.66);font-variant-numeric:tabular-nums}
+.qs{display:flex;gap:16px;margin:2px 0 14px;padding-left:44px}
+.qs b,.acts b{font-weight:300;font-size:10.5px;letter-spacing:.12em;color:rgba(58,52,42,.44);
+  cursor:pointer;padding:3px 0;border-bottom:.5px solid transparent;
+  -webkit-tap-highlight-color:transparent}
+.qs b:hover,.acts b:hover{color:rgba(58,52,42,.72)}
+.qs b.on{color:rgba(58,52,42,.86);border-bottom-color:rgba(58,52,42,.5)}
+.acts{display:flex;align-items:baseline;gap:20px;padding-left:44px}
+.acts b{color:rgba(58,52,42,.70)}
+.acts b:active{opacity:.5}
+.note{margin-left:auto;font-size:9px;letter-spacing:.08em;color:rgba(58,52,42,.40);text-align:right}
+.tip{margin-top:13px;padding-top:11px;border-top:.5px solid rgba(58,52,42,.12);
+  font-size:9px;line-height:1.8;letter-spacing:.06em;color:rgba(58,52,42,.44)}
