@@ -120,11 +120,11 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
 #paper{position:fixed;left:8.5%;right:8.5%;top:var(--tt,176px);z-index:2;
   pointer-events:none;height:var(--th,558px)}
 #paper[data-p=&quot;line&quot;]{background:repeating-linear-gradient(to bottom,
-  rgba(var(--ui),.13) 0 1px,transparent 1px 34px);background-position:0 33px}
+  rgba(var(--ui),.13) 0 1px,transparent 1px 31px);background-position:0 30px}
 #paper[data-p=&quot;grid&quot;]{background:
-  repeating-linear-gradient(to bottom,rgba(var(--ui),.11) 0 1px,transparent 1px 34px),
-  repeating-linear-gradient(to right,rgba(var(--ui),.05) 0 1px,transparent 1px 34px);
-  background-position:0 33px,0 0}
+  repeating-linear-gradient(to bottom,rgba(var(--ui),.11) 0 1px,transparent 1px 31px),
+  repeating-linear-gradient(to right,rgba(var(--ui),.05) 0 1px,transparent 1px 31px);
+  background-position:0 30px,0 0}
 #paper[data-p=&quot;quad&quot;]{display:none}
 
 /* 长卷：一天一条纸，往下读 */
@@ -132,18 +132,21 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   overflow-y:auto;overflow-x:hidden;scrollbar-width:none;outline:none;
   touch-action:pan-y;overscroll-behavior:contain}
 #sheet::-webkit-scrollbar{display:none}
-#flow{padding:0 0 34px}
+#flow{padding:0 0 31px}
 #flow.q{padding:0}
 
-/* 一段：只有字，段头的小时间不再显示，段间也不再画接缝 */
+/* 一段：段头一个小时间，段间一道极细的接缝 */
 .seg{position:relative;
   font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:400;
-  font-size:16px;line-height:34px;letter-spacing:.01em;color:rgba(var(--ui),.90)}
-.seg .tm{display:none}
-.seg .bd{min-height:34px;outline:none;white-space:pre-wrap;word-break:break-word;
+  font-size:16px;line-height:31px;letter-spacing:.01em;color:rgba(var(--ui),.90)}
+.seg .tm{height:31px;line-height:31px;
+  font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-size:9px;letter-spacing:.16em;
+  color:rgba(var(--ui),.44);user-select:none;-webkit-user-select:none}
+.seg .bd{min-height:31px;outline:none;white-space:pre-wrap;word-break:break-word;
   caret-color:rgba(var(--ui),.85);user-select:text;-webkit-user-select:text}
-/* 段与段之间空一行：像在纸上换一段，不画线 */
-.seg+.seg{margin-top:34px}
+/* 接缝：一张纸接到下一张，只有一条线，不是卡片 */
+.seg+.seg::before{content:&quot;&quot;;position:absolute;left:0;right:0;top:-1px;height:1px;
+  background:rgba(var(--ui),.26)}
 
 /* 四格：一页四格，每格一段 */
 .page{position:relative;height:var(--th,558px);display:grid;
@@ -158,14 +161,21 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
 .cell:nth-child(2n-1){padding-right:10px}
 .cell:nth-child(2n){padding-left:10px}
 .cell::-webkit-scrollbar{display:none}
-.cell .bd{min-height:34px}
+.cell .bd{min-height:31px}
 
 /* 日期：整页的轴 */
-#datewrap{position:fixed;left:8.5%;top:46px;height:12px;z-index:20;pointer-events:none;
+#datewrap{position:fixed;left:8.5%;right:8.5%;top:70px;height:46px;z-index:20;pointer-events:none;
   transition:opacity .18s linear}
 #clock{position:absolute;left:0;top:0;
-  font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:400;font-size:8.8px;line-height:1;
-  letter-spacing:.16em;color:rgba(var(--ui),.34);font-variant-numeric:lining-nums;transition:color .6s}
+  font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;font-weight:300;font-size:46px;line-height:1;
+  letter-spacing:.01em;color:rgba(var(--ui),.86);font-variant-numeric:lining-nums;transition:color .6s}
+#dside{position:absolute;right:0;bottom:2px;text-align:right}
+#dside b{display:block;font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;font-size:7.8px;
+  line-height:1;letter-spacing:.22em;text-indent:.22em;color:rgba(var(--ui),.46);transition:color .6s}
+#dside span{display:block;margin-top:6px;font-family:&quot;Cormorant Garamond&quot;,Georgia,serif;
+  font-weight:400;font-size:11px;line-height:1;letter-spacing:.12em;color:rgba(var(--ui),.50);transition:color .6s}
+#rule{position:fixed;left:8.5%;right:8.5%;top:148px;height:.5px;z-index:20;
+  background:rgba(var(--ui),.26);pointer-events:none;transition:background-color .6s,opacity .18s linear}
 
 .brand{position:fixed;right:14px;bottom:62px;z-index:20;writing-mode:vertical-rl;text-orientation:upright;
   font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;
@@ -205,9 +215,6 @@ html,body{height:100%;margin:0;overflow:hidden;-webkit-tap-highlight-color:trans
   user-select:none;-webkit-user-select:none;transition:color .3s ease}
 #prow b.ok{color:rgba(var(--ui),.80)}
 #prow b[hidden]{display:none}
-/* 没落笔的时候，底部只留 ＋ 与换纸；取消／记下落笔才出来 */
-#prow{opacity:0;pointer-events:none;transition:opacity .18s ease}
-body.editing #prow{opacity:1;pointer-events:auto}
 
 /* 摊开的四张纸：点哪张换哪张 */
 #ppop{position:fixed;left:8.5%;z-index:23;
@@ -228,8 +235,14 @@ body.editing #prow{opacity:1;pointer-events:auto}
   linear-gradient(to bottom,transparent calc(50% - .5px),rgba(58,52,42,.42) calc(50% - .5px),rgba(58,52,42,.42) calc(50% + .5px),transparent calc(50% + .5px))}
 #ppop u[data-on=&quot;1&quot;]{box-shadow:0 0 0 1px rgba(58,52,42,.70),0 2px 5px rgba(70,56,40,.10)}
 
-/* 键盘起来：日期与落款退场，只剩正文和底部那一行 */
-body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
+#hint{position:fixed;left:0;right:0;bottom:40px;z-index:20;text-align:center;
+  font-family:&quot;Noto Serif SC&quot;,Georgia,serif;font-weight:300;
+  font-size:9.4px;letter-spacing:.16em;color:rgba(var(--ui),var(--ub));
+  opacity:0;transition:opacity 1.1s ease,color .6s;pointer-events:none}
+#hint.on{opacity:1}
+
+/* 键盘起来：日期轴与页头退场，只剩正文和底部那一行 */
+body.kb #datewrap,body.kb #rule,body.kb .brand,body.kb #hint{opacity:0;pointer-events:none}
 &lt;/style&gt;
 &lt;/head&gt;
 &lt;body&gt;
@@ -241,7 +254,9 @@ body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
 
 &lt;div id=&quot;datewrap&quot;&gt;
   &lt;div id=&quot;clock&quot;&gt;&lt;/div&gt;
+  &lt;div id=&quot;dside&quot;&gt;&lt;b&gt;&lt;/b&gt;&lt;span&gt;&lt;/span&gt;&lt;/div&gt;
 &lt;/div&gt;
+&lt;div id=&quot;rule&quot;&gt;&lt;/div&gt;
 &lt;div class=&quot;brand&quot;&gt;叶隙&lt;/div&gt;
 &lt;div id=&quot;ppop&quot;&gt;&lt;/div&gt;
 &lt;div id=&quot;bar&quot;&gt;
@@ -249,6 +264,7 @@ body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
   &lt;div id=&quot;pch&quot; data-p=&quot;line&quot;&gt;&lt;i&gt;&lt;/i&gt;&lt;span&gt;换纸&lt;/span&gt;&lt;/div&gt;
   &lt;div id=&quot;prow&quot;&gt;&lt;b data-a=&quot;del&quot; hidden&gt;删&lt;/b&gt;&lt;b data-a=&quot;cancel&quot;&gt;取消&lt;/b&gt;&lt;b data-a=&quot;ok&quot; class=&quot;ok&quot;&gt;记下&lt;/b&gt;&lt;/div&gt;
 &lt;/div&gt;
+&lt;div id=&quot;hint&quot;&gt;点左下角的 ＋ 接着写&lt;/div&gt;
 &lt;script&gt;
 (function(){
   &#x27;use strict&#x27;;
@@ -256,11 +272,11 @@ body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
       paperEl=document.getElementById(&#x27;paper&#x27;), sheet=document.getElementById(&#x27;sheet&#x27;),
       flow=document.getElementById(&#x27;flow&#x27;), add=document.getElementById(&#x27;add&#x27;),
       pch=document.getElementById(&#x27;pch&#x27;), ppop=document.getElementById(&#x27;ppop&#x27;),
-      prow=document.getElementById(&#x27;prow&#x27;),
+      hint=document.getElementById(&#x27;hint&#x27;), prow=document.getElementById(&#x27;prow&#x27;),
       delBtn=prow.querySelector(&#x27;[data-a=&quot;del&quot;]&#x27;);
   var SK=&#x27;yejian_v3&#x27;, PAPERK=&#x27;yejian_paper_v1&#x27;;
   var PAPERS=[&#x27;plain&#x27;,&#x27;line&#x27;,&#x27;grid&#x27;,&#x27;quad&#x27;];
-  var LINE=34;
+  var LINE=31;
 
   /* ---------- 墙的颜色跟着一天走 ---------- */
   /* 一天里墙的样子：不是几张贴图，是一条连续的曲线。
@@ -500,6 +516,10 @@ body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
     paperEl.dataset.p=paper; pch.dataset.p=paper;
     Array.prototype.forEach.call(ppop.children,function(u){ u.dataset.on=(u.dataset.p===paper)?&#x27;1&#x27;:&#x27;0&#x27;; });
   }
+  function tintHint(){
+    var written=segs.some(function(s){ return s.v&amp;&amp;s.v.trim(); });
+    hint.classList.toggle(&#x27;on&#x27;,!written);
+  }
   function render(){
     var keep=sheet.scrollTop;
     flow.innerHTML=&#x27;&#x27;;
@@ -519,7 +539,7 @@ body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
     }else{
       segs.forEach(function(s){ flow.appendChild(mkSeg(s)); });
     }
-    paintPaper(); layout();
+    paintPaper(); tintHint(); layout();
     sheet.scrollTop=keep;
   }
   function toBottom(){
@@ -528,7 +548,6 @@ body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
   function actsUI(){
     var s=active;
     delBtn.hidden=!(s&amp;&amp;s.v&amp;&amp;s.v.trim());
-    document.body.classList.toggle(&#x27;editing&#x27;,!!s);
   }
 
   /* ---------- 一段：点着改、按删就删，删后接缝合上 ---------- */
@@ -545,7 +564,7 @@ body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
     if(!el.classList||!el.classList.contains(&#x27;bd&#x27;)) return;
     var s=segOf(el); if(!s) return;
     s.v=readTxt(el);
-    active=s; actsUI(); save(); keepCaret();
+    active=s; actsUI(); tintHint(); save(); keepCaret();
   });
   flow.addEventListener(&#x27;focusout&#x27;,function(e){
     var el=e.target;
@@ -674,7 +693,7 @@ body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
   }
   /* 正文的高度取整行，底边永远落在两行之间，不会切半行 */
   function layout(){
-    var top=(kbH&gt;40)?52:96;                 /* 键盘起来时，日期让出的地方给正文 */
+    var top=(kbH&gt;40)?52:176;                 /* 键盘起来时，页头让出的地方给正文 */
     var unit=(paper===&#x27;quad&#x27;)?LINE*2:LINE;    /* 四格按两行取整，一页正好四格 */
     var avail=innerHeight-kbH-top-44;
     var h=Math.max(unit,Math.floor(avail/unit)*unit);
@@ -748,7 +767,7 @@ body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
     curPath=null; pts=null; drawing=false;
   }
   window.addEventListener(&#x27;pointerdown&#x27;,function(e){
-    if(e.target&amp;&amp;e.target.closest&amp;&amp;e.target.closest(&#x27;#sheet,#bar,#ppop&#x27;)) return;
+    if(e.target&amp;&amp;e.target.closest&amp;&amp;e.target.closest(&#x27;#sheet,#bar,#ppop,#hint&#x27;)) return;
     ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(ptrs.size===1){
       sp={x:e.clientX,y:e.clientY}; moved=0;
@@ -817,10 +836,14 @@ body.kb #datewrap,body.kb .brand{opacity:0;pointer-events:none}
   }
 
   (function(){
-    var cl=document.getElementById(&#x27;clock&#x27;);
+    var cl=document.getElementById(&#x27;clock&#x27;),
+        ds=document.getElementById(&#x27;dside&#x27;).children,
+        WD=[&#x27;周日&#x27;,&#x27;周一&#x27;,&#x27;周二&#x27;,&#x27;周三&#x27;,&#x27;周四&#x27;,&#x27;周五&#x27;,&#x27;周六&#x27;];
     function tick(){ var d=new Date();
-      cl.textContent=two(d.getMonth()+1)+&#x27;.&#x27;+two(d.getDate()); }
-    tick(); setInterval(tick,60000);
+      cl.textContent=two(d.getMonth()+1)+&#x27;.&#x27;+two(d.getDate());
+      ds[0].textContent=WD[d.getDay()];
+      ds[1].textContent=two(d.getHours())+&#x27;:&#x27;+two(d.getMinutes()); }
+    tick(); setInterval(tick,15000);
   })();
 
   if(document.fonts&amp;&amp;document.fonts.ready){
