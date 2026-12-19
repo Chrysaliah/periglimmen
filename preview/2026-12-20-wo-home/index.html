@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>我：一面组件墙 · 叶隙</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{background:#FBFAF6;color:#222;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Noto Sans SC",sans-serif;
+  font-size:15px;line-height:1.85;-webkit-font-smoothing:antialiased}
+.wrap{max-width:1080px;margin:0 auto;padding:50px 26px 64px}
+.kicker{font-size:11px;letter-spacing:.22em;color:#8a8378;margin-bottom:16px}
+h1{font-family:"Noto Serif SC",Georgia,serif;font-weight:400;font-size:33px;line-height:1.35;
+  margin:0 0 16px;color:#1d1b18}
+.lead{max-width:720px;color:#3a3733;margin:0 0 8px;font-size:14.5px}
+.lead b{font-weight:600;color:#222}
+.top{display:grid;grid-template-columns:390px 1fr;gap:44px;align-items:start;margin-top:30px}
+.shot{width:390px;max-width:100%;border:.5px solid rgba(34,34,34,.2);background:#F6F0E4}
+.shot img{display:block;width:100%;height:auto}
+.cap{margin:7px 0 0;font-size:10.5px;letter-spacing:.08em;color:#8a8378;display:flex;
+  justify-content:space-between;gap:10px}
+.cap a{color:#222;text-decoration:none;border-bottom:.5px solid rgba(34,34,34,.4)}
+.cap a:hover{opacity:.6}
+.go{display:inline-block;margin:18px 0 0;font-size:13px;color:#222;text-decoration:none;
+  border-bottom:1px solid #222;padding-bottom:2px}
+.go:hover{opacity:.6}
+.list{margin:0;padding:0;list-style:none;border-top:1px solid rgba(34,34,34,.5)}
+.list li{display:grid;grid-template-columns:88px 1fr;gap:14px;padding:10px 0;
+  border-bottom:1px solid rgba(34,34,34,.14);font-size:12.5px;line-height:1.8;color:#4a4640}
+.list b{font-weight:600;color:#222;font-size:12.5px}
+.list span{color:#55504a}
+.note{margin:34px 0 0;padding-top:20px;border-top:1px solid rgba(34,34,34,.2);
+  display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.note section{border-top:1px solid rgba(34,34,34,.5);padding-top:12px}
+.note h2{font-size:13px;font-weight:600;margin:0 0 6px;letter-spacing:.03em}
+.note p{margin:0;font-size:12.5px;line-height:1.9;color:#4a4640}
+.foot{margin-top:34px;padding-top:14px;border-top:1px solid rgba(34,34,34,.2);
+  font-size:11px;letter-spacing:.1em;color:#8a8378}
+@media (max-width:860px){
+  .wrap{padding:30px 18px 46px}
+  h1{font-size:25px}
+  .top{grid-template-columns:1fr;gap:24px}
+  .shot{width:100%}
+  .note{grid-template-columns:1fr;gap:18px}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="kicker">我 · 主页 · 2026-12-20</div>
+  <h1>一面组件墙，也是一页报表</h1>
+  <p class="lead">八块，都在一页纸上：今天占一整条，其余两列排下来，备份收在纸脚。每块只给一个主数字、一条小线或几个点；<b>点任意一块</b>，纸从下面抽上来，告诉你点进去会是什么。</p>
+  <p class="lead">除了「今天」的一点朱红，整页只有墨色深浅。没有圆角卡片，没有彩色图表，格子线就是纸上的线。</p>
+
+  <div class="top">
+    <div>
+      <div class="shot"><img src="home.png" alt="我：组件墙 390×844"></div>
+      <p class="cap"><span>390 × 844 · 真渲染</span><a href="home.html" target="_blank" rel="noopener">单独打开</a></p>
+      <a class="go" href="home.html" target="_blank" rel="noopener">打开可点的版本 →</a>
+    </div>
+
+    <ul class="list">
+      <li><b>今天</b><span>3 段、45 分、186 元；一条 24 小时线，标了四个时间点，最后一个是刚才。<br>点进去：今天这一页，按时间排开的每段话、每次专注、每一笔。</span></li>
+      <li><b>这个月</b><span>17 天、6,240 字；一行 31 个刻度，记过的日子深一点。<br>点进去：一整月的日历，哪天写了、写了多少。</span></li>
+      <li><b>专注</b><span>本周 11 时 20 分，连着 6 天；七根细条是周一到周日。<br>点进去：每一次专注，哪天、多久、当时在做什么。</span></li>
+      <li><b>贝</b><span>本月 1,860 元，比上月少 240；一条分类占比，只有墨色深浅。<br>点进去：这个月的每一笔，可以按类看。</span></li>
+      <li><b>习惯</b><span>四条常驻，今天完成三条；四个点里空着的那个是早睡。<br>点进去：每条习惯这一周的格子，和最长连着几天。</span></li>
+      <li><b>计划完成度</b><span>18 块完成 12 块，67%；一个细圈，里面写着 12/18。<br>点进去：日历本身，哪几块做完了、哪几块还空着。</span></li>
+      <li><b>整本</b><span>18,400 字，271 天，从三月开始；十二根小条是十二个月。<br>点进去：十二个月叠在一起，像现在这页一样，一张一张翻。</span></li>
+      <li><b>备份</b><span>收在纸脚，写着上次备份是 12.19。<br>点进去：导出一份带到别处，或者从文件里把整本接回来。</span></li>
+    </ul>
+  </div>
+
+  <div class="note">
+    <section>
+      <h2>为什么是墙，不是卡片</h2>
+      <p>格子线是纸上的细线，不是八个盒子；没有圆角、没有投影、没有彩色描边。大小只按重要性分：今天一条，其余各占半行。</p>
+    </section>
+    <section>
+      <h2>为什么不像仪表盘</h2>
+      <p>每块只有一个主数字和一条小记号，没有刻度、没有图例、没有第二种颜色。细看要进到里面；这一页只回答「大概怎么样」。</p>
+    </section>
+    <section>
+      <h2>为什么只有今天有颜色</h2>
+      <p>朱红只出现在「今天」和那条时间线的当前时刻。别的块用墨色深浅就够；颜色一多，这页就从本子变成报表了。</p>
+    </section>
+  </div>
+
+  <div class="foot">叶隙 Periglimmen · 「我」页组件墙 · 未动产品代码</div>
+</div>
+</body>
+</html>

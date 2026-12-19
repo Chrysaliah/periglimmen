@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no,maximum-scale=1">
+<title>我 · 组件墙</title>
+<link rel="stylesheet" href="../../assets/fonts.css">
+<style>
+*{box-sizing:border-box}
+html,body{width:390px;height:844px;margin:0;overflow:hidden;background:#F6F0E4}
+body{font-family:"Noto Serif SC",Georgia,serif;color:rgba(58,52,42,.9);
+  -webkit-font-smoothing:antialiased;-webkit-tap-highlight-color:transparent;user-select:none}
+.wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:#F6F0E4}
+.wall::before{content:"";position:absolute;inset:0;
+  background:url("../../assets/paper.webp") center/cover no-repeat;opacity:.32}
+.wall::after{content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+.page{position:absolute;inset:0 0 58px 0;z-index:1}
+
+/* 页眉 */
+.head{position:absolute;left:33px;right:33px;top:25px;display:flex;align-items:baseline;
+  justify-content:space-between}
+.head b{font-weight:300;font-size:12px;letter-spacing:.32em;text-indent:.32em;color:rgba(58,52,42,.60)}
+.head span{font-family:"Cormorant Garamond",Georgia,serif;font-size:9.5px;letter-spacing:.12em;
+  color:rgba(58,52,42,.50)}
+.head span i{font-style:normal;font-family:"Noto Serif SC",Georgia,serif;font-size:8px;
+  letter-spacing:.14em;margin-left:3px;color:rgba(58,52,42,.42)}
+.rule{position:absolute;left:33px;right:33px;top:55px;height:.5px;background:rgba(58,52,42,.18)}
+
+/* 一格：只有纸上的线，没有卡片 */
+.cell{position:absolute;padding:14px 14px 11px;cursor:pointer;
+  transition:background .16s ease}
+.cell:active{background:rgba(58,52,42,.026)}
+.cell.hb{border-bottom:.5px solid rgba(58,52,42,.12)}
+.lab{font-size:9px;font-weight:300;letter-spacing:.18em;text-indent:.18em;color:rgba(58,52,42,.58);
+  line-height:1;white-space:nowrap}
+.lab .dot{display:inline-block;width:3px;height:3px;border-radius:50%;
+  background:rgba(150,72,56,.86);margin-right:6px;vertical-align:1px}
+.big{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:29px;line-height:1;
+  letter-spacing:0;color:rgba(46,42,34,.9);font-variant-numeric:lining-nums;margin-top:10px;white-space:nowrap}
+.big em{font-style:normal;font-family:"Noto Serif SC",Georgia,serif;font-size:9.5px;font-weight:300;
+  letter-spacing:.1em;color:rgba(58,52,42,.46);margin-left:3px}
+.sub{margin-top:6px;font-size:8.2px;font-weight:300;letter-spacing:.09em;color:rgba(58,52,42,.48);
+  line-height:1.5;white-space:nowrap}
+
+/* 今天：一整条 */
+.today{left:33px;right:33px;top:64px;height:168px}
+.metrics{display:flex;gap:31px;margin-top:13px}
+.metrics .m{min-width:64px}
+.metrics .m b{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:31px;line-height:1;
+  color:rgba(46,42,34,.9);font-variant-numeric:lining-nums}
+.metrics .m i{font-style:normal;font-family:"Noto Serif SC",Georgia,serif;font-size:9.5px;font-weight:300;
+  color:rgba(58,52,42,.52);margin-left:3px}
+.metrics .m span{display:block;margin-top:5px;font-size:8px;letter-spacing:.14em;
+  color:rgba(58,52,42,.46)}
+.tline{position:absolute;left:14px;right:14px;bottom:18px;height:10px}
+.tline .base{position:absolute;left:0;right:0;bottom:2px;height:.5px;background:rgba(58,52,42,.16)}
+.tline i{position:absolute;bottom:2px;width:1px;height:5px;background:rgba(58,52,42,.40)}
+.tline i.now{height:9px;background:rgba(150,72,56,.86)}
+.tline i::after{content:attr(data-t);position:absolute;left:50%;bottom:11px;transform:translateX(-50%);
+  font-family:"Cormorant Garamond",Georgia,serif;font-size:6.8px;letter-spacing:0;
+  color:rgba(58,52,42,.36);white-space:nowrap}
+.tline i.now::after{color:rgba(150,72,56,.82)}
+
+.note{position:absolute;left:14px;font-size:7px;letter-spacing:.05em;color:rgba(58,52,42,.40);
+  white-space:nowrap;line-height:1}
+
+/* 这个月：一行 31 天 */
+.month{left:33px;top:232px;width:162px;height:160px}
+.ticks{position:absolute;left:14px;right:14px;bottom:16px;display:flex;gap:2.2px;align-items:flex-end}
+.ticks i{flex:1;height:7px;background:rgba(58,52,42,.12)}
+.ticks i.on{background:rgba(58,52,42,.52)}
+.ticks i.today{height:10px;background:rgba(58,52,42,.78)}
+
+/* 专注：七根细条 */
+.focus{left:195px;top:232px;width:162px;height:160px}
+.bars{position:absolute;left:14px;right:14px;bottom:28px;height:42px;
+  display:flex;align-items:flex-end;gap:5px}
+.bars i{flex:1;background:rgba(58,52,42,.38)}
+.bars i.zero{background:rgba(58,52,42,.10)}
+.bars i.now{background:rgba(58,52,42,.68)}
+.days{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:5px}
+.days b{flex:1;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;
+  font-size:7px;color:rgba(58,52,42,.36)}
+
+/* 贝 */
+.bei{left:33px;top:392px;width:162px;height:160px}
+.share{position:absolute;left:14px;right:14px;bottom:39px;height:2px;display:flex;gap:1.5px}
+.share i{height:100%}
+.legend{position:absolute;left:14px;right:14px;bottom:14px;font-size:7.2px;line-height:1.7;
+  letter-spacing:.05em;color:rgba(58,52,42,.44);white-space:nowrap}
+
+/* 习惯 */
+.habit{left:195px;top:392px;width:162px;height:160px}
+.hrow{position:absolute;left:14px;right:14px;bottom:14px;display:flex;gap:8px}
+.hrow .h{flex:1}
+.hrow .h i{display:block;width:5px;height:5px;border-radius:50%;background:rgba(58,52,42,.12);
+  margin-bottom:6px}
+.hrow .h.on i{background:rgba(58,52,42,.60)}
+.hrow .h span{display:block;font-size:7.2px;letter-spacing:.03em;color:rgba(58,52,42,.44);
+  white-space:nowrap}
+.hrow .h.on span{color:rgba(58,52,42,.60)}
+
+/* 计划完成度 */
+.plan{left:33px;top:552px;width:162px;height:160px}
+.ring{position:absolute;right:13px;top:48px;width:44px;height:44px}
+.ring svg{display:block;width:44px;height:44px}
+.ring b{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:7.5px;
+  letter-spacing:.02em;color:rgba(58,52,42,.56)}
+
+/* 整本 */
+.book{left:195px;top:552px;width:162px;height:160px}
+.ybar{position:absolute;left:14px;right:14px;bottom:15px;height:22px;display:flex;
+  align-items:flex-end;gap:3.4px}
+.ybar i{flex:1;background:rgba(58,52,42,.26)}
+.ybar i.now{background:rgba(58,52,42,.64)}
+
+/* 备份 */
+.bak{position:absolute;left:33px;right:33px;top:712px;height:56px;display:flex;align-items:center;
+  cursor:pointer}
+.bak b{font-weight:300;font-size:10px;letter-spacing:.14em;color:rgba(58,52,42,.72)}
+.bak span{margin-left:auto;font-size:8px;letter-spacing:.08em;color:rgba(58,52,42,.42)}
+.bak u{text-decoration:none;margin-left:9px;font-size:11px;color:rgba(58,52,42,.46)}
+
+/* 底部五入口：全站框架 */
+.nav{position:absolute;left:0;right:0;bottom:0;height:58px;z-index:9;
+  display:flex;align-items:center;justify-content:center;gap:44px}
+.nav b{display:flex;align-items:center;justify-content:center;width:30px;height:30px;
+  color:rgba(58,52,42,.42)}
+.nav b.on{color:rgba(58,52,42,.90)}
+.nav svg{width:23px;height:23px;display:block}
+
+/* 点一格：纸从下面抽上来，示意点进去是什么 */
+.veil{position:fixed;inset:0;z-index:40;background:rgba(32,28,22,.16);opacity:0;pointer-events:none;
+  transition:opacity .2s ease}
+.veil.on{opacity:1;pointer-events:auto}
+.panel{position:fixed;left:0;right:0;bottom:0;z-index:41;background:#F6F0E4;overflow:hidden;
+  border-top:.5px solid rgba(58,52,42,.34);padding:19px 33px 28px;
+  transform:translateY(102%);transition:transform .22s cubic-bezier(.3,.8,.2,1)}
+.panel::before{content:"";position:absolute;inset:0;background:url("../../assets/paper.webp") center/cover no-repeat;
+  opacity:.32;pointer-events:none}
+.panel>*{position:relative}
+.panel.on{transform:translateY(0)}
+.panel .pt{font-size:11px;letter-spacing:.12em;color:rgba(58,52,42,.82)}
+.panel .pd{margin:7px 0 0;font-size:9.5px;line-height:1.9;letter-spacing:.04em;color:rgba(58,52,42,.52)}
+.panel .px{margin-top:13px;font-size:9px;letter-spacing:.14em;color:rgba(58,52,42,.40);cursor:pointer}
+</style>
+</head>
+<body>
+<div class="wall"></div>
+<div class="page">
+  <div class="head"><b>我</b><span>12.20 <i>第 354 天</i></span></div>
+  <div class="rule"></div>
+
+  <div class="cell today hb" data-t="今天" data-d="今天写下的三段、专注的四十五分钟、花出去的一百八十六元。点进去是今天这一页：每段话、每次专注、每一笔，按时间排开。">
+    <div class="lab"><span class="dot"></span>今天</div>
+    <div class="metrics">
+      <div class="m"><b>3</b><i>段</i><span>写</span></div>
+      <div class="m"><b>45</b><i>分</i><span>专注</span></div>
+      <div class="m"><b>186</b><i>元</i><span>花</span></div>
+    </div>
+    <div class="tline">
+      <span class="base"></span>
+      <i style="left:34.6%" data-t="08:20"></i>
+      <i style="left:50.4%" data-t="12:05"></i>
+      <i style="left:76.2%" data-t="18:20"></i>
+      <i class="now" style="left:88.3%" data-t="21:10"></i>
+    </div>
+  </div>
+
+  <div class="cell month hb" data-t="这个月" data-d="十二月记了十七天、六千二百四十字。点进去是一整月的日历，哪天写了、写了多少，一眼看到。" style="border-right:.5px solid rgba(58,52,42,.12)">
+    <div class="lab">这个月</div>
+    <div class="big">17<em>天</em></div>
+    <div class="sub">6,240 字</div>
+    <div class="note" style="bottom:42px">最厚的一天 12.13</div>
+    <div class="ticks" id="ticks"></div>
+  </div>
+
+  <div class="cell focus hb" data-t="专注 · 这周" data-d="本周十一小时二十分，连着六天。点进去是每一次专注：哪天、多久、当时在做什么。">
+    <div class="lab">专注 · 这周</div>
+    <div class="big">11<em>时</em>20</div>
+    <div class="sub">连续 6 天</div>
+    <div class="bars" id="bars"></div>
+    <div class="days"><b>一</b><b>二</b><b>三</b><b>四</b><b>五</b><b>六</b><b>日</b></div>
+  </div>
+
+  <div class="cell bei hb" data-t="贝 · 这个月" data-d="十二月花了一千八百六十元，比上月少二百四十。点进去是这个月的每一笔和分类占比，可以按类看。" style="border-right:.5px solid rgba(58,52,42,.12)">
+    <div class="lab">贝 · 这个月</div>
+    <div class="big">¥1,860</div>
+    <div class="sub">比上月少 240</div>
+    <div class="note" style="bottom:50px">最大一笔 房租 900</div>
+    <div class="share">
+      <i style="width:42%;background:rgba(58,52,42,.54)"></i>
+      <i style="width:28%;background:rgba(58,52,42,.38)"></i>
+      <i style="width:18%;background:rgba(58,52,42,.24)"></i>
+      <i style="width:12%;background:rgba(58,52,42,.12)"></i>
+    </div>
+    <div class="legend">吃饭 42 · 日用 28<br>出行 18 · 其他 12</div>
+  </div>
+
+  <div class="cell habit hb" data-t="习惯" data-d="四条常驻：早起、读书、走路、早睡。今天完成了三条。点进去是每条习惯这一周的格子，和最长连着几天。">
+    <div class="lab">习惯</div>
+    <div class="big">4<em>条</em></div>
+    <div class="sub">今天 3 / 4</div>
+    <div class="note" style="bottom:46px">早起连着 12 天</div>
+    <div class="hrow">
+      <div class="h on"><i></i><span>早起</span></div>
+      <div class="h on"><i></i><span>读书</span></div>
+      <div class="h on"><i></i><span>走路</span></div>
+      <div class="h"><i></i><span>早睡</span></div>
+    </div>
+  </div>
+
+  <div class="cell plan hb" data-t="计划完成度" data-d="这个月日历上排了十八块，完成了十二块。点进去是日历本身：哪几块做完了、哪几块还空着。" style="border-right:.5px solid rgba(58,52,42,.12)">
+    <div class="lab">计划完成度</div>
+    <div class="big">67<em>%</em></div>
+    <div class="sub">12 / 18 块</div>
+    <div class="note" style="bottom:14px">还剩 6 块</div>
+    <div class="ring">
+      <svg viewBox="0 0 44 44">
+        <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(58,52,42,.12)" stroke-width="1"/>
+        <circle cx="22" cy="22" r="19" fill="none" stroke="rgba(58,52,42,.60)" stroke-width="1"
+          stroke-dasharray="79.9 39.5" stroke-linecap="butt" transform="rotate(-90 22 22)"/>
+      </svg>
+      <b>12/18</b>
+    </div>
+  </div>
+
+  <div class="cell book hb" data-t="整本" data-d="整本一万八千四百字，写了二百七十一天，从三月十二日开始。点进去是十二个月叠在一起的样子，像现在这页一样，一张一张翻。">
+    <div class="lab">整本</div>
+    <div class="big">18,400<em>字</em></div>
+    <div class="sub">271 天 · 从三月开始</div>
+    <div class="note" style="bottom:44px">第一页 3.12</div>
+    <div class="ybar" id="ybar"></div>
+  </div>
+
+  <div class="bak" data-t="收好本子" data-d="备份与恢复：导出一份带到别处，或者从文件里把整本接回来。上次备份是十二月十九日。">
+    <b>收好本子</b><span>上次备份 12.19</span><u>→</u>
+  </div>
+</div>
+
+<div class="nav">
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M4.6 4.4h11.2l4.6 4.6v10.6H4.6z"/><path d="M15.8 4.4V9h4.6"/><path d="M8 12h6.4M8 15.6h4.2"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><rect x="4.2" y="5.6" width="15.6" height="14" rx="1.6"/><path d="M4.2 10.2h15.6"/><path d="M8.6 3.6v3.4M15.4 3.6v3.4"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12.2" r="8"/><path d="M12 7.6v4.9l3.4 2.1"/></svg></b>
+  <b><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M3.2 12.2c2.2 1.5 5.2 2.2 8.8 2.2s6.6-.7 8.8-2.2"/><path d="M3.2 12.2c0 3.9 3.9 6.9 8.8 6.9s8.8-3 8.8-6.9"/><path d="M7.4 14.3c0-2.8 1.7-5 4.6-5s4.6 2.2 4.6 5"/></svg></b>
+  <b class="on"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="7.9" r="3.9"/><path d="M5.2 20.6c0-3.8 3-6.2 6.8-6.2s6.8 2.4 6.8 6.2"/></svg></b>
+</div>
+
+<div class="veil" id="veil"></div>
+<div class="panel" id="panel">
+  <div class="pt" id="pt"></div>
+  <p class="pd" id="pd"></p>
+  <div class="px" id="px">知道了</div>
+</div>
+
+<script>
+(function(){
+  /* 这个月的十七天：1–20 里点亮的那些 */
+  var on={1:1,2:1,3:1,4:1,5:1,7:1,8:1,9:1,10:1,11:1,13:1,14:1,15:1,16:1,18:1,19:1,20:1};
+  var t=document.getElementById('ticks'),html='';
+  for(var d=1;d<=31;d++){
+    html+='<i class="'+(d===20?'today':(on[d]?'on':''))+'"></i>';
+  }
+  t.innerHTML=html;
+
+  var vals=[26,20,31,17,23,37,40];
+  var b=document.getElementById('bars');
+  b.innerHTML=vals.map(function(v,i){
+    return '<i style="height:'+v+'px" class="'+(i===6?'now':'')+'"></i>';
+  }).join('');
+
+  var ys=[4,6,5,8,7,9,8,10,9,12,11,18];
+  document.getElementById('ybar').innerHTML=ys.map(function(v,i){
+    return '<i style="height:'+v+'px;background:rgba(58,52,42,'+(i===11?.64:(.22+i*.025)).toFixed(3)+')" class="'+(i===11?'now':'')+'"></i>';
+  }).join('');
+
+  var panel=document.getElementById('panel'),veil=document.getElementById('veil'),
+      pt=document.getElementById('pt'),pd=document.getElementById('pd');
+  function open(t,d){
+    pt.textContent=t;pd.textContent=d;
+    panel.classList.add('on');veil.classList.add('on');
+  }
+  function close(){
+    panel.classList.remove('on');veil.classList.remove('on');
+  }
+  [].forEach.call(document.querySelectorAll('.cell,.bak'),function(el){
+    el.addEventListener('click',function(e){
+      e.stopPropagation();
+      open(el.getAttribute('data-t'),el.getAttribute('data-d'));
+    });
+  });
+  veil.addEventListener('click',close);
+  document.getElementById('px').addEventListener('click',close);
+})();
+</script>
+</body>
+</html>
