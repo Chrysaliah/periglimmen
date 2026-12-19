@@ -9,62 +9,81 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{
-  background:#F6F0E4;
-  font-family:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
-  color:#2F3129;overflow:hidden;-webkit-tap-highlight-color:transparent;
+  background:transparent;
+  font-family:"Noto Serif SC",Georgia,serif;color:rgba(58,52,42,.90);
+  overflow:hidden;-webkit-tap-highlight-color:transparent;
+  -webkit-user-select:none;user-select:none;
 }
-/* 一整张纸：一色，一道静态边影 */
-.wall{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:#F6F0E4 url("assets/paper.webp") center/cover no-repeat}
-.wall::after{content:"";position:absolute;inset:0;pointer-events:none;
-  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
-.viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.holder{margin:auto;flex:none;position:relative}
-.sheet{position:relative;width:min(92vw,420px);aspect-ratio:.68;transform:scale(var(--pk,1));transform-origin:0 0;
-  background-color:transparent;overflow:hidden;
-  user-select:none;-webkit-user-select:none}
+/* 纸由外层那一张铺到屏幕最底；这里只占位置，不再铺第二份纸纹 */
+.wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent}
+.page{position:absolute;inset:0;z-index:1}
 
-.geo{position:absolute;left:8.5%;top:5.6%;z-index:7;
-  font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.6px;
-  letter-spacing:.16em;color:rgba(58,52,42,.60)}
-/* 一叠缩小的纸：一年十二张，摊在桌上 */
-.stack{position:absolute;left:8.5%;right:8.5%;top:11%;bottom:14%;z-index:5;
-  display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(3,auto);
-  column-gap:3.6%;row-gap:5.2%;align-content:center}
-.leaf{position:relative;aspect-ratio:.70;
-  background:rgba(252,247,238,.34);
-  box-shadow:0 0 0 .5px rgba(120,100,70,.07), 0 1px 1.6px rgba(60,48,36,.06), 0 2px 5px rgba(60,48,36,.035);
-  border-radius:1.4px;
-  transform:rotate(var(--rot,0deg)) translateY(var(--dy,0));
-  transition:transform .18s cubic-bezier(.3,.7,.3,1),box-shadow .18s;
-  cursor:pointer}
-.leaf.now{background:rgba(255,252,242,.56);
-  box-shadow:0 0 0 .6px rgba(120,100,70,.13), 0 1px 2.4px rgba(60,48,36,.09), 0 3px 7px rgba(60,48,36,.05)}
-.leaf.push{transform:rotate(0deg) scale(1.06);
-  box-shadow:0 0 0 .7px rgba(120,100,70,.18), 0 3px 10px rgba(60,48,36,.14)}
-.lgrid{position:absolute;inset:9% 9.5% 8.5% 9.5%;
-  display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);
-  gap:1.5px}
-.d{position:relative;border-radius:.9px;background:transparent}
-.d.off{background:transparent}
-.d.blank{background:transparent}
-.d.has{width:84%;aspect-ratio:1;place-self:center;border-radius:1.2px}
-.d.today{box-shadow:0 0 0 .9px rgba(66,54,38,.62)}
+.head{position:absolute;left:8.5%;right:8.5%;top:3.4%;display:flex;align-items:baseline}
+.head span{font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;font-size:8.4px;
+  letter-spacing:.14em;color:rgba(58,52,42,.40)}
 
-/* 月份的小字，压在纸片下沿外一点点，像写在纸背上 */
-.ltag{position:absolute;left:0;right:0;bottom:-11px;text-align:center;
-  font-family:"Cormorant Garamond",Georgia,serif;font-size:7.4px;letter-spacing:.1em;
-  color:rgba(58,52,42,.58);line-height:1;pointer-events:none}
-/* 最厚的一月：月份数字下面一道极短横线 */
-.leaf.thick .ltag::after{content:"";position:absolute;left:50%;margin-left:-3px;top:calc(100% + 2px);
-  width:6px;height:1px;background:rgba(58,52,42,.55)}
+/* 一格：只有纸上的线，没有框、没有圆角、没有底色；点它才进那一页 */
+.cell{position:absolute;padding:15px 15px 12px;display:flex;flex-direction:column;cursor:pointer}
+.cell.hb{border-bottom:.5px solid rgba(58,52,42,.11)}
+.cell.vr{border-right:.5px solid rgba(58,52,42,.11)}
+.lab{font-size:8.2px;font-weight:300;letter-spacing:.18em;color:rgba(58,52,42,.52)}
+.big{font-family:"Cormorant Garamond",Georgia,serif;font-weight:300;font-size:27px;line-height:1;
+  letter-spacing:.01em;color:rgba(46,42,34,.90);font-variant-numeric:lining-nums;margin-top:9px}
+.big em{font-style:normal;font-size:12px;opacity:.5;margin-left:1px}
+.big.cn{font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:16px;letter-spacing:.1em}
+.sub{margin-top:5px;font-size:7.8px;font-weight:300;letter-spacing:.1em;color:rgba(58,52,42,.46);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
+/* 今天：一整条，左边一个数，右边今天落下的几笔 */
+.today{left:8.5%;right:8.5%;top:7.4%;height:22.6%;flex-direction:row;align-items:center;gap:22px}
+.today .l{width:104px;flex:none;display:flex;flex-direction:column}
+.today .r{flex:1;min-width:0;padding-top:2px}
+.today .r p{margin:0 0 10px;display:flex;align-items:baseline;gap:7px;
+  font-size:8px;font-weight:300;letter-spacing:.06em;color:rgba(58,52,42,.70)}
+.today .r p i{font-family:"Cormorant Garamond",Georgia,serif;font-style:normal;font-size:8.4px;
+  letter-spacing:.04em;color:rgba(58,52,42,.40);width:28px;flex:none}
+.today .r p span{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today .r p.off{color:rgba(58,52,42,.30)}
+.today .r p:not(.off)::before{content:"";width:3px;height:3px;border-radius:50%;
+  background:rgba(58,52,42,.50);flex:none}
+
+/* 专注：占两格高，一周的柱子，一个月的线 */
+.focus{left:8.5%;top:30%;width:41.6%;height:38.2%}
+.focus .big{font-size:30px;margin-top:11px}
+.focus .bars{display:flex;align-items:flex-end;gap:6px;height:70px;margin-top:18px}
+.focus .bars span{flex:1;background:rgba(58,52,42,.42)}
+.focus .bars span.zero{background:rgba(58,52,42,.12)}
+.focus .days{display:flex;gap:6px;margin-top:7px}
+.focus .days b{flex:1;text-align:center;font-family:"Cormorant Garamond",Georgia,serif;
+  font-size:7px;font-weight:400;color:rgba(58,52,42,.36)}
+.focus .month{margin-top:auto}
+.focus .month .sub{margin:0 0 6px}
+svg.spark{display:block;width:100%;height:30px}
+.focus .month svg{display:block;width:100%;height:30px}
+
+/* 连着写：一排小点，看这二十天 */
+.streak{left:50%;top:30%;right:8.5%;height:19.1%}
+.streak .dots{display:flex;gap:3px;margin-top:12px}
+.streak .dots i{width:3px;height:3px;border-radius:50%;background:rgba(58,52,42,.14)}
+.streak .dots i.on{background:rgba(58,52,42,.60)}
+.streak .row{display:flex;align-items:center;gap:8px;margin-top:10px}
+.streak .row span{font-size:7.8px;font-weight:300;letter-spacing:.1em;color:rgba(58,52,42,.46)}
+.streak .row b{margin-left:auto;font-family:"Cormorant Garamond",Georgia,serif;font-weight:400;
+  font-size:9.6px;color:rgba(58,52,42,.56)}
+
+/* 贝：这月花了多少，走到预算的哪儿 */
+.bei{left:50%;top:49.1%;right:8.5%;height:19.1%}
+.bei .bar{height:2px;background:rgba(58,52,42,.10);margin-top:auto;margin-bottom:5px}
+.bei .bar i{display:block;height:100%;background:rgba(58,52,42,.56)}
+
+/* 笺与整本：一个数，一条线 */
+.jian{left:8.5%;top:68.2%;width:41.6%;height:17%}
+.all{left:50%;top:68.2%;right:8.5%;height:17%}
+
+/* 纸脚：备份入口与落款，位置、字号、颜色都照旧 */
 .mnote{position:absolute;left:8.5%;bottom:2.2%;z-index:8;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:8.4px;letter-spacing:.1em;
   color:rgba(58,52,42,.62);white-space:nowrap}
-.mnote .wcnt{color:rgba(58,52,42,.46)}
-
-/* 备份入口与落款：位置、字号、颜色都照旧 */
 .bnote{position:absolute;right:8.5%;bottom:7.4%;z-index:8;line-height:1;cursor:pointer;
   font-family:"Noto Serif SC",Georgia,serif;font-weight:300;font-size:7.6px;letter-spacing:.1em;
   color:rgba(58,52,42,.52);white-space:nowrap;-webkit-tap-highlight-color:transparent}
@@ -76,22 +95,76 @@ body{
 </head>
 <body>
 <div class="wall" aria-hidden="true"></div>
-<div class="viewport">
- <div class="holder">
-  <div class="sheet" id="sheet">
-    <div class="geo" id="geo">N 26°48′ · E 112°07′</div>
-    <div class="stack" id="stack"></div>
-    <div class="mnote" id="mnote"><span id="mnoteBase"></span><span class="wcnt" id="wcnt"></span></div>
-    <div class="bnote" id="bnote">备份</div>
-    <div class="sign">叶隙 Periglimmen</div>
+<div class="page">
+  <div class="head"><span id="hym"></span></div>
+
+  <div class="cell today hb" id="cToday">
+    <div class="l">
+      <div class="lab">今天</div>
+      <div class="big" id="tBig">0<em>字</em></div>
+      <div class="sub" id="tSub"></div>
+    </div>
+    <div class="r" id="tList"></div>
   </div>
- </div>
+
+  <div class="cell focus vr hb" id="cFocus">
+    <div class="lab">专注 · 这周</div>
+    <div class="big" id="fBig">0<em>分</em></div>
+    <div class="sub" id="fSub"></div>
+    <div class="bars" id="fBars"></div>
+    <div class="days"><b>一</b><b>二</b><b>三</b><b>四</b><b>五</b><b>六</b><b>日</b></div>
+    <div class="month">
+      <div class="sub">这一个月</div>
+      <svg id="fMonth" viewBox="0 0 120 34" preserveAspectRatio="none">
+        <polyline fill="none" stroke="rgba(58,52,42,.40)" stroke-width=".7"/>
+        <circle r="1.3" fill="rgba(58,52,42,.55)"/>
+      </svg>
+    </div>
+  </div>
+
+  <div class="cell streak hb" id="cStreak">
+    <div class="lab">连着写</div>
+    <div class="big cn" id="sBig">还没连着</div>
+    <div class="dots" id="sDots"></div>
+    <div class="row"><span>这二十天</span><b id="sRow">0 / 20</b></div>
+  </div>
+
+  <div class="cell bei hb" id="cBei">
+    <div class="lab">贝 · 这月</div>
+    <div class="big" id="bBig">0<em>元</em></div>
+    <div class="sub" id="bSub"></div>
+    <div class="bar"><i id="bBar" style="width:0"></i></div>
+  </div>
+
+  <div class="cell jian vr" id="cJian">
+    <div class="lab">笺 · 这月</div>
+    <div class="big" id="jBig">0<em>段</em></div>
+    <div class="sub" id="jSub"></div>
+    <svg class="spark" id="jSpark" viewBox="0 0 120 34" preserveAspectRatio="none">
+      <polyline fill="none" stroke="rgba(58,52,42,.40)" stroke-width=".7"/>
+      <circle r="1.3" fill="rgba(58,52,42,.55)"/>
+    </svg>
+  </div>
+
+  <div class="cell all" id="cAll">
+    <div class="lab">整本</div>
+    <div class="big" id="aBig">0<em>字</em></div>
+    <div class="sub" id="aSub"></div>
+    <svg class="spark" id="aSpark" viewBox="0 0 120 34" preserveAspectRatio="none">
+      <polyline fill="none" stroke="rgba(58,52,42,.40)" stroke-width=".7"/>
+      <circle r="1.3" fill="rgba(58,52,42,.55)"/>
+    </svg>
+  </div>
+
+  <div class="mnote" id="mnote"></div>
+  <div class="bnote" id="bnote">备份</div>
+  <div class="sign">叶隙 Periglimmen</div>
 </div>
 
 <script>
-/* ============ 我：把写过的那一叠纸缩小，摊在面前 ============ */
-const SK='yexiday_v1';
-/* ---------- 存储：唯一的写入口；存不上必须当场说出来 ---------- */
+/* ============ 我：一面墙，每格只给大致的样子，点进去才是那一页 ============ */
+const K={mai:'yexiday_v1',jian:'yejian_v3',ke:'yexike_v1',bei:'yexibei_v1',budget:'yexibei_budget'};
+/* ---------- 存储：唯一的读入口；读不出来要说出来，不当空 ---------- */
 var yxParseSaidAt=0;
 function yxSay(m){
   m=m||'这次没存上';
@@ -118,203 +191,277 @@ function yxReadText(key,fallback){
   try{ var v=localStorage.getItem(key); return v==null?fallback:v; }
   catch(e){ yxFail(e); return fallback; }
 }
-function yxWrite(key,obj){ try{ localStorage.setItem(key,JSON.stringify(obj)); return true; }catch(e){ yxFail(e); return false; } }
-function yxWriteText(key,val){ try{ localStorage.setItem(key,String(val)); return true; }catch(e){ yxFail(e); return false; } }
-function yxRemove(key){ try{ localStorage.removeItem(key); return true; }catch(e){ yxFail(e); return false; } }
 
 const pad=n=>String(n).padStart(2,'0');
-let curY=new Date().getFullYear();
-let store={}, storeBroken=false;
-function refreshStore(){
-  const r=yxRead(SK,{});
-  storeBroken=!r.ok;
-  store=(r.ok&&r.data&&typeof r.data==='object')?r.data:{};
-}
-refreshStore();
-
-
-function blocksOf(mo,doy){
-  const k=pad(mo)+'-'+pad(doy);
-  const memo=(store[k]!==undefined)?store[k]:store[mo+'-'+pad(doy)];
-  const list=Array.isArray(memo)?memo:[];
-  /* 刻的记录按日期并进这一天，只读 */
-  const kr=yxRead('yexike_v1',{});
-  const karr=(kr.ok&&kr.data&&Array.isArray(kr.data.r))?kr.data.r:[];
-  const ds=curY+'-'+pad(mo)+'-'+pad(doy);
-  const ke=karr.filter(x=>x&&x.d===ds&&isFinite(+x.s)&&isFinite(+x.e))
-    .map(x=>({s:+x.s,e:+x.e,n:(typeof x.note==='string'?x.note:''),c:'#8A8073',ke:1,m:+x.m||0}));
-  return list.concat(ke);
-}
-function mixColor(bs){
-  const w={};
-  bs.forEach(b=>{ const m=Math.max(1,b.e-b.s); w[b.c]=(w[b.c]||0)+m; });
-  const arr=Object.keys(w).sort((a,b)=>w[b]-w[a]);
-  return arr[0]||'#B9C4CE';
-}
-function hex2rgb(h){
-  const n=parseInt(h.slice(1),16);
-  return [(n>>16)&255,(n>>8)&255,n&255];
+function dsOf(d){ return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function mdOf(d){ return pad(d.getMonth()+1)+'-'+pad(d.getDate()); }
+function hmOf(min){ min=Math.round(min); return pad(Math.floor(min/60))+':'+pad(min%60); }
+function money(v){
+  const neg=v<0; v=Math.abs(v);
+  const i=Math.floor(v), f=Math.round((v-i)*100)/100;
+  let s=String(i).replace(/\B(?=(\d{3})+(?!\d))/g,',');
+  if(f>0) s+='.'+pad(Math.round(f*100));
+  return (neg?'-':'')+s;
 }
 
-/* 01：笺的 t 只有「月.日 时:分」，没有年份字段；
-   所以按整本笺能确定的范围算正文合计，不断言年份。
-   正文字数 = 去掉空白后的字符数（含标点）；四格纸取四格之和。 */
-function jianChars(){
-  var raw=null;
-  try{ raw=localStorage.getItem('yejian_v3'); }catch(e){ return 0; }
-  if(!raw) return 0;
-  var o=null;
-  try{ o=JSON.parse(raw); }catch(e){ return 0; }
-  var arr=(o&&Array.isArray(o.n))?o.n:[];
-  var total=0;
+/* 有一处读不出来就记下来，纸脚直说 */
+let bad=false;
+
+/* 笺：一段一次落笔，t 只有「月.日 时:分」，没有年份；空行不算字 */
+function readJian(){
+  const r=yxRead(K.jian,{}); if(!r.ok){ bad=true; return null; }
+  const o=r.data||{}, arr=Array.isArray(o.n)?o.n:[], out=[];
   arr.forEach(function(n){
     if(!n) return;
-    var s='';
-    if(n.c&&n.c.length){
-      s=(n.p==='quad')?n.c.join(''):(typeof n.v==='string'?n.v:'');
-    }else if(Array.isArray(n.pgs)&&n.pgs.length){
-      n.pgs.forEach(function(g){
-        if(!g) return;
-        if(g.p==='quad'&&Array.isArray(g.c)) s+=g.c.join('');
-        else if(typeof g.v==='string') s+=g.v;
-      });
-    }else if(typeof n.v==='string'){
-      s=n.v;
+    let s='';
+    if(Array.isArray(n.c)&&n.c.length){ s=n.c.join(''); }
+    else if(Array.isArray(n.pgs)&&n.pgs.length){
+      n.pgs.forEach(function(g){ if(!g) return;
+        if(Array.isArray(g.c)) s+=g.c.join(''); else if(typeof g.v==='string') s+=g.v; });
     }
-    total+=s.replace(/\s+/g,'').length;
+    else if(typeof n.v==='string'){ s=n.v; }
+    out.push({s:(s||'').replace(/\s+/g,''), t:stamp(n.t)});
   });
-  return total;
+  return out;
+}
+function stamp(t){
+  if(typeof t!=='string') return null;
+  const m=/^(\d{1,2})\.(\d{1,2})(?:\s+(\d{1,2}):(\d{1,2}))?$/.exec(t.trim());
+  if(!m) return null;
+  return {m:+m[1], d:+m[2], min:m[3]===undefined?null:(+m[3])*60+(+m[4])};
+}
+/* 脉：键只有「月-日」，不断言年份 */
+function readMai(){
+  const r=yxRead(K.mai,{}); if(!r.ok){ bad=true; return null; }
+  const o=r.data||{}, out={};
+  Object.keys(o).forEach(function(k){
+    const m=/^(\d{1,2})-(\d{1,2})$/.exec(k);
+    if(m&&Array.isArray(o[k])) out[pad(+m[1])+'-'+pad(+m[2])]=o[k];
+  });
+  return out;
+}
+/* 刻：一条时段 s–e（分钟） */
+function readKe(){
+  const r=yxRead(K.ke,{}); if(!r.ok){ bad=true; return null; }
+  const a=(r.data&&Array.isArray(r.data.r))?r.data.r:[];
+  return a.filter(function(x){ return x&&typeof x.d==='string'&&isFinite(+x.s)&&isFinite(+x.e); })
+          .map(function(x){
+            const m=(isFinite(+x.m)&&+x.m>0)?+x.m:Math.max(0,+x.e-+x.s);
+            return {d:x.d, s:+x.s, e:+x.e, m:m};
+          });
+}
+/* 贝：一笔 {d:'YYYY-MM-DD', t:'HH:MM', w, a} */
+function readBei(){
+  const r=yxRead(K.bei,{}); if(!r.ok){ bad=true; return null; }
+  const a=(r.data&&Array.isArray(r.data.i))?r.data.i:[];
+  return a.filter(function(x){ return x&&typeof x.d==='string'; })
+          .map(function(x){
+            return {d:x.d, t:typeof x.t==='string'?x.t:'', w:typeof x.w==='string'?x.w:'', a:isFinite(+x.a)?+x.a:0};
+          });
+}
+function readBudget(){
+  const v=parseFloat(String(yxReadText(K.budget,'')||'').replace(/[^\d.]/g,''));
+  return (isFinite(v)&&v>0)?v:0;
 }
 
-/* 05：只看脉的每日记录（yexiday_v1）。键只有「月-日」，
-   不断言年份；块数并列时取先出现的那个月；没有数据返回 0。 */
-function thickMonth(){
-  if(storeBroken) return 0;
-  var sums={}, k, m, arr, mm;
-  for(k in store){
-    if(!Object.prototype.hasOwnProperty.call(store,k)) continue;
-    mm=/^(\d{1,2})-\d{1,2}$/.exec(k);
-    if(!mm) continue;
-    m=+mm[1];
-    if(m<1||m>12) continue;
-    arr=store[k];
-    if(Array.isArray(arr)) sums[m]=(sums[m]||0)+arr.length;
+function paintSpark(svg, vals){
+  if(!svg) return;
+  const pl=svg.querySelector('polyline'), ci=svg.querySelector('circle');
+  const W=120, H=34, n=vals.length;
+  const max=Math.max.apply(null,vals.concat([1]));
+  let pts='', last=H-2;
+  for(let i=0;i<n;i++){
+    const x=n>1?(i/(n-1)*W):0;
+    const y=H-2-(vals[i]/max)*(H-6);
+    pts+=(i?' ':'')+x.toFixed(1)+','+y.toFixed(1);
+    last=y;
   }
-  var best=0, bestM=0;
-  for(m=1;m<=12;m++){ if((sums[m]||0)>best){ best=sums[m]; bestM=m; } }
-  return best>0?bestM:0;
+  if(pl) pl.setAttribute('points',pts);
+  if(ci){ ci.setAttribute('cx',W); ci.setAttribute('cy',last.toFixed(1)); }
 }
-
-const ROTS=[-1.5,.9,.5,-.8,1.3,-.6,1.0,-1.2,.7,-.7,1.4,-1.0];
+function el(id){ return document.getElementById(id); }
 
 function render(){
-  refreshStore();
-  const y=curY;
-  const thick=thickMonth();
-  const chars=jianChars();
-  const t=new Date(); const td={y:t.getFullYear(),m:t.getMonth()+1,d:t.getDate()};
-  const stack=document.getElementById('stack');
-  stack.innerHTML='';
-  let daysWith=0;
+  bad=false;
+  const jian=readJian(), mai=readMai(), ke=readKe(), bei=readBei(), budget=readBudget();
+  const now=new Date();
+  const todayMd=mdOf(now), todayDs=dsOf(now), ym=now.getFullYear()+'-'+pad(now.getMonth()+1);
 
-  for(let m=0;m<12;m++){
-    const lastDay=new Date(y,m+1,0).getDate();
-    const lead=new Date(y,m,1).getDay();
-    const leaf=document.createElement('div');
-    leaf.className='leaf'+((y===td.y&&m+1===td.m)?' now':'');
-    leaf.dataset.m=m+1;
-    if(m+1===thick) leaf.classList.add('thick');
-    let dw=0;
-    for(let q=1;q<=lastDay;q++){ const bb=blocksOf(m+1,q); if(bb&&bb.length) dw++; }
-    leaf.style.background='rgba(252,247,238,'+(0.22+Math.min(dw,14)*0.028).toFixed(3)+')';
-    leaf.style.setProperty('--rot',ROTS[m]+'deg');
-    leaf.style.setProperty('--dy',(m%2?0.6:-0.6)+'px');
-
-    const g=document.createElement('div'); g.className='lgrid';
-    const total=Math.ceil((lead+lastDay)/7)*7;
-    for(let i=0;i<Math.max(total,42);i++){
-      const d=document.createElement('div');
-      const doy=i-lead+1;
-      if(i<lead||doy>lastDay){ d.className='d off'; g.appendChild(d); continue; }
-      const bs=blocksOf(m+1,doy);
-      if(bs&&bs.length){
-        daysWith++;
-        const col=hex2rgb(mixColor(bs));
-        const n=bs.length;
-        const a=n>=3?.92:(n===2?.82:.70);
-        d.className='d has';
-        d.style.background='rgba('+col[0]+','+col[1]+','+col[2]+','+a+')';
-      }else{
-        d.className='d blank';
-      }
-      if(y===td.y&&m+1===td.m&&doy===td.d) d.classList.add('today');
-      g.appendChild(d);
-    }
-    leaf.appendChild(g);
-
-    const tag=document.createElement('div'); tag.className='ltag'; tag.textContent=pad(m+1);
-    leaf.appendChild(tag);
-    stack.appendChild(leaf);
+  /* 四样并成「这一天有没有落笔」 */
+  const jianDays={}, keDays={}, beiDays={};
+  (jian||[]).forEach(function(x){ if(x.t&&x.s) jianDays[pad(x.t.m)+'-'+pad(x.t.d)]=1; });
+  (ke||[]).forEach(function(x){ keDays[x.d]=1; });
+  (bei||[]).forEach(function(x){ beiDays[x.d]=1; });
+  function hasDay(d){
+    const md=mdOf(d), ds=dsOf(d);
+    return !!((mai&&mai[md]&&mai[md].length)||jianDays[md]||keDays[ds]||beiDays[ds]);
   }
 
-  const mb=document.getElementById('mnoteBase'), wc=document.getElementById('wcnt');
-  if(storeBroken){
-    if(mb) mb.textContent='记录暂时读不出来';
-    if(wc) wc.textContent='';
-  }else if(daysWith){
-    if(mb) mb.textContent='记了 '+daysWith+' 张';
-    if(wc) wc.textContent=(chars>0?(' · 整本 '+chars+' 字'):'');
-  }else if(chars>0){
-    if(mb) mb.textContent='整本 '+chars+' 字';
-    if(wc) wc.textContent='';
+  el('hym').textContent=now.getFullYear()+' · '+pad(now.getMonth()+1);
+
+  /* ---------- 今天 ---------- */
+  const tj=(jian||[]).filter(function(x){ return x.t&&x.t.m===now.getMonth()+1&&x.t.d===now.getDate()&&x.s; });
+  const tChars=tj.reduce(function(n,x){ return n+x.s.length; },0);
+  const tKe=(ke||[]).filter(function(x){ return x.d===todayDs; });
+  const tMin=tKe.reduce(function(n,x){ return n+x.m; },0);
+  const tBei=(bei||[]).filter(function(x){ return x.d===todayDs; });
+  el('tBig').innerHTML=money(tChars)+'<em>字</em>';
+  el('tSub').textContent=(tj.length||tBei.length||tKe.length)
+    ? (tj.length+' 段 · 专注 '+tMin+' 分') : '还没落笔';
+
+  const evs=[];
+  tj.forEach(function(x){
+    const head=x.s.slice(0,11);
+    evs.push({min:x.t.min, txt:head+(x.s.length>11?'…':'')});
+  });
+  tKe.forEach(function(x){ evs.push({min:x.s, txt:'专注 '+x.m+' 分'}); });
+  tBei.forEach(function(x){
+    const mm=/^(\d{1,2}):(\d{1,2})$/.exec(x.t);
+    evs.push({min:mm?(+mm[1])*60+(+mm[2]):null, txt:(x.w||'一笔')+' '+money(x.a)});
+  });
+  evs.sort(function(a,b){ return (b.min==null?-1:b.min)-(a.min==null?-1:a.min); });
+  const list=el('tList');
+  list.innerHTML='';
+  if(!evs.length){
+    list.innerHTML='<p class="off"><i>—</i><span>今天还没有落笔</span></p>';
   }else{
-    if(mb) mb.textContent='还没有落笔';
-    if(wc) wc.textContent='';
+    evs.slice(0,3).forEach(function(x){
+      const p=document.createElement('p');
+      const i=document.createElement('i');
+      i.textContent=x.min==null?'—':hmOf(x.min);
+      const s=document.createElement('span');
+      s.textContent=x.txt;
+      p.appendChild(i); p.appendChild(s);
+      list.appendChild(p);
+    });
   }
+
+  /* ---------- 专注：这周 ---------- */
+  const wd=(now.getDay()+6)%7;                       /* 0 = 周一 */
+  const mon=new Date(now); mon.setDate(mon.getDate()-wd);
+  const week=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(mon); d.setDate(mon.getDate()+i);
+    const k=dsOf(d);
+    week.push((ke||[]).filter(function(x){ return x.d===k; }).reduce(function(n,x){ return n+x.m; },0));
+  }
+  const wTotal=week.reduce(function(a,b){ return a+b; },0);
+  const wEnd=new Date(mon); wEnd.setDate(mon.getDate()+6);
+  const wSess=(ke||[]).filter(function(x){ return x.d>=dsOf(mon)&&x.d<=dsOf(wEnd); }).length;
+  el('fBig').innerHTML=(wTotal>=60)
+    ? (Math.floor(wTotal/60)+'<em>时</em>'+pad(wTotal%60))
+    : (wTotal+'<em>分</em>');
+  el('fSub').textContent=wSess?('平均 '+Math.round(wTotal/wSess)+' 分 / 次'):'这周还没计时';
+  const bars=el('fBars'), wMax=Math.max.apply(null,week.concat([1]));
+  bars.innerHTML='';
+  week.forEach(function(v){
+    const s=document.createElement('span');
+    if(!v) s.className='zero';
+    s.style.height=Math.max(1.5,Math.round(v/wMax*70))+'px';
+    bars.appendChild(s);
+  });
+  const mvals=[];
+  for(let i=29;i>=0;i--){
+    const d=new Date(now); d.setDate(d.getDate()-i);
+    const k=dsOf(d);
+    mvals.push((ke||[]).filter(function(x){ return x.d===k; }).reduce(function(n,x){ return n+x.m; },0));
+  }
+  paintSpark(el('fMonth'),mvals);
+
+  /* ---------- 连着写 ---------- */
+  let streak=0;
+  const cur=new Date(now);
+  if(!hasDay(cur)) cur.setDate(cur.getDate()-1);
+  while(streak<365&&hasDay(cur)){ streak++; cur.setDate(cur.getDate()-1); }
+  el('sBig').textContent=streak?('连 '+streak+' 天'):'还没连着';
+  const dots=el('sDots');
+  dots.innerHTML='';
+  let hit=0;
+  for(let i=19;i>=0;i--){
+    const d=new Date(now); d.setDate(d.getDate()-i);
+    const on=hasDay(d); if(on) hit++;
+    const s=document.createElement('i');
+    if(on) s.className='on';
+    dots.appendChild(s);
+  }
+  el('sRow').textContent=hit+' / 20';
+
+  /* ---------- 贝：这月 ---------- */
+  const used=(bei||[]).filter(function(x){ return x.a>0&&x.d.slice(0,7)===ym; })
+                      .reduce(function(n,x){ return n+x.a; },0);
+  const pct=budget>0?Math.min(100,Math.round(used/budget*100)):0;
+  el('bBig').innerHTML=money(used)+'<em>元</em>';
+  el('bSub').textContent=budget>0?('预算 '+money(budget)+' · 用了 '+pct+'%'):(used>0?'还没设预算':'这月还没记');
+  el('bBar').style.width=pct+'%';
+
+  /* ---------- 笺：这月 ---------- */
+  const mj=(jian||[]).filter(function(x){ return x.t&&x.t.m===now.getMonth()+1&&x.s; });
+  const mChars=mj.reduce(function(n,x){ return n+x.s.length; },0);
+  el('jBig').innerHTML=mj.length+'<em>段</em>';
+  el('jSub').textContent=mChars?(money(mChars)+' 字'):'这月还没写';
+  const jvals=[], jidx={};
+  for(let i=29;i>=0;i--){
+    const d=new Date(now); d.setDate(d.getDate()-i);
+    jidx[mdOf(d)]=jvals.length;
+    jvals.push(0);
+  }
+  mj.forEach(function(x){
+    const k=pad(x.t.m)+'-'+pad(x.t.d);
+    if(jidx[k]!==undefined) jvals[jidx[k]]+=x.s.length;
+  });
+  paintSpark(el('jSpark'),jvals);
+
+  /* ---------- 整本 ---------- */
+  const allChars=(jian||[]).reduce(function(n,x){ return n+x.s.length; },0);
+  const allDays=(function(){
+    const set={};
+    Object.keys(jianDays).forEach(function(k){ set[k]=1; });
+    if(mai) Object.keys(mai).forEach(function(k){ if(mai[k]&&mai[k].length) set[k]=1; });
+    (ke||[]).forEach(function(x){ const p=x.d.slice(5); if(/^\d{2}-\d{2}$/.test(p)) set[p]=1; });
+    (bei||[]).forEach(function(x){ const p=x.d.slice(5); if(/^\d{2}-\d{2}$/.test(p)) set[p]=1; });
+    return Object.keys(set).length;
+  })();
+  el('aBig').innerHTML=money(allChars)+'<em>字</em>';
+  el('aSub').textContent=allDays?(allDays+' 天有字'):'一片空白';
+  const byMonth=[];
+  for(let m=1;m<=12;m++){
+    const mm=pad(m);
+    let n=0;
+    if(mai) Object.keys(mai).forEach(function(k){ if(k.slice(0,2)===mm&&mai[k]) n+=mai[k].length; });
+    byMonth.push(n);
+  }
+  paintSpark(el('aSpark'),byMonth);
+
+  /* ---------- 纸脚 ---------- */
+  el('mnote').textContent=bad?'记录暂时读不出来'
+    :(allChars>0?('记了 '+allDays+' 天 · 整本 '+money(allChars)+' 字'):'还没有落笔');
 }
 
-/* 点一张纸：掀起来一下，再进那个月 */
-document.getElementById('stack').addEventListener('click',function(e){
-  const leaf=e.target.closest&&e.target.closest('.leaf');
-  if(!leaf) return;
-  leaf.classList.add('push');
-  setTimeout(function(){
-    leaf.classList.remove('push');
-    var ym=curY+'-'+pad(+leaf.dataset.m);
-    if(window.parent!==window){ try{ parent.postMessage({t:'openMonth',ym:ym},'*'); }catch(e){} return; }
-    location.href='paper-month.html?d='+ym+'-01';
-  },200);
+/* 点一格：进那一页，不在这一页展开 */
+function post(m){
+  try{ if(window.parent!==window){ parent.postMessage(m,'*'); return true; } }catch(e){}
+  return false;
+}
+el('cToday').addEventListener('click',function(){ post({t:'openDay',d:dsOf(new Date())}); });
+el('cFocus').addEventListener('click',function(){ post({t:'go',p:'ke'}); });
+el('cStreak').addEventListener('click',function(){
+  const n=new Date(); post({t:'openMonth',ym:n.getFullYear()+'-'+pad(n.getMonth()+1)});
 });
+el('cBei').addEventListener('click',function(){ post({t:'go',p:'bei'}); });
+el('cJian').addEventListener('click',function(){ post({t:'go',p:'jian'}); });
+el('cAll').addEventListener('click',function(){ post({t:'openYear',y:new Date().getFullYear()}); });
 
-/* 右下角的「备份」：交给外面开抽屉 */
-document.getElementById('bnote').addEventListener('click',function(e){
+/* 纸脚的「备份」：交给外面开抽屉 */
+el('bnote').addEventListener('click',function(e){
   e.stopPropagation();
   if(window.parent===window) return;
   try{ parent.postMessage({t:'openBackup'},'*'); }catch(err){}
 });
 
 render();
-window.addEventListener('message',function(e){ var m=e.data||{}; if(m.t==='show'){ try{ refreshStore(); render(); }catch(err){} } });
+window.addEventListener('message',function(e){ var m=e.data||{}; if(m.t==='show'){ try{ render(); }catch(err){} } });
 </script>
 
-
-<script>
-(function(){
-  var sh=document.querySelector('.sheet'), ho=document.querySelector('.holder');
-  if(!sh||!ho) return;
-  function fit(){
-    var b=sh.offsetWidth;
-    if(!b) return;
-    var k=Math.min(window.innerWidth*.965,560)/b;
-    k=Math.max(1,Math.min(2,k));
-    sh.style.setProperty('--pk',k);
-    ho.style.width=Math.round(b*k)+'px';
-    ho.style.height=Math.round(sh.offsetHeight*k)+'px';
-  }
-  fit(); window.addEventListener('resize',fit); window.addEventListener('load',fit);
-  if(window.ResizeObserver){ try{ new ResizeObserver(fit).observe(sh); }catch(e){} }
-})();
-</script>
 <script>
 /* 告诉外面这一页的底色，底部导航跟着变 */
 (function(){
@@ -322,7 +469,7 @@ window.addEventListener('message',function(e){ var m=e.data||{}; if(m.t==='show'
     try{
       var b=getComputedStyle(document.body).backgroundColor;
       var h=getComputedStyle(document.documentElement).backgroundColor;
-      var c=b&&b.indexOf('rgb')===0&&b!=='rgba(0, 0, 0, 0)'?b:(h&&h.indexOf('rgb')===0?h:'');
+      var c=b&&b.indexOf('rgb')===0&&b!=='rgba(0, 0, 0, 0)'?b:(h&&h.indexOf('rgb')===0&&h!=='rgba(0, 0, 0, 0)'?h:'');
       if(!c) return;
       var m=c.match(/\d+/g); if(!m) return;
       if(window.parent!==window) parent.postMessage({t:'tone',c:[+m[0],+m[1],+m[2]]},'*');

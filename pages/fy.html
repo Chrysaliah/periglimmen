@@ -9,15 +9,12 @@
 *{box-sizing:border-box}
 html,body{height:100%;margin:0}
 body{
-  background:#F6F0E4;
+  background:transparent;
   font-family:"Noto Sans SC",-apple-system,"PingFang SC",sans-serif;
   color:#2F3129;overflow:hidden;-webkit-tap-highlight-color:transparent;
 }
-/* 一整张纸：一色，一道静态边影 */
-.wall{position:fixed;inset:0;z-index:0;pointer-events:none;
-  background:#F6F0E4 url("assets/paper.webp") center/cover no-repeat}
-.wall::after{content:"";position:absolute;inset:0;pointer-events:none;
-  box-shadow:inset 0 -26px 36px -26px rgba(70,56,40,.16)}
+/* 纸由外层那一张铺到屏幕最底；这里只占位置，不再铺第二份纸纹 */
+.wall{position:fixed;inset:0;z-index:0;pointer-events:none;background:transparent}
 .viewport{position:fixed;inset:0;z-index:1;display:flex;overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 .holder{margin:auto;flex:none;position:relative}
 .sheet{position:relative;width:min(92vw,420px);aspect-ratio:.68;transform:scale(var(--pk,1));transform-origin:0 0;
@@ -534,7 +531,7 @@ render(0);
     try{
       var b=getComputedStyle(document.body).backgroundColor;
       var h=getComputedStyle(document.documentElement).backgroundColor;
-      var c=b&&b.indexOf('rgb')===0&&b!=='rgba(0, 0, 0, 0)'?b:(h&&h.indexOf('rgb')===0?h:'');
+      var c=b&&b.indexOf('rgb')===0&&b!=='rgba(0, 0, 0, 0)'?b:(h&&h.indexOf('rgb')===0&&h!=='rgba(0, 0, 0, 0)'?h:'');
       if(!c) return;
       var m=c.match(/\d+/g); if(!m) return;
       if(window.parent!==window) parent.postMessage({t:'tone',c:[+m[0],+m[1],+m[2]]},'*');
